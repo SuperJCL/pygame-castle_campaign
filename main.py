@@ -168,6 +168,7 @@ from drawing import (
 )  # M4.2-A
 from drawing import EXPIRED_COLOR, GUARD_STRIKE_COLOR, draw_guard_mark  # M4.2-B
 from drawing import BRASS, PANEL_EDGE, load_valley_art, make_menu_background
+from drawing import opaque_surface  # macOS: pictures that fill the screen keep no alpha
 from drawing import (
     INTRO_COLOR,
     OUTLINE,
@@ -952,7 +953,7 @@ class Game:
         draw_text(
             layer, STUDIO_NAME, self.title_font, BRASS, center=(WINDOW_WIDTH // 2, 392)
         )
-        card = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
+        card = opaque_surface((WINDOW_WIDTH, WINDOW_HEIGHT))
         card.fill(INTRO_COLOR)
         card.blit(layer, (0, 0))
         return layer, card

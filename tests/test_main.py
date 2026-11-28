@@ -168,6 +168,84 @@ class WindowSetupTest(MainTestCase):
         self.assertEqual(sdl.SDL_IsTextInputActive(), 0)
 
 
+class MacWindowTest(MainTestCase):
+    """Regression: on macOS the title, the row labels and the help lines showed as solid bars.
+
+    There the window has an alpha channel, and pygame.Surface(size) copies the window's format,
+    alpha included. Blending a see-through layer onto such a surface (the menu tint, the clouds)
+    set its alpha to 0, and text later drawn over it on the window came out as a box filled with
+    the text colour. These tests run the game here on a window like the Mac one: Surface(size)
+    makes what it makes on a Mac, and the screen is an alpha surface that blends. A Mac shows
+    the colour of each pixel and ignores its alpha, so only the colours are compared."""
+
+    def setUp(self):
+        super().setUp()                    # self.game draws on an ordinary window, as on Windows
+        real_surface = pygame.Surface
+
+        def mac_surface(size, *args):
+            flags = args[0] if args else 0
+            if flags & pygame.SRCALPHA or len(args) > 1:     # depth or masks given: unchanged
+                return real_surface(size, *args)
+            return real_surface(size, 0, 32, (0xFF0000, 0xFF00, 0xFF, 0xFF000000))
+
+        patcher = unittest.mock.patch.object(pygame, "Surface", mac_surface)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.mac_screen = real_surface((main.WINDOW_WIDTH, main.WINDOW_HEIGHT), pygame.SRCALPHA)
+        self.mac_game = main.Game(self.mac_screen, intro=True)
+
+    def on_both_windows(self, *rects):
+        """Click each rect on both games, then draw a frame on both."""
+        self.mac_game.skip_intro()
+        for game in (self.game, self.mac_game):
+            for rect in rects:
+                game.handle_click(pygame.Rect(rect).center)
+                game.update()
+            game.draw()
+
+    def assert_same_picture(self):
+        normal = pygame.image.tobytes(self.screen, "RGB")
+        mac = pygame.image.tobytes(self.mac_screen, "RGB")
+        if normal != mac:
+            differ = sum(1 for i in range(0, len(normal), 3) if normal[i:i + 3] != mac[i:i + 3])
+            self.fail(f"{differ} pixels look different on the Mac window")
+
+    def share_of_color(self, text, font, color, **position):
+        """On the Mac window, the share of the pixels in `text`'s box that are exactly `color`:
+        well under 1 for letters, 1 for a solid bar."""
+        box = pygame.Rect((0, 0), font.size(text))
+        setattr(box, *next(iter(position.items())))
+        hits = sum(1 for x in range(box.left, box.right) for y in range(box.top, box.bottom)
+                   if tuple(self.mac_screen.get_at((x, y)))[:3] == color)
+        return hits / (box.width * box.height)
+
+    def test_the_selection_screen_shows_letters_not_solid_bars(self):
+        self.on_both_windows()
+        title = self.share_of_color("CASTLE SIEGE", self.mac_game.big_font, drawing.BRASS,
+                                    center=(main.WINDOW_WIDTH // 2, 36))
+        label = self.share_of_color("Mode:", self.mac_game.font, drawing.LIGHT_TEXT,
+                                    midright=(280, 91))
+        self.assertLess(title, 0.6)
+        self.assertLess(label, 0.6)
+        self.assert_same_picture()
+
+    def test_the_cover_screen_looks_as_on_windows(self):
+        # The name plates, the empty slots and "COVER SLOTS" stand on the darkened band above the
+        # ground (drawing.shade_depth), which is where the battlefield lost its alpha.
+        game = self.game
+        self.on_both_windows(game.mode_buttons["pvp"].rect, game.size_buttons[0].rect,
+                             game.card_rects[("left", Knight)], game.card_rects[("right", Archer)],
+                             game.start_button.rect)
+        self.assertEqual((self.mac_game.state, self.mac_game.placing), ("cover", "left"))
+        self.assert_same_picture()
+
+    def test_the_intro_picture_is_still_seen_when_it_starts_to_fade_out(self):
+        self.mac_game.intro_frame = main.INTRO_FADE_IN + main.INTRO_HOLD   # first fade-out frame
+        self.mac_screen.fill((255, 0, 255))
+        self.mac_game.draw_intro()
+        self.assertEqual(tuple(self.mac_screen.get_at((20, 20)))[:3], main.INTRO_COLOR)
+
+
 class DrawingHelpersTest(MainTestCase):
     def test_damaged_blocks_are_drawn_darker(self):
         healthy = main.block_color("left", 100, 100)

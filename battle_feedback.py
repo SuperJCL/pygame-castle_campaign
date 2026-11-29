@@ -17,14 +17,24 @@ LANDING_WORDS = (
 )
 
 
+def person(name, role=None):
+    """M6.5-R1: a character in the screen's log: "AI87 (Knight)", or just "Knight" for an unnamed one."""
+    return name if role is None or name == role else f"{name} ({role})"
+
+
 def describe_event(event):
-    """Turn one battle event into combat-log lines (an empty list if it isn't worth logging)."""
+    """Turn one battle event into combat-log lines (an empty list if it isn't worth logging).
+    M6.5-R1: a named character is shown with its role, e.g. "RIGHT AI87 (Knight) attacks."."""
     kind = event["type"]
+    who_ = person(event["name"], event.get("role")) if "name" in event else None
     if kind == "action" and event["action"] != "special":
         verb = "attacks" if event["action"] == "attack" else "defends"
-        return [f"{event['side'].upper()} {event['name']} {verb}."]
+        return [f"{event['side'].upper()} {who_} {verb}."]
     if kind == "special":
-        return [f"{event['side'].upper()} {event['message']}"]
+        message = event["message"]
+        if "role" in event and message.startswith(event["name"]):   # "AI19 uses ..." -> "AI19 (Archer) uses ..."
+            message = person(event["name"], event["role"]) + message[len(event["name"]):]
+        return [f"{event['side'].upper()} {message}"]
     if kind == "explosion":
         lines = []
         if event["blocks_hit"]:
@@ -36,12 +46,13 @@ def describe_event(event):
             if event.get("guarded"):
                 lines.append("Cover Guard halved the damage to the blocks.")
         target_side = other_side(event["side"]).upper()
-        for name in event["covered"]:
-            lines.append(f"{target_side} {name} was shielded by cover.")
+        roles = event.get("covered_roles", [None] * len(event["covered"]))
+        for name, role in zip(event["covered"], roles):
+            lines.append(f"{target_side} {person(name, role)} was shielded by cover.")
         for hit in event["characters_hit"]:
             ending = " and is defeated!" if hit["defeated"] else "."
             lines.append(
-                f"{target_side} {hit['name']} takes {hit['damage']} damage{ending}"
+                f"{target_side} {person(hit['name'], hit.get('role'))} takes {hit['damage']} damage{ending}"
             )
         return lines or ["Explosion: nothing was close enough."]
     if kind == "miss":
@@ -50,23 +61,23 @@ def describe_event(event):
         return [f"Airburst: the shell splits into {event['shells']}."]
     if kind == "exp":
         if event["levels"] == 0:
-            return [f"{event['name']} gains {event['amount']} EXP."]
-        return [f"{event['name']} gains {event['amount']} EXP and levels up!"]
+            return [f"{who_} gains {event['amount']} EXP."]
+        return [f"{who_} gains {event['amount']} EXP and levels up!"]
     if kind == "round":
         return [f"--- Round {event['number']} ---"]
     if kind == "invalid":
         return [f"Not allowed: {event['reason']}."]
     if kind == "guard_granted":
         return [
-            f"{event['side'].upper()} {event['name']}: Guarded Strike next turn (+25% ATK)."
+            f"{event['side'].upper()} {who_}: Guarded Strike next turn (+25% ATK)."
         ]
     if kind == "guard_used":
         return [
-            f"{event['side'].upper()} {event['name']} uses Guarded Strike: ATK x1.25."
+            f"{event['side'].upper()} {who_} uses Guarded Strike: ATK x1.25."
         ]
     if kind == "guard_expired":
         return [
-            f"{event['side'].upper()} {event['name']}'s Guarded Strike expired unused."
+            f"{event['side'].upper()} {who_}'s Guarded Strike expired unused."
         ]
     if kind == "game_over":
         lines = []
@@ -76,6 +87,111 @@ def describe_event(event):
             return lines + ["It's a draw!"]
         return lines + [f"{event['winner'].upper()} wins!"]
     return []  # "fire" and "turn" are shown by the HUD instead
+
+
+def display_name(name, role):
+    """M6.5: a character as people see it: "Sir Bob (Knight)", or just "Knight" for an unnamed one."""
+    return name if name == role else f"{name} ({role})"
+
+
+def who(event):
+    """The side and character an event is about, e.g. "LEFT Sir Bob (Knight)"."""
+    return f"{event['side'].upper()} {display_name(event['name'], event.get('role', event['name']))}"
+
+
+def character_line(slot, character):
+    """One line of the match log's team list: name, role and starting numbers."""
+    return (f"  Slot {slot + 1}: {display_name(character.name, character.role)} · Level {character.level}"
+            f" · HP {character.hp}/{character.max_hp} · ATK {character.atk} · DEF {character.defense}"
+            f" · EXP {character.exp}/{character.exp_to_next_level()}"
+            f" · {character.SPECIAL_NAME} (cooldown {character.SPECIAL_COOLDOWN})")
+
+
+def match_header_lines(battle, mode, players, aim_mode, rematch=False):
+    """M6.5: the first lines of a match log: the mode and difficulty (`mode`, e.g. "Player vs AI,
+    computer Normal"), who plays each side (`players`: side -> "player", "computer"...), the aim
+    style, each team's characters with their names, roles and starting numbers, and its cover."""
+    size = len(battle.teams["left"].characters)
+    lines = ["Castle Siege match log",
+             f"Match: {'rematch with the same teams and cover' if rematch else 'new teams'}",
+             f"Mode: {mode}",
+             f"Team size: {size} v {size} · Aim: {aim_mode.capitalize()} · "
+             f"First to move: {battle.first_side.upper()}"]
+    for side in ("left", "right"):
+        team = battle.teams[side]
+        lines.append(f"{side.upper()} team ({players[side]}):")
+        lines += [character_line(slot, character) for slot, character in enumerate(team.characters)]
+        slots = ", ".join(str(slot) for slot in battle.layouts[side])
+        lines.append(f"  Cover: {len(battle.layouts[side])} blocks on slots {slots}")
+    lines.append("--- Round 1 ---")
+    return lines
+
+
+def log_lines(event):
+    """M6.5: the match-log lines for one battle event (more detail than describe_event, which the
+    screen's short log uses): the aim of each shot, who was hit and the HP left, every EXP award
+    and promotion, healing, repairs, turns and the result."""
+    kind = event["type"]
+    if kind == "action":
+        if event["action"] == "special":
+            return []  # the "special" event that follows says what it did
+        return [f"{who(event)} {'attacks' if event['action'] == 'attack' else 'defends'}."]
+    if kind == "fire":
+        shells = event["shells"]
+        return [f"{event['side'].upper()} cannon fires {shells} shell{'s' if shells != 1 else ''}: "
+                f"angle {event['angle']}°, power {event['power']}."]
+    if kind == "special":
+        message = event["message"]
+        if message.startswith(event["name"]):  # "Sir Bob uses Rally" -> "Sir Bob (Knight) uses Rally"
+            message = display_name(event["name"], event["role"]) + message[len(event["name"]):]
+        return [f"{event['side'].upper()} {message}"]
+    if kind == "explosion":
+        target_side = other_side(event["side"]).upper()
+        lines = [f"{IMPACT_TITLES[event['kind']]} at x {round(event['x'])}."]
+        if event["blocks_hit"]:
+            plural = "s" if event["blocks_hit"] != 1 else ""
+            lines.append(f"{target_side} cover: {event['blocks_hit']} block{plural} hit, "
+                         f"{event['damage']} damage in all.")
+            if event.get("guarded"):
+                lines.append("Cover Guard halved the damage to the blocks.")
+        for name, role in zip(event["covered"], event.get("covered_roles", event["covered"])):
+            lines.append(f"{target_side} {display_name(name, role)} was shielded by cover (no damage).")
+        for hit in event["characters_hit"]:
+            ending = " and is defeated!" if hit["defeated"] else "."
+            lines.append(f"{target_side} {display_name(hit['name'], hit.get('role', hit['name']))} takes "
+                         f"{hit['damage']} damage (HP {hit['hp']}/{hit['max_hp']}){ending}")
+        if len(lines) == 1:
+            lines.append("Nothing was close enough to be damaged.")
+        return lines
+    if kind == "miss":
+        if event.get("reason") == "timeout":
+            return ["The shell was still in the air when its flight time ran out: no damage."]
+        return ["The shell flew off the battlefield: no damage."]
+    if kind == "heal":
+        return [f"{who(event)} regains {event['amount']} HP (HP {event['hp']}/{event['max_hp']})."]
+    if kind == "repair":
+        return [f"{event['side'].upper()} cover regains {event['amount']} HP "
+                f"(repaired by {display_name(event['name'], event['role'])})."]
+    if kind == "exp":
+        reason = {"attack": "for its attack", "support": "for its special",
+                  "defense": f"for taking a hit ({event.get('damage', 0)} HP lost)"}[event["source"]]
+        progress = "max level" if event["next"] is None else f"EXP {event['exp']}/{event['next']}"
+        lines = [f"{who(event)} gains {event['amount']} EXP {reason} ({progress})."]
+        if event["levels"]:
+            times = "" if event["levels"] == 1 else f" ({event['levels']} promotions at once)"
+            lines.append(f"{who(event)} is promoted to level {event['level']}{times}: HP "
+                         f"{event['hp']}/{event['max_hp']}, ATK {event['atk']}, DEF {event['defense']}.")
+        return lines
+    if kind == "turn":
+        return [f"{event['side'].upper()} team's turn."]
+    if kind == "game_over":
+        if event["reason"] == "timeout":
+            return ["Result: draw. The round limit was reached and no team was eliminated."]
+        if event["winner"] == "draw":
+            return ["Result: draw. Both teams were eliminated by the same shot."]
+        loser = other_side(event["winner"]).upper()
+        return [f"Result: {event['winner'].upper()} wins. Every {loser} character was defeated."]
+    return describe_event(event)  # round, split, invalid, Guarded Strike: as on screen
 
 
 def impact_summary(event, destroyed=0):

@@ -481,6 +481,7 @@ class ActionButtonTextTest(PlayabilityTestCase):
 class CoverPresetTest(PlayabilityTestCase):
     def go_to_cover(self, vs_ai=False):
         if vs_ai:
+            self.click(self.game.size_buttons[0].rect)        # 1 v 1 (M6.5: the default is 3 v 3)
             self.click(self.game.card_rects[("left", Knight)])
         else:
             self.pick_teams([Knight], [Knight])

@@ -168,6 +168,122 @@ class WindowSetupTest(MainTestCase):
         self.assertEqual(sdl.SDL_IsTextInputActive(), 0)
 
 
+class MacWindowTest(MainTestCase):
+    """Regression: on macOS the title, the row labels and the help lines showed as solid bars.
+
+    There the window has an alpha channel, and pygame.Surface(size) copies the window's format,
+    alpha included. Blending a see-through layer onto such a surface (the menu tint, the clouds)
+    set its alpha to 0, and text later drawn over it on the window came out as a box filled with
+    the text colour. These tests run the game here on a window like the Mac one: Surface(size)
+    makes what it makes on a Mac, and the screen is an alpha surface that blends. A Mac shows
+    the colour of each pixel and ignores its alpha, so only the colours are compared."""
+
+    def setUp(self):
+        super().setUp()                    # self.game draws on an ordinary window, as on Windows
+        real_surface = pygame.Surface
+
+        def mac_surface(size, *args):
+            flags = args[0] if args else 0
+            if flags & pygame.SRCALPHA or len(args) > 1:     # depth or masks given: unchanged
+                return real_surface(size, *args)
+            return real_surface(size, 0, 32, (0xFF0000, 0xFF00, 0xFF, 0xFF000000))
+
+        patcher = unittest.mock.patch.object(pygame, "Surface", mac_surface)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.mac_screen = real_surface((main.WINDOW_WIDTH, main.WINDOW_HEIGHT), pygame.SRCALPHA)
+        self.mac_game = main.Game(self.mac_screen, intro=True)
+
+    def on_both_windows(self, *rects):
+        """Click each rect on both games, then draw a frame on both."""
+        self.mac_game.skip_intro()
+        for game in (self.game, self.mac_game):
+            for rect in rects:
+                game.handle_click(pygame.Rect(rect).center)
+                game.update()
+            game.draw()
+
+    def assert_same_picture(self):
+        normal = pygame.image.tobytes(self.screen, "RGB")
+        mac = pygame.image.tobytes(self.mac_screen, "RGB")
+        if normal != mac:
+            differ = sum(1 for i in range(0, len(normal), 3) if normal[i:i + 3] != mac[i:i + 3])
+            self.fail(f"{differ} pixels look different on the Mac window")
+
+    def share_of_color(self, text, font, color, **position):
+        """On the Mac window, the share of the pixels in `text`'s box that are exactly `color`:
+        well under 1 for letters, 1 for a solid bar."""
+        box = pygame.Rect((0, 0), font.size(text))
+        setattr(box, *next(iter(position.items())))
+        hits = sum(1 for x in range(box.left, box.right) for y in range(box.top, box.bottom)
+                   if tuple(self.mac_screen.get_at((x, y)))[:3] == color)
+        return hits / (box.width * box.height)
+
+    def test_the_selection_screen_shows_letters_not_solid_bars(self):
+        self.on_both_windows()
+        title = self.share_of_color("CASTLE SIEGE", self.mac_game.big_font, drawing.BRASS,
+                                    center=(main.WINDOW_WIDTH // 2, 36))
+        label = self.share_of_color("Mode:", self.mac_game.font, drawing.LIGHT_TEXT,
+                                    midright=(280, 91))
+        self.assertLess(title, 0.6)
+        self.assertLess(label, 0.6)
+        self.assert_same_picture()
+
+    def test_the_cover_screen_looks_as_on_windows(self):
+        # The name plates, the empty slots and "COVER SLOTS" stand on the darkened band above the
+        # ground (drawing.shade_depth), which is where the battlefield lost its alpha.
+        game = self.game
+        self.on_both_windows(game.mode_buttons["pvp"].rect, game.size_buttons[0].rect,
+                             game.card_rects[("left", Knight)], game.card_rects[("right", Archer)],
+                             game.start_button.rect)
+        self.assertEqual((self.mac_game.state, self.mac_game.placing), ("cover", "left"))
+        self.assert_same_picture()
+
+    def test_the_intro_picture_is_still_seen_when_it_starts_to_fade_out(self):
+        self.mac_game.intro_frame = main.INTRO_FADE_IN + main.INTRO_HOLD   # first fade-out frame
+        self.mac_screen.fill((255, 0, 255))
+        self.mac_game.draw_intro()
+        self.assertEqual(tuple(self.mac_screen.get_at((20, 20)))[:3], main.INTRO_COLOR)
+
+    def test_typing_a_name_looks_as_on_windows(self):
+        # M6.5: the name rows, the field being typed in and its caret, on the selection screen.
+        self.mac_game.skip_intro()
+        for game in (self.game, self.mac_game):
+            for role in (Knight, Archer, Engineer):
+                game.handle_click(game.card_rects[("left", role)].center)
+            game.handle_click(game.roster_row_rects("left")[1].center)
+            game.handle_event(pygame.event.Event(pygame.TEXTINPUT, text="Robin"))
+            with unittest.mock.patch.object(pygame.time, "get_ticks", return_value=0):   # caret shown
+                game.draw()
+            game.finish_name_edit(keep=False)
+        self.assert_same_picture()
+
+    def test_the_battle_and_a_status_card_look_as_on_windows(self):
+        # M6.5: named characters on their plates, damage numbers over the battlefield, the panel
+        # and the combat log, and the status card of a character under the mouse.
+        self.mac_game.skip_intro()
+        for game in (self.game, self.mac_game):
+            game.handle_click(game.mode_buttons["pvp"].rect.center)
+            for side, roles in (("left", (Knight, Archer, Engineer)), ("right", (Archer, Engineer, Knight))):
+                for role in roles:
+                    game.handle_click(game.card_rects[(side, role)].center)
+            game.handle_click(game.roster_row_rects("left")[0].center)
+            game.handle_event(pygame.event.Event(pygame.TEXTINPUT, text="Sir Bob"))
+            game.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN, mod=0))
+            for button in (game.start_button, game.confirm_button, game.confirm_button):
+                game.handle_click(button.rect.center)
+                game.update()
+            aim(game, *FRONT_CHARACTER)
+            game.handle_click(game.action_buttons["attack"].rect.center)
+            game.update()
+            finish_shot(game)
+            game.draw()
+            game.draw_status_card(pygame.Rect(game.battle.teams["right"].character_rect(0)).center)
+        self.assertEqual(self.mac_game.battle.teams["left"].characters[0].name, "Sir Bob")
+        self.assertTrue(self.mac_game.floaters)                          # "-26" over the Archer
+        self.assert_same_picture()
+
+
 class DrawingHelpersTest(MainTestCase):
     def test_damaged_blocks_are_drawn_darker(self):
         healthy = main.block_color("left", 100, 100)
@@ -235,7 +351,8 @@ class TeamSelectionTest(MainTestCase):
         self.assertEqual(selection.picks["left"], [])
 
     def test_a_full_team_refuses_another_pick(self):
-        selection = main.TeamSelection()                   # team size 1
+        selection = main.TeamSelection()
+        selection.set_team_size(1)                         # (M6.5: the default is 3 now, not 1)
         self.assertIsNone(selection.toggle("left", Knight))
         refusal = selection.toggle("left", Archer)
         self.assertIn("already has 1", refusal)
@@ -261,6 +378,7 @@ class SelectionScreenTest(MainTestCase):
 
     def test_start_is_refused_until_both_teams_are_complete(self):
         self.click(self.game.mode_buttons["pvp"].rect)
+        self.click(self.game.size_buttons[0].rect)            # 1 v 1 (M6.5: the default is 3 v 3)
         self.click(self.game.card_rects[("left", Knight)])
         self.assertFalse(self.game.start_button.enabled)
         self.click(self.game.start_button.rect)
@@ -412,6 +530,7 @@ class SetupFlowTest(MainTestCase):
 
     def test_against_the_computer_only_the_left_cover_is_placed_by_hand(self):
         self.game = main.Game(self.screen, ai_seed=3)
+        self.click(self.game.size_buttons[0].rect)            # 1 v 1 (M6.5: the default is 3 v 3)
         self.click(self.game.card_rects[("left", Knight)])
         self.click(self.game.start_button.rect)
         self.click_slot("left", 3)
@@ -1174,7 +1293,8 @@ class PlayerVsAIBattleTest(MainTestCase):
         self.run_frames(1)
         self.assertIn("AI (Normal):", " ".join(self.game.log))     # the computer explains its choice
         finish_shot(self.game)                                    # (an attack is fired at the cannon)
-        self.assertRegex(" ".join(self.game.log), r"RIGHT \w+ (attacks|defends|uses)")  # its action is logged
+        # Its action is logged (M6.5-R1: with its name and role, e.g. "RIGHT AI24 (Medic) attacks.").
+        self.assertRegex(" ".join(self.game.log), r"RIGHT AI\d\d \(\w+\) (attacks|defends|uses)")
         self.assertEqual(self.game.battle.active_side, "left")    # one action, then the human again
         self.assertEqual(self.game.battle.round_number, 2)
 
@@ -1938,11 +2058,14 @@ class InterfacePolishTest(MainTestCase):
 
     def test_shielded_and_defeated_characters_get_their_own_words(self):
         self.start([Knight], [Archer])
+        # (M6.5: like Battle's events, each hit and shielded character also gives its slot.)
         event = {"type": "explosion", "side": "left", "kind": "block", "x": 1100, "y": 528, "target": None,
-                 "radius": 50, "blocks_hit": 1, "damage": 50, "guarded": False, "covered": ["Archer"], "characters_hit": []}
+                 "radius": 50, "blocks_hit": 1, "damage": 50, "guarded": False, "covered": ["Archer"],
+                 "covered_slots": [0], "characters_hit": []}
         self.game.show_event(event)
         self.assertEqual([text for _, _, text, _, _ in self.game.floaters], ["shielded"])
-        event.update(covered=[], characters_hit=[{"name": "Archer", "damage": 26, "defeated": True}])
+        event.update(covered=[], covered_slots=[],
+                     characters_hit=[{"name": "Archer", "slot": 0, "damage": 26, "defeated": True}])
         self.game.show_event(event)
         self.assertEqual([text for _, _, text, _, _ in self.game.floaters], ["shielded", "-26", "DEFEATED"])
         restart_with_r(self.game)                     # a rematch clears them
@@ -2099,9 +2222,10 @@ class AtmosphereTest(MainTestCase):
 
     def test_floating_words_on_one_character_never_overlap(self):
         self.start([Knight], [Archer])
+        # (M6.5: like Battle's events, each hit and shielded character also gives its slot.)
         hit = {"type": "explosion", "side": "left", "kind": "character", "x": 1140, "y": 520, "target": "Archer",
-               "radius": 50, "blocks_hit": 0, "damage": 0, "guarded": False, "covered": [],
-               "characters_hit": [{"name": "Archer", "damage": 26, "defeated": False}]}
+               "radius": 50, "blocks_hit": 0, "damage": 0, "guarded": False, "covered": [], "covered_slots": [],
+               "characters_hit": [{"name": "Archer", "slot": 0, "damage": 26, "defeated": False}]}
         for _ in range(3):                                            # three quick hits on the same Archer
             self.game.show_event(dict(hit))
         rects = [self.game.floater_rect(floater) for floater in self.game.floaters]

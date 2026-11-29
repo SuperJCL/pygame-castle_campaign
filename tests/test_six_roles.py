@@ -456,8 +456,8 @@ class FieldDressingBattleTest(unittest.TestCase):
         self.assertTrue(battle.perform_action(0, "special"))
         events = battle.take_events()
         self.assertEqual(battle.projectiles, [])
-        self.assertEqual(of_type(events, "heal"), [{"type": "heal", "side": "left", "name": archer.name,
-                                                    "amount": 26}])
+        self.assertEqual([(e["type"], e["side"], e["name"], e["amount"]) for e in of_type(events, "heal")],
+                         [("heal", "left", archer.name, 26)])     # (M6.5: it also gives slot, role, HP)
         self.assertEqual(of_type(events, "exp")[0]["amount"], EXP_FOR_SUPPORT_SPECIAL)
         self.assertEqual(battle.active_side, "right")
         self.assertEqual(archer.hp, archer.max_hp)

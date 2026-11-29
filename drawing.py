@@ -196,6 +196,15 @@ def draw_outlined_text(screen, text, font, color, outline, **position):
     screen.blit(image, rect)
 
 
+def fit_text(text, font, max_width):
+    """M6.5: `text` if it fits in max_width pixels, else as much of it as fits, ending in "..."."""
+    if font.size(text)[0] <= max_width:
+        return text
+    while text and font.size(text + "...")[0] > max_width:
+        text = text[:-1]
+    return text.rstrip() + "..."
+
+
 def wrap_text(text, font, max_width):
     """Split text into lines that each fit in max_width pixels."""
     lines, line = [], ""
@@ -255,11 +264,22 @@ def draw_plate(screen, rect):
     screen.blit(_plates[size], rect.topleft)
 
 
+def opaque_surface(size):
+    """A surface with no alpha channel on every computer, for a picture that fills the screen.
+
+    pygame.Surface(size) copies the window's pixel format. On macOS the window has an alpha
+    channel, so the surface got one too, and blending a see-through layer onto it (the menu
+    tint, the clouds, the depth shade) set that alpha to 0. Text drawn over such a picture then
+    filled its whole box with the text colour. Asking for 32 bits gives red, green and blue
+    with no alpha, the same format as on Windows."""
+    return pygame.Surface(size, 0, 32)
+
+
 def make_background(width, height, ground_y, art=None):
     """The battlefield behind everything (M4.2-A), drawn once when the game starts: a sky
     gradient, a few clouds, far hills with two small castles, near hills, the ground and a
     flag for each team. Only a picture: nothing in it stops a shot or moves anything."""
-    surface = pygame.Surface((width, height))
+    surface = opaque_surface((width, height))
     for y in range(ground_y):
         t = y / (ground_y - 1)
         color = tuple(round(a + (b - a) * t) for a, b in zip(SKY_TOP, SKY_HORIZON))
@@ -338,7 +358,7 @@ def load_valley_art(width, height):
 
 def make_menu_background(width, height, art, fallback):
     """Reuse the valley with a tint that keeps the setup labels readable."""
-    surface = pygame.Surface((width, height))
+    surface = opaque_surface((width, height))
     surface.blit(art if art is not None else pygame.transform.smoothscale(fallback, (width, height)), (0, 0))
     tint = pygame.Surface((width, height), pygame.SRCALPHA)
     tint.fill((9, 18, 27, 176))

@@ -1,0 +1,326 @@
+[2026-11-28 19:25:26] Castle Siege match log
+[2026-11-28 19:25:26] Match: new teams
+[2026-11-28 19:25:26] Mode: Player vs AI, computer Normal
+[2026-11-28 19:25:26] Team size: 3 v 3 · Aim: Classic · First to move: LEFT
+[2026-11-28 19:25:26] LEFT team (player):
+[2026-11-28 19:25:26]   Slot 1: Sir Bob (Knight) · Level 1 · HP 140/140 · ATK 30 · DEF 12 · EXP 0/30 · Rally (cooldown 4)
+[2026-11-28 19:25:26]   Slot 2: Robin (Archer) · Level 1 · HP 90/90 · ATK 40 · DEF 4 · EXP 0/30 · Power Shot (cooldown 3)
+[2026-11-28 19:25:26]   Slot 3: Doc (Medic) · Level 1 · HP 105/105 · ATK 28 · DEF 6 · EXP 0/30 · Field Dressing (cooldown 4)
+[2026-11-28 19:25:26]   Cover: 6 blocks on slots 0, 1, 2, 3, 4, 5
+[2026-11-28 19:25:26] RIGHT team (computer):
+[2026-11-28 19:25:26]   Slot 1: AI21 (Archer) · Level 1 · HP 90/90 · ATK 40 · DEF 4 · EXP 0/30 · Power Shot (cooldown 3)
+[2026-11-28 19:25:26]   Slot 2: AI53 (Gunner) · Level 1 · HP 115/115 · ATK 35 · DEF 7 · EXP 0/30 · Triple Volley (cooldown 3)
+[2026-11-28 19:25:26]   Slot 3: AI88 (Bombardier) · Level 1 · HP 100/100 · ATK 32 · DEF 6 · EXP 0/30 · Airburst (cooldown 4)
+[2026-11-28 19:25:26]   Cover: 6 blocks on slots 0, 1, 2, 3, 4, 6
+[2026-11-28 19:25:26] --- Round 1 ---
+[2026-11-28 19:25:27] LEFT Doc (Medic) attacks.
+[2026-11-28 19:25:27] LEFT cannon fires 1 shell: angle 62°, power 96.
+[2026-11-28 19:25:27] GROUND IMPACT at x 1279.
+[2026-11-28 19:25:27] Nothing was close enough to be damaged.
+[2026-11-28 19:25:27] RIGHT team's turn.
+[2026-11-28 19:25:27] Computer's decision: AI21 attacks the LEFT Robin and Doc.
+[2026-11-28 19:25:27] RIGHT AI21 (Archer) attacks.
+[2026-11-28 19:25:27] RIGHT cannon fires 1 shell: angle 61°, power 96.
+[2026-11-28 19:25:27] The shell flew off the battlefield: no damage.
+[2026-11-28 19:25:27] --- Round 2 ---
+[2026-11-28 19:25:27] LEFT team's turn.
+[2026-11-28 19:25:27] LEFT Sir Bob (Knight) attacks.
+[2026-11-28 19:25:27] LEFT cannon fires 1 shell: angle 57°, power 86.
+[2026-11-28 19:25:27] DIRECT HIT at x 1143.
+[2026-11-28 19:25:27] RIGHT AI21 (Archer) takes 26 damage (HP 64/90).
+[2026-11-28 19:25:27] RIGHT AI53 (Gunner) takes 23 damage (HP 92/115).
+[2026-11-28 19:25:27] LEFT Sir Bob (Knight) gains 10 EXP for its attack (EXP 10/30).
+[2026-11-28 19:25:27] RIGHT team's turn.
+[2026-11-28 19:25:27] Computer's decision: AI21 defends.
+[2026-11-28 19:25:27] RIGHT AI21 (Archer) defends.
+[2026-11-28 19:25:27] RIGHT AI21 (Archer): Guarded Strike next turn (+25% ATK).
+[2026-11-28 19:25:27] --- Round 3 ---
+[2026-11-28 19:25:27] LEFT team's turn.
+[2026-11-28 19:25:27] LEFT Robin (Archer) attacks.
+[2026-11-28 19:25:27] LEFT cannon fires 1 shell: angle 61°, power 85.
+[2026-11-28 19:25:27] COVER HIT at x 1076.
+[2026-11-28 19:25:27] RIGHT cover: 3 blocks hit, 75 damage in all.
+[2026-11-28 19:25:27] Cover Guard halved the damage to the blocks.
+[2026-11-28 19:25:27] LEFT Robin (Archer) gains 10 EXP for its attack (EXP 10/30).
+[2026-11-28 19:25:27] RIGHT team's turn.
+[2026-11-28 19:25:28] Computer's decision: AI21 uses Power Shot on the LEFT Robin and Doc.
+[2026-11-28 19:25:28] RIGHT AI21 (Archer) uses Power Shot!
+[2026-11-28 19:25:28] RIGHT cannon fires 1 shell: angle 57°, power 90.
+[2026-11-28 19:25:28] DIRECT HIT at x 58.
+[2026-11-28 19:25:28] LEFT Robin (Archer) takes 60 damage (HP 30/90).
+[2026-11-28 19:25:28] LEFT Doc (Medic) takes 60 damage (HP 45/105).
+[2026-11-28 19:25:28] RIGHT AI21 (Archer) gains 10 EXP for its attack (EXP 10/30).
+[2026-11-28 19:25:28] RIGHT AI21 (Archer)'s Guarded Strike expired unused.
+[2026-11-28 19:25:28] --- Round 4 ---
+[2026-11-28 19:25:28] LEFT team's turn.
+[2026-11-28 19:25:28] LEFT Robin (Archer) defends.
+[2026-11-28 19:25:28] LEFT Robin (Archer): Guarded Strike next turn (+25% ATK).
+[2026-11-28 19:25:28] RIGHT team's turn.
+[2026-11-28 19:25:28] Computer's decision: AI88 attacks the LEFT Sir Bob.
+[2026-11-28 19:25:28] RIGHT AI88 (Bombardier) attacks.
+[2026-11-28 19:25:28] RIGHT cannon fires 1 shell: angle 57°, power 90.
+[2026-11-28 19:25:28] DIRECT HIT at x 58.
+[2026-11-28 19:25:28] LEFT Robin (Archer) takes 14 damage (HP 16/90).
+[2026-11-28 19:25:28] LEFT Doc (Medic) takes 26 damage (HP 19/105).
+[2026-11-28 19:25:28] RIGHT AI88 (Bombardier) gains 10 EXP for its attack (EXP 10/30).
+[2026-11-28 19:25:28] --- Round 5 ---
+[2026-11-28 19:25:28] LEFT team's turn.
+[2026-11-28 19:25:28] LEFT Robin (Archer) uses Power Shot!
+[2026-11-28 19:25:28] LEFT cannon fires 1 shell: angle 63°, power 92.
+[2026-11-28 19:25:28] DIRECT HIT at x 1171.
+[2026-11-28 19:25:28] RIGHT AI21 (Archer) takes 60 damage (HP 4/90).
+[2026-11-28 19:25:28] RIGHT AI53 (Gunner) takes 60 damage (HP 32/115).
+[2026-11-28 19:25:28] LEFT Robin (Archer) gains 10 EXP for its attack (EXP 20/30).
+[2026-11-28 19:25:28] LEFT Robin (Archer)'s Guarded Strike expired unused.
+[2026-11-28 19:25:28] RIGHT team's turn.
+[2026-11-28 19:25:29] Computer's decision: AI88 attacks the LEFT Sir Bob and Robin.
+[2026-11-28 19:25:29] RIGHT AI88 (Bombardier) attacks.
+[2026-11-28 19:25:29] RIGHT cannon fires 1 shell: angle 60°, power 86.
+[2026-11-28 19:25:29] COVER HIT at x 189.
+[2026-11-28 19:25:29] LEFT cover: 3 blocks hit, 150 damage in all.
+[2026-11-28 19:25:29] RIGHT AI88 (Bombardier) gains 10 EXP for its attack (EXP 20/30).
+[2026-11-28 19:25:29] --- Round 6 ---
+[2026-11-28 19:25:29] LEFT team's turn.
+[2026-11-28 19:25:29] LEFT Doc (Medic) attacks.
+[2026-11-28 19:25:29] LEFT cannon fires 1 shell: angle 61°, power 91.
+[2026-11-28 19:25:29] DIRECT HIT at x 1179.
+[2026-11-28 19:25:29] RIGHT AI21 (Archer) takes 4 damage (HP 0/90) and is defeated!
+[2026-11-28 19:25:29] RIGHT AI53 (Gunner) takes 21 damage (HP 11/115).
+[2026-11-28 19:25:29] LEFT Doc (Medic) gains 30 EXP for its attack (EXP 0/60).
+[2026-11-28 19:25:29] LEFT Doc (Medic) is promoted to level 2: HP 29/115, ATK 31, DEF 7.
+[2026-11-28 19:25:29] RIGHT team's turn.
+[2026-11-28 19:25:29] Computer's decision: AI53 attacks the LEFT Robin and Doc.
+[2026-11-28 19:25:29] RIGHT AI53 (Gunner) attacks.
+[2026-11-28 19:25:29] RIGHT cannon fires 1 shell: angle 62°, power 93.
+[2026-11-28 19:25:29] DIRECT HIT at x 82.
+[2026-11-28 19:25:29] LEFT Robin (Archer) takes 16 damage (HP 0/90) and is defeated!
+[2026-11-28 19:25:29] LEFT Doc (Medic) takes 28 damage (HP 1/115).
+[2026-11-28 19:25:29] RIGHT AI53 (Gunner) gains 30 EXP for its attack (EXP 0/60).
+[2026-11-28 19:25:29] RIGHT AI53 (Gunner) is promoted to level 2: HP 21/125, ATK 38, DEF 8.
+[2026-11-28 19:25:29] --- Round 7 ---
+[2026-11-28 19:25:29] LEFT team's turn.
+[2026-11-28 19:25:29] LEFT Sir Bob (Knight) uses Rally: 2 allies are defending.
+[2026-11-28 19:25:29] LEFT Sir Bob (Knight) gains 5 EXP for its special (EXP 15/30).
+[2026-11-28 19:25:29] RIGHT team's turn.
+[2026-11-28 19:25:29] Computer's decision: AI88 uses Airburst on the LEFT Doc.
+[2026-11-28 19:25:29] RIGHT AI88 (Bombardier) uses Airburst!
+[2026-11-28 19:25:29] RIGHT cannon fires 1 shell: angle 63°, power 86.
+[2026-11-28 19:25:29] Airburst: the shell splits into 5.
+[2026-11-28 19:25:29] COVER HIT at x 236.
+[2026-11-28 19:25:29] LEFT cover: 1 block hit, 8 damage in all.
+[2026-11-28 19:25:29] Cover Guard halved the damage to the blocks.
+[2026-11-28 19:25:29] COVER HIT at x 197.
+[2026-11-28 19:25:29] LEFT cover: 1 block hit, 8 damage in all.
+[2026-11-28 19:25:29] Cover Guard halved the damage to the blocks.
+[2026-11-28 19:25:29] DIRECT HIT at x 143.
+[2026-11-28 19:25:29] LEFT Sir Bob (Knight) takes 1 damage (HP 139/140).
+[2026-11-28 19:25:29] COVER HIT at x 262.
+[2026-11-28 19:25:29] LEFT cover: 1 block hit, 8 damage in all.
+[2026-11-28 19:25:29] Cover Guard halved the damage to the blocks.
+[2026-11-28 19:25:29] COVER HIT at x 300.
+[2026-11-28 19:25:29] LEFT cover: 1 block hit, 8 damage in all.
+[2026-11-28 19:25:29] Cover Guard halved the damage to the blocks.
+[2026-11-28 19:25:29] RIGHT AI88 (Bombardier) gains 10 EXP for its attack (EXP 0/60).
+[2026-11-28 19:25:29] RIGHT AI88 (Bombardier) is promoted to level 2: HP 110/110, ATK 35, DEF 7.
+[2026-11-28 19:25:29] --- Round 8 ---
+[2026-11-28 19:25:29] LEFT team's turn.
+[2026-11-28 19:25:29] LEFT Sir Bob (Knight) attacks.
+[2026-11-28 19:25:29] LEFT cannon fires 1 shell: angle 58°, power 86.
+[2026-11-28 19:25:29] GROUND IMPACT at x 1159.
+[2026-11-28 19:25:29] RIGHT AI53 (Gunner) takes 21 damage (HP 0/125) and is defeated!
+[2026-11-28 19:25:29] LEFT Sir Bob (Knight) gains 30 EXP for its attack (EXP 15/60).
+[2026-11-28 19:25:29] LEFT Sir Bob (Knight) is promoted to level 2: HP 149/150, ATK 33, DEF 13.
+[2026-11-28 19:25:29] RIGHT team's turn.
+[2026-11-28 19:25:30] Computer's decision: AI88 attacks the LEFT Doc.
+[2026-11-28 19:25:30] RIGHT AI88 (Bombardier) attacks.
+[2026-11-28 19:25:30] RIGHT cannon fires 1 shell: angle 60°, power 88.
+[2026-11-28 19:25:30] DIRECT HIT at x 140.
+[2026-11-28 19:25:30] LEFT cover: 1 block hit, 42 damage in all.
+[2026-11-28 19:25:30] LEFT Sir Bob (Knight) takes 22 damage (HP 127/150).
+[2026-11-28 19:25:30] RIGHT AI88 (Bombardier) gains 10 EXP for its attack (EXP 10/60).
+[2026-11-28 19:25:30] --- Round 9 ---
+[2026-11-28 19:25:30] LEFT team's turn.
+[2026-11-28 19:25:30] LEFT Sir Bob (Knight) attacks.
+[2026-11-28 19:25:30] LEFT cannon fires 1 shell: angle 32°, power 91.
+[2026-11-28 19:25:30] DIRECT HIT at x 1216.
+[2026-11-28 19:25:30] RIGHT AI88 (Bombardier) takes 26 damage (HP 84/110).
+[2026-11-28 19:25:30] LEFT Sir Bob (Knight) gains 10 EXP for its attack (EXP 25/60).
+[2026-11-28 19:25:30] RIGHT team's turn.
+[2026-11-28 19:25:30] Computer's decision: AI88 defends.
+[2026-11-28 19:25:30] RIGHT AI88 (Bombardier) defends.
+[2026-11-28 19:25:30] RIGHT AI88 (Bombardier): Guarded Strike next turn (+25% ATK).
+[2026-11-28 19:25:30] --- Round 10 ---
+[2026-11-28 19:25:30] LEFT team's turn.
+[2026-11-28 19:25:30] LEFT Sir Bob (Knight) attacks.
+[2026-11-28 19:25:30] LEFT cannon fires 1 shell: angle 29°, power 92.
+[2026-11-28 19:25:30] DIRECT HIT at x 1216.
+[2026-11-28 19:25:30] RIGHT AI88 (Bombardier) takes 13 damage (HP 71/110).
+[2026-11-28 19:25:30] LEFT Sir Bob (Knight) gains 10 EXP for its attack (EXP 35/60).
+[2026-11-28 19:25:30] RIGHT team's turn.
+[2026-11-28 19:25:30] Computer's decision: AI88 attacks the LEFT Sir Bob.
+[2026-11-28 19:25:30] RIGHT AI88 (Bombardier) attacks.
+[2026-11-28 19:25:30] RIGHT AI88 (Bombardier) uses Guarded Strike: ATK x1.25.
+[2026-11-28 19:25:30] RIGHT cannon fires 1 shell: angle 63°, power 87.
+[2026-11-28 19:25:30] COVER HIT at x 220.
+[2026-11-28 19:25:30] LEFT cover: 2 blocks hit, 92 damage in all.
+[2026-11-28 19:25:30] RIGHT AI88 (Bombardier) gains 10 EXP for its attack (EXP 20/60).
+[2026-11-28 19:25:30] --- Round 11 ---
+[2026-11-28 19:25:30] LEFT team's turn.
+[2026-11-28 19:25:30] LEFT Sir Bob (Knight) uses Rally: 2 allies are defending.
+[2026-11-28 19:25:30] LEFT Sir Bob (Knight) gains 5 EXP for its special (EXP 40/60).
+[2026-11-28 19:25:30] RIGHT team's turn.
+[2026-11-28 19:25:30] Computer's decision: AI88 uses Airburst on the LEFT Sir Bob.
+[2026-11-28 19:25:30] RIGHT AI88 (Bombardier) uses Airburst!
+[2026-11-28 19:25:30] RIGHT cannon fires 1 shell: angle 32°, power 87.
+[2026-11-28 19:25:30] Airburst: the shell splits into 5.
+[2026-11-28 19:25:30] DIRECT HIT at x 154.
+[2026-11-28 19:25:30] LEFT Sir Bob (Knight) takes 1 damage (HP 126/150).
+[2026-11-28 19:25:30] DIRECT HIT at x 64.
+[2026-11-28 19:25:30] LEFT Doc (Medic) takes 1 damage (HP 0/115) and is defeated!
+[2026-11-28 19:25:30] COVER HIT at x 232.
+[2026-11-28 19:25:30] LEFT cover: 1 block hit, 8 damage in all.
+[2026-11-28 19:25:30] Cover Guard halved the damage to the blocks.
+[2026-11-28 19:25:30] COVER HIT at x 187.
+[2026-11-28 19:25:30] LEFT cover: 1 block hit, 8 damage in all.
+[2026-11-28 19:25:30] Cover Guard halved the damage to the blocks.
+[2026-11-28 19:25:30] GROUND IMPACT at x 39.
+[2026-11-28 19:25:30] Nothing was close enough to be damaged.
+[2026-11-28 19:25:30] RIGHT AI88 (Bombardier) gains 30 EXP for its attack (EXP 50/60).
+[2026-11-28 19:25:30] --- Round 12 ---
+[2026-11-28 19:25:30] LEFT team's turn.
+[2026-11-28 19:25:30] LEFT Sir Bob (Knight) attacks.
+[2026-11-28 19:25:30] LEFT cannon fires 1 shell: angle 31°, power 91.
+[2026-11-28 19:25:30] DIRECT HIT at x 1216.
+[2026-11-28 19:25:30] RIGHT AI88 (Bombardier) takes 26 damage (HP 45/110).
+[2026-11-28 19:25:30] LEFT Sir Bob (Knight) gains 10 EXP for its attack (EXP 50/60).
+[2026-11-28 19:25:30] RIGHT team's turn.
+[2026-11-28 19:25:31] Computer's decision: AI88 is below half HP, so it defends.
+[2026-11-28 19:25:31] RIGHT AI88 (Bombardier) defends.
+[2026-11-28 19:25:31] RIGHT AI88 (Bombardier): Guarded Strike next turn (+25% ATK).
+[2026-11-28 19:25:31] --- Round 13 ---
+[2026-11-28 19:25:31] LEFT team's turn.
+[2026-11-28 19:25:31] LEFT Sir Bob (Knight) attacks.
+[2026-11-28 19:25:31] LEFT cannon fires 1 shell: angle 32°, power 91.
+[2026-11-28 19:25:31] DIRECT HIT at x 1216.
+[2026-11-28 19:25:31] RIGHT AI88 (Bombardier) takes 13 damage (HP 32/110).
+[2026-11-28 19:25:31] LEFT Sir Bob (Knight) gains 10 EXP for its attack (EXP 0/90).
+[2026-11-28 19:25:31] LEFT Sir Bob (Knight) is promoted to level 3: HP 136/160, ATK 36, DEF 14.
+[2026-11-28 19:25:31] RIGHT team's turn.
+[2026-11-28 19:25:31] Computer's decision: AI88 attacks the LEFT Sir Bob.
+[2026-11-28 19:25:31] RIGHT AI88 (Bombardier) attacks.
+[2026-11-28 19:25:31] RIGHT AI88 (Bombardier) uses Guarded Strike: ATK x1.25.
+[2026-11-28 19:25:31] RIGHT cannon fires 1 shell: angle 28°, power 92.
+[2026-11-28 19:25:31] DIRECT HIT at x 147.
+[2026-11-28 19:25:31] LEFT cover: 1 block hit, 42 damage in all.
+[2026-11-28 19:25:31] LEFT Sir Bob (Knight) takes 29 damage (HP 107/160).
+[2026-11-28 19:25:31] RIGHT AI88 (Bombardier) gains 10 EXP for its attack (EXP 0/90).
+[2026-11-28 19:25:31] RIGHT AI88 (Bombardier) is promoted to level 3: HP 42/120, ATK 38, DEF 8.
+[2026-11-28 19:25:31] --- Round 14 ---
+[2026-11-28 19:25:31] LEFT team's turn.
+[2026-11-28 19:25:31] LEFT Sir Bob (Knight) attacks.
+[2026-11-28 19:25:31] LEFT cannon fires 1 shell: angle 29°, power 88.
+[2026-11-28 19:25:31] COVER HIT at x 1035.
+[2026-11-28 19:25:31] RIGHT cover: 2 blocks hit, 100 damage in all.
+[2026-11-28 19:25:31] LEFT Sir Bob (Knight) gains 10 EXP for its attack (EXP 10/90).
+[2026-11-28 19:25:31] RIGHT team's turn.
+[2026-11-28 19:25:31] Computer's decision: AI88 is below half HP, so it defends.
+[2026-11-28 19:25:31] RIGHT AI88 (Bombardier) defends.
+[2026-11-28 19:25:31] RIGHT AI88 (Bombardier): Guarded Strike next turn (+25% ATK).
+[2026-11-28 19:25:31] --- Round 15 ---
+[2026-11-28 19:25:31] LEFT team's turn.
+[2026-11-28 19:25:31] LEFT Sir Bob (Knight) attacks.
+[2026-11-28 19:25:31] LEFT cannon fires 1 shell: angle 31°, power 92.
+[2026-11-28 19:25:31] DIRECT HIT at x 1216.
+[2026-11-28 19:25:31] RIGHT AI88 (Bombardier) takes 14 damage (HP 28/120).
+[2026-11-28 19:25:31] LEFT Sir Bob (Knight) gains 10 EXP for its attack (EXP 20/90).
+[2026-11-28 19:25:31] RIGHT team's turn.
+[2026-11-28 19:25:31] Computer's decision: AI88 uses Airburst on the LEFT Sir Bob.
+[2026-11-28 19:25:31] RIGHT AI88 (Bombardier) uses Airburst!
+[2026-11-28 19:25:31] RIGHT cannon fires 1 shell: angle 30°, power 92.
+[2026-11-28 19:25:31] Airburst: the shell splits into 5.
+[2026-11-28 19:25:31] DIRECT HIT at x 149.
+[2026-11-28 19:25:31] LEFT Sir Bob (Knight) takes 3 damage (HP 104/160).
+[2026-11-28 19:25:31] The shell flew off the battlefield: no damage.
+[2026-11-28 19:25:31] DIRECT HIT at x 154.
+[2026-11-28 19:25:31] LEFT Sir Bob (Knight) takes 3 damage (HP 101/160).
+[2026-11-28 19:25:31] The shell flew off the battlefield: no damage.
+[2026-11-28 19:25:31] GROUND IMPACT at x 24.
+[2026-11-28 19:25:31] Nothing was close enough to be damaged.
+[2026-11-28 19:25:31] RIGHT AI88 (Bombardier) gains 10 EXP for its attack (EXP 10/90).
+[2026-11-28 19:25:31] RIGHT AI88 (Bombardier)'s Guarded Strike expired unused.
+[2026-11-28 19:25:31] --- Round 16 ---
+[2026-11-28 19:25:31] LEFT team's turn.
+[2026-11-28 19:25:31] LEFT Sir Bob (Knight) attacks.
+[2026-11-28 19:25:31] LEFT cannon fires 1 shell: angle 27°, power 90.
+[2026-11-28 19:25:31] COVER HIT at x 1023.
+[2026-11-28 19:25:31] RIGHT cover: 2 blocks hit, 100 damage in all.
+[2026-11-28 19:25:31] LEFT Sir Bob (Knight) gains 10 EXP for its attack (EXP 30/90).
+[2026-11-28 19:25:31] RIGHT team's turn.
+[2026-11-28 19:25:31] Computer's decision: AI88 attacks the LEFT Sir Bob.
+[2026-11-28 19:25:31] RIGHT AI88 (Bombardier) attacks.
+[2026-11-28 19:25:31] RIGHT cannon fires 1 shell: angle 27°, power 93.
+[2026-11-28 19:25:31] DIRECT HIT at x 152.
+[2026-11-28 19:25:31] LEFT Sir Bob (Knight) takes 24 damage (HP 77/160).
+[2026-11-28 19:25:31] RIGHT AI88 (Bombardier) gains 10 EXP for its attack (EXP 20/90).
+[2026-11-28 19:25:31] --- Round 17 ---
+[2026-11-28 19:25:31] LEFT team's turn.
+[2026-11-28 19:25:32] LEFT Sir Bob (Knight) attacks.
+[2026-11-28 19:25:32] LEFT cannon fires 1 shell: angle 33°, power 93.
+[2026-11-28 19:25:32] The shell flew off the battlefield: no damage.
+[2026-11-28 19:25:32] RIGHT team's turn.
+[2026-11-28 19:25:32] Computer's decision: AI88 attacks the LEFT Sir Bob.
+[2026-11-28 19:25:32] RIGHT AI88 (Bombardier) attacks.
+[2026-11-28 19:25:32] RIGHT cannon fires 1 shell: angle 31°, power 87.
+[2026-11-28 19:25:32] DIRECT HIT at x 154.
+[2026-11-28 19:25:32] LEFT Sir Bob (Knight) takes 24 damage (HP 53/160).
+[2026-11-28 19:25:32] RIGHT AI88 (Bombardier) gains 10 EXP for its attack (EXP 30/90).
+[2026-11-28 19:25:32] --- Round 18 ---
+[2026-11-28 19:25:32] LEFT team's turn.
+[2026-11-28 19:25:32] LEFT Sir Bob (Knight) defends.
+[2026-11-28 19:25:32] LEFT Sir Bob (Knight): Guarded Strike next turn (+25% ATK).
+[2026-11-28 19:25:32] RIGHT team's turn.
+[2026-11-28 19:25:32] Computer's decision: AI88 is below half HP, so it defends.
+[2026-11-28 19:25:32] RIGHT AI88 (Bombardier) defends.
+[2026-11-28 19:25:32] RIGHT AI88 (Bombardier): Guarded Strike next turn (+25% ATK).
+[2026-11-28 19:25:32] --- Round 19 ---
+[2026-11-28 19:25:32] LEFT team's turn.
+[2026-11-28 19:25:32] LEFT Sir Bob (Knight) attacks.
+[2026-11-28 19:25:32] LEFT Sir Bob (Knight) uses Guarded Strike: ATK x1.25.
+[2026-11-28 19:25:32] LEFT cannon fires 1 shell: angle 31°, power 93.
+[2026-11-28 19:25:32] DIRECT HIT at x 1216.
+[2026-11-28 19:25:32] RIGHT AI88 (Bombardier) takes 18 damage (HP 10/120).
+[2026-11-28 19:25:32] LEFT Sir Bob (Knight) gains 10 EXP for its attack (EXP 40/90).
+[2026-11-28 19:25:32] RIGHT team's turn.
+[2026-11-28 19:25:32] Computer's decision: AI88 uses Airburst on the LEFT Sir Bob.
+[2026-11-28 19:25:32] RIGHT AI88 (Bombardier) uses Airburst!
+[2026-11-28 19:25:32] RIGHT cannon fires 1 shell: angle 33°, power 90.
+[2026-11-28 19:25:32] Airburst: the shell splits into 5.
+[2026-11-28 19:25:32] DIRECT HIT at x 136.
+[2026-11-28 19:25:32] LEFT Sir Bob (Knight) takes 3 damage (HP 50/160).
+[2026-11-28 19:25:32] The shell flew off the battlefield: no damage.
+[2026-11-28 19:25:32] The shell flew off the battlefield: no damage.
+[2026-11-28 19:25:32] DIRECT HIT at x 154.
+[2026-11-28 19:25:32] LEFT Sir Bob (Knight) takes 3 damage (HP 47/160).
+[2026-11-28 19:25:32] GROUND IMPACT at x 18.
+[2026-11-28 19:25:32] Nothing was close enough to be damaged.
+[2026-11-28 19:25:32] RIGHT AI88 (Bombardier) gains 10 EXP for its attack (EXP 40/90).
+[2026-11-28 19:25:32] RIGHT AI88 (Bombardier)'s Guarded Strike expired unused.
+[2026-11-28 19:25:32] --- Round 20 ---
+[2026-11-28 19:25:32] LEFT team's turn.
+[2026-11-28 19:25:32] LEFT Sir Bob (Knight) defends.
+[2026-11-28 19:25:32] LEFT Sir Bob (Knight): Guarded Strike next turn (+25% ATK).
+[2026-11-28 19:25:32] RIGHT team's turn.
+[2026-11-28 19:25:32] Computer's decision: AI88 is below half HP, so it defends.
+[2026-11-28 19:25:32] RIGHT AI88 (Bombardier) defends.
+[2026-11-28 19:25:32] RIGHT AI88 (Bombardier): Guarded Strike next turn (+25% ATK).
+[2026-11-28 19:25:32] --- Round 21 ---
+[2026-11-28 19:25:32] LEFT team's turn.
+[2026-11-28 19:25:32] LEFT Sir Bob (Knight) attacks.
+[2026-11-28 19:25:32] LEFT Sir Bob (Knight) uses Guarded Strike: ATK x1.25.
+[2026-11-28 19:25:32] LEFT cannon fires 1 shell: angle 29°, power 94.
+[2026-11-28 19:25:32] DIRECT HIT at x 1216.
+[2026-11-28 19:25:32] RIGHT AI88 (Bombardier) takes 10 damage (HP 0/120) and is defeated!
+[2026-11-28 19:25:32] LEFT Sir Bob (Knight) gains 30 EXP for its attack (EXP 70/90).
+[2026-11-28 19:25:32] Result: LEFT wins. Every RIGHT character was defeated.
+[2026-11-28 19:25:32] Rounds played: 21.
+[2026-11-28 19:25:32] Player result: victory.

@@ -9,7 +9,13 @@ the Python standard library (no Pygame), so it can be tested without a window.
 """
 
 MAX_LEVEL = 5
-EXP_PER_LEVEL = 30          # EXP needed for the next level = 30 x current level
+# M6.5: two progression systems (docs/M6.5_spec_alignment.md). The game plays "classic". "spec" is
+# the newer specification's system: it was evaluated and not adopted (PM decision), because the
+# seeded balance runs found it weakens the Medic and the Bombardier in 1v1. It stays built and
+# tested as an experiment.
+PROGRESSIONS = ("classic", "spec")
+EXP_PER_LEVEL = 30          # classic: the next level needs 30 x the current level (30, 60, 90, 120)
+PROMOTION_EXP = 100         # spec: every promotion needs 100 EXP, and those 100 are spent on it
 LEVEL_UP_HP = 10            # each level-up: +10 max HP and +10 HP
 LEVEL_UP_ATK = 3            #                +3 ATK
 LEVEL_UP_DEF = 1            #                +1 DEF
@@ -81,9 +87,14 @@ class Character:
     SPECIAL_COOLDOWN = 0        # rounds to wait after using the special
     SPECIAL_SHELLS = 0          # M6.3: shells the special fires (0 = it fires nothing: it happens at once)
 
-    def __init__(self, name, side):
+    def __init__(self, name, side, progression="classic"):
+        # M6.5: the name is only what people call it (a player may choose it); what the character
+        # can do comes from its class, which `role` names. Nothing decides by the name.
+        if progression not in PROGRESSIONS:
+            raise ValueError(f"progression must be one of {PROGRESSIONS}, not {progression!r}")
         self.name = name
         self.side = side                       # "left" or "right"
+        self.progression = progression         # M6.5: how much EXP a promotion needs (exp_to_next_level)
         # Private values (leading underscore). Other code reads them through the
         # read-only properties below and changes them only through methods, so
         # they can't be set to impossible values such as negative HP.
@@ -100,6 +111,11 @@ class Character:
         self._guarded_strike = None
 
     # ----- read-only properties ------------------------------------------------
+
+    @property
+    def role(self):
+        """The profession, from the class ("Knight", "Medic", ...), whatever the character is called."""
+        return type(self).__name__
 
     @property
     def hp(self):
@@ -255,12 +271,17 @@ class Character:
     # ----- EXP and levels ----------------------------------------------------------
 
     def exp_to_next_level(self):
-        """EXP needed to go from the current level to the next: 30, 60, 90, 120."""
+        """EXP needed to go from the current level to the next: 30, 60, 90, 120 (classic), or
+        always PROMOTION_EXP (spec, M6.5)."""
+        if self.progression == "spec":
+            return PROMOTION_EXP
         return EXP_PER_LEVEL * self._level
 
     def gain_exp(self, amount):
         """Add EXP and level up as many times as it allows. Returns the number of levels gained.
 
+        Each promotion spends the EXP it needed and the rest carries over, so with the spec system
+        230 EXP at level 1 give two promotions and leave 30.
         A defeated character gains nothing (and so is never revived by a level-up),
         and a character at MAX_LEVEL has nothing left to earn.
         """

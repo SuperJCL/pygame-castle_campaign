@@ -68,6 +68,7 @@ Run from the project folder:   python main.py
 """
 
 import math
+import random
 import time
 
 import pygame
@@ -95,6 +96,8 @@ from battle import (
     other_side,
 )
 from battle_feedback import ShotRecord, attack_summary, describe_event
+from battle_feedback import display_name, log_lines, match_header_lines  # M6.5
+from match_log import LOG_FOLDER, MatchLog  # M6.5
 from castle import (
     BLOCK_SIZE,
     COLUMN_X,
@@ -154,6 +157,7 @@ from drawing import (
     draw_rubble_outline,
     draw_running_figure,
     draw_text,
+    fit_text,  # M6.5
     hp_bar_color,
     hp_bar_width,
     wrap_text,
@@ -168,6 +172,7 @@ from drawing import (
 )  # M4.2-A
 from drawing import EXPIRED_COLOR, GUARD_STRIKE_COLOR, draw_guard_mark  # M4.2-B
 from drawing import BRASS, PANEL_EDGE, load_valley_art, make_menu_background
+from drawing import opaque_surface  # macOS: pictures that fill the screen keep no alpha
 from drawing import (
     INTRO_COLOR,
     OUTLINE,
@@ -189,6 +194,7 @@ from drawing import (
     draw_spread_icon,
 )
 from setup_choices import COVER_PRESETS, PRESET_NOTES, CoverSetup, TeamSelection
+from setup_choices import MAX_NAME_LENGTH, ai_names  # M6.5
 from sound import BUFFER, SAMPLE_RATE, SoundBoard
 from reflex_aim import SWING_HIGH, SWING_LOW, AimSwing  # M6.1 (experimental)
 
@@ -310,6 +316,17 @@ CARD_GRID = {
     "right": (670, 222),
 }  # the top-left corner of each team's first card
 ROSTER_BOX_TOP, ROSTER_BOX_HEIGHT = 494, 52
+# M6.5: the widest chosen name a name plate shows in full; a longer one is cut short with "..."
+# there (the panel, the status card and the match log show it whole). A role's own name is never
+# cut ("Bombardier" is 75 px). M6.5-R1: 70 px, so the two plates of slots 0 and 2, side by side
+# between the screen edge and the cover, always fit (plate widths are text + 12).
+NAME_PLATE_TEXT = 70
+# M6.5-R1: a name plate holds the name, the role under it (when the name is not the role's own)
+# and the HP bar. The middle slot's plate sits one plate higher (neighbours stand 45 px apart).
+PLATE_HEIGHT = 35
+PLATE_GAP = 14  # from the bottom of a plate to the top of the character under it
+# M6.5-R1: the Rename button on a chosen card's band (selection screen), and its width.
+RENAME_WIDTH = 72
 SELECT_MESSAGE_Y = 560
 SPLIT_FLASH_FRAMES = 18  # how long an Airburst's split flash stays on screen
 SHOT_STYLES = {
@@ -392,11 +409,22 @@ class Game:
     ai_seed: a number makes the computer's choices (team, cover, moves) repeatable; the
     tests use it. None (the real game) gives a different computer opponent every time.
     intro: True plays the studio intro first (M6.2; main() asks for it, the tests mostly don't).
+    log_folder: where each match's log file goes (M6.5; main() gives match_log.LOG_FOLDER). None
+    keeps no log files (the tests, unless they test the log).
     """
 
-    def __init__(self, screen, ai_seed=None, intro=False):
+    def __init__(self, screen, ai_seed=None, intro=False, log_folder=None):
         self.screen = screen
         self.ai_seed = ai_seed
+        self.log_folder = log_folder
+        self.match_log = None  # M6.5: the MatchLog of the match being played, or None
+        self.match_number = 0  # matches with the current teams (1 = new teams, 2+ = rematches)
+        # M6.5: the computer's names (AI + two digits). Their own generator, so naming never
+        # changes the computer's other random choices.
+        self.name_rng = random.Random(ai_seed)
+        self.name_edit = None  # (side, slot) of the name being typed on the selection screen, or None
+        self.name_text = ""  # what has been typed so far
+        self.name_composing = False  # an input method is composing (its Enter etc. are not ours)
         # Font(None, size) uses Pygame's built-in font. (SysFont scans the system's
         # installed fonts, and on some Windows machines that scan crashes.)
         self.big_font = pygame.font.Font(None, 80)
@@ -411,6 +439,7 @@ class Game:
         self.aim_font = pygame.font.Font(
             None, 40
         )  # M6.2: the angle and power, the biggest panel text
+        self.role_font = pygame.font.Font(None, 16)  # M6.5-R1: the role under a name on its plate
         art = load_valley_art(WINDOW_WIDTH, WINDOW_HEIGHT)
         self.background = make_background(WINDOW_WIDTH, PANEL_TOP, GROUND_Y, art)
         self.menu_background = make_menu_background(
@@ -542,27 +571,91 @@ class Game:
 
     # ----- starting matches ------------------------------------------------------
 
-    def start_battle(self, roster, layouts, ai=None):
-        """Start a match. `ai` is the AIController playing RIGHT, or None if two people play."""
-        self.battle = Battle(roster=roster, layouts=layouts)
+    def start_battle(self, roster, layouts, ai=None, names=None):
+        """Start a match. `ai` is the AIController playing RIGHT, or None if two people play.
+        `names` (M6.5): each side's character names, in slot order (None: the roles' names)."""
+        self.battle = Battle(roster=roster, layouts=layouts, names=names)
         self.ai = ai
         self.aim_mode = (
             self.selection.aim_mode
         )  # kept for every rematch with these teams
+        self.match_number = 1
         self.begin_match()
         if ai is not None:
             self.log.append(
                 f"AI ({ai.difficulty.capitalize()}) placed {len(layouts['right'])} cover blocks."
             )
+        self.open_match_log()
 
     def rematch(self):
-        """Play again with the same teams and cover (the Rematch button or R). The side that
-        moves first swaps every time: LEFT, then RIGHT, then LEFT... A new choice of teams
-        starts with LEFT again."""
+        """Play again with the same teams, names and cover (the Rematch button or R). The side
+        that moves first swaps every time: LEFT, then RIGHT, then LEFT... A new choice of teams
+        starts with LEFT again. M6.5: a match restarted before its end is logged as abandoned, and
+        the new one gets its own log."""
+        problem = None
+        if not self.battle.is_over():
+            problem = self.end_match_log("Match restarted before it ended: abandoned.")
         self.battle.reset(first_side=other_side(self.battle.first_side))
         if self.ai is not None:
             self.ai.new_match()
-        self.begin_match()
+        self.match_number += 1
+        self.begin_match()  # (starts a new combat log ...)
+        if problem is not None:
+            self.log.append(problem)  # ... so a failed close is said after it
+        self.open_match_log()
+
+    # ----- the match log (M6.5) ------------------------------------------------------------
+
+    def open_match_log(self):
+        """Start the log file of the match that has just begun (none without a log folder)."""
+        if self.log_folder is None or self.practice:
+            return
+        if self.ai is not None:
+            mode = f"Player vs AI, computer {self.ai.difficulty.capitalize()}"
+            players = {"left": "player", "right": "computer"}
+        else:
+            mode = "Two players on one computer"
+            players = {"left": "player 1", "right": "player 2"}
+        self.match_log = MatchLog(self.log_folder)
+        header = match_header_lines(self.battle, mode, players, self.aim_mode,
+                                    rematch=self.match_number > 1)
+        if not self.match_log.start(header):
+            self.log_problem()
+
+    def write_match_log(self, lines):
+        if self.match_log is not None and lines and not self.match_log.write(lines):
+            self.log_problem()
+
+    def end_match_log(self, *lines):
+        """Write the last lines and close the log, if one is open. Returns the line that says the
+        log could not be saved, or None."""
+        problem = None
+        if self.match_log is not None:
+            self.match_log.close(lines)
+            if self.match_log.problem is not None:
+                problem = self.log_problem()
+            self.match_log = None
+        return problem
+
+    def log_problem(self):
+        """The log file could not be written: say so once in the combat log, and play on.
+        Returns the line."""
+        line = f"The match log could not be saved ({self.match_log.problem})."
+        self.match_log = None
+        self.log = (self.log + [line])[-50:]
+        return line
+
+    def result_log_lines(self, event):
+        """The lines after the result in the log: the rounds and, against the computer, how the
+        match ended for the person."""
+        lines = [f"Rounds played: {self.battle.round_number}."]
+        if self.ai is not None:
+            if event["winner"] == "draw":
+                outcome = "draw"
+            else:
+                outcome = "defeat" if event["winner"] == self.ai.side else "victory"
+            lines.append(f"Player result: {outcome}.")
+        return lines
 
     def begin_match(self):
         self.state = "battle"
@@ -657,6 +750,10 @@ class Game:
 
     def return_to_menu(self, message="Back at the main menu. Your setup is kept for this session."):
         """End the active session and preserve the roster and cover choices."""
+        if self.battle is not None and not self.battle.is_over():
+            problem = self.end_match_log("Match abandoned: back to the main menu.")
+            if problem is not None:  # (the combat log is not on the menu)
+                message = f"{message} {problem}"
         self.match_paused = False
         self.practice = False
         self.cannon_run.cancel()
@@ -735,9 +832,13 @@ class Game:
                 "left": list(self.selection.picks["left"]),
                 "right": ai.pick_team(self.selection.team_size),
             }
-            self.start_battle(roster, {"left": layout, "right": ai.choose_layout()}, ai)
+            # M6.5: a new match has a new computer team, with new names (a rematch keeps them).
+            names = {"left": self.selection.team_names("left"),
+                     "right": ai_names(self.selection.team_size, self.name_rng)}
+            self.start_battle(roster, {"left": layout, "right": ai.choose_layout()}, ai, names)
         else:
-            self.start_battle(self.selection.roster(), dict(self.setup.layouts))
+            names = {side: self.selection.team_names(side) for side in ("left", "right")}
+            self.start_battle(self.selection.roster(), dict(self.setup.layouts), names=names)
 
     def is_ai_turn(self):
         """True while it is the computer's turn to act (it acts by itself in update())."""
@@ -952,7 +1053,7 @@ class Game:
         draw_text(
             layer, STUDIO_NAME, self.title_font, BRASS, center=(WINDOW_WIDTH // 2, 392)
         )
-        card = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
+        card = opaque_surface((WINDOW_WIDTH, WINDOW_HEIGHT))
         card.fill(INTRO_COLOR)
         card.blit(layer, (0, 0))
         return layer, card
@@ -975,6 +1076,9 @@ class Game:
 
     def quit(self):
         """Esc or closing the window: stop the main loop, and any run with it."""
+        if self.battle is not None and not self.battle.is_over():
+            self.end_match_log("Match abandoned: the game was closed.")
+        self.end_match_log()  # (closed already unless a match was on)
         self.cannon_run.cancel()
         self.sounds.stop()
         self.running = False
@@ -1002,6 +1106,10 @@ class Game:
             ):
                 self.skip_intro()
             return  # nothing reaches the selection screen under it
+        if self.name_edit is not None and event.type in (pygame.KEYDOWN, pygame.TEXTINPUT,
+                                                         pygame.TEXTEDITING):
+            self.handle_name_input(event)  # M6.5: typing a name: every key goes to the name
+            return
         if event.type == pygame.QUIT:
             self.quit()
         elif event.type == pygame.KEYUP:
@@ -1020,6 +1128,118 @@ class Game:
             self.held_keys.clear()  # a key let go while the window was in the background sends no KEYUP
         elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
             self.dragging_power = False
+
+    # ----- naming characters on the selection screen (M6.5) ------------------------------
+
+    def can_name(self, side):
+        """True if people name `side`'s characters (the computer names its own team)."""
+        return not (side == "right" and self.selection.vs_ai)
+
+    def roster_lists_picks(self, side, mouse):
+        """True when `side`'s roster box lists its picks: one row per pick, clicked to rename it.
+        (Pointing at a card shows that card's special there instead, except while naming.)"""
+        if not self.can_name(side) or not self.selection.picks[side]:
+            return False
+        editing = self.name_edit is not None and self.name_edit[0] == side
+        return editing or self.hovered_card(side, mouse) is None
+
+    def hovered_card(self, side, mouse):
+        """The role of `side`'s card under the mouse, or None."""
+        return next((role for (card_side, role), rect in self.card_rects.items()
+                     if card_side == side and rect.collidepoint(mouse)), None)
+
+    def roster_row_rects(self, side):
+        """The row of each pick in `side`'s roster box (what a click renames)."""
+        box = self.roster_info_rect(side)
+        return [pygame.Rect(box.left + 4, box.top + 3 + 15 * i, box.width - 8, 15)
+                for i in range(len(self.selection.picks[side]))]
+
+    def name_field_rect(self, side, slot):
+        """The outline drawn around the name in a pick's row, so it reads as something to edit."""
+        row = self.roster_row_rects(side)[slot]
+        role = self.selection.picks[side][slot]
+        if self.name_edit == (side, slot):
+            left = row.left + 4 + self.tiny_font.size(f"{slot + 1} Name: ")[0]
+            width = max(self.tiny_font.size(self.name_text)[0], 60) + 8
+        else:
+            left = row.left + 4 + self.tiny_font.size(f"{slot + 1} ")[0]
+            name = display_name(self.selection.name_of(side, role), role.__name__)
+            width = self.tiny_font.size(name)[0] + 8
+        return pygame.Rect(left - 2, row.top, width - 2, row.height)  # clear of the slot number
+
+    def begin_name_edit(self, side, slot):
+        """Start typing a name for `side`'s pick in `slot`. Text input is on only while typing, so the
+        Chinese input method can't capture the game's keys at any other time (see open_window)."""
+        role = self.selection.picks[side][slot]
+        self.name_edit = (side, slot)
+        self.name_text = self.selection.names[side].get(role, "")
+        pygame.key.start_text_input()
+        self.message = (f"Type a name for {side.upper()} slot {slot + 1} ({role.__name__}), up to "
+                        f"{MAX_NAME_LENGTH} characters. Enter = OK, Esc = cancel, empty = {role.__name__}.")
+
+    def handle_name_input(self, event):
+        """A typed character (TEXTINPUT), an input method's unfinished text (TEXTEDITING) or a key
+        while a name is being typed. While an input method (e.g. Chinese) is composing, Enter, Tab,
+        Esc and Backspace belong to it: they don't finish or change the name."""
+        if event.type == pygame.TEXTEDITING:
+            self.name_composing = bool(event.text)
+            return
+        if event.type == pygame.TEXTINPUT:
+            self.name_composing = False  # the input method has finished its text
+            self.type_name(event.text)
+            return
+        if self.name_composing and event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_TAB,
+                                                 pygame.K_ESCAPE, pygame.K_BACKSPACE):
+            return
+        if event.key in ONCE_KEYS:  # a held Enter or Esc acts once, as everywhere
+            fresh = event.key not in self.held_keys
+            self.held_keys.add(event.key)
+            if not fresh:
+                return
+        side, slot = self.name_edit
+        if event.key == pygame.K_BACKSPACE:
+            self.name_text = self.name_text[:-1]
+        elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            self.finish_name_edit(keep=True)
+        elif event.key == pygame.K_TAB:
+            if self.finish_name_edit(keep=True) and slot + 1 < len(self.selection.picks[side]):
+                self.begin_name_edit(side, slot + 1)
+        elif event.key == pygame.K_ESCAPE:
+            self.finish_name_edit(keep=False)
+
+    def type_name(self, text):
+        """Add typed text to the name: printable ASCII only (the font has nothing else), and at most
+        MAX_NAME_LENGTH characters in all."""
+        kept = "".join(c for c in text if " " <= c <= "~")
+        if kept != text:
+            self.message = "Names can use English letters, digits, spaces and simple signs only."
+        room = MAX_NAME_LENGTH - len(self.name_text)
+        if len(kept) > room:
+            self.message = f"A name has at most {MAX_NAME_LENGTH} characters."
+        self.name_text += kept[:max(0, room)]
+
+    def finish_name_edit(self, keep, from_click=False):
+        """Stop typing. keep: True to use the typed name (Enter, Tab, a click elsewhere), False to
+        drop it (Esc). A refused name (another role's or a teammate's) keeps the typing going after
+        Enter or Tab, so it can be fixed; after a click elsewhere the old name stays. Returns True
+        if the typing has stopped."""
+        side, slot = self.name_edit
+        role = self.selection.picks[side][slot]
+        if keep:
+            problem = self.selection.set_name(side, role, self.name_text)
+            if problem is not None and not from_click:
+                self.message = problem
+                return False
+            name = display_name(self.selection.name_of(side, role), role.__name__)
+            self.message = (f"{problem} The name stays {name}." if problem is not None
+                            else f"{side.upper()} slot {slot + 1}: {name}.")
+        else:
+            self.message = "The name was not changed."
+        self.name_edit = None
+        self.name_text = ""
+        self.name_composing = False
+        pygame.key.stop_text_input()
+        return True
 
     def set_power_from_mouse(self, x):
         """Map the power bar to the same range the arrow keys use."""
@@ -1191,6 +1411,22 @@ class Game:
         self.refresh_buttons()
 
     def click_selection(self, pos):
+        was_editing = self.name_edit
+        if self.name_edit is not None:  # M6.5: a click anywhere finishes the name being typed
+            self.finish_name_edit(keep=True, from_click=True)
+        # M6.5-R1: the Rename button on a chosen card (before the card itself, which would remove
+        # the pick), or (M6.5) a pick's row in the roster box. A click on the one being typed in
+        # only finishes it.
+        targets = [((side, self.selection.picks[side].index(role)), rect)
+                   for (side, role), rect in self.rename_rects().items()]
+        for side in ("left", "right"):
+            if self.roster_lists_picks(side, pos):
+                targets += [((side, slot), row) for slot, row in enumerate(self.roster_row_rects(side))]
+        for target, rect in targets:
+            if rect.collidepoint(pos):
+                if target != was_editing:
+                    self.begin_name_edit(*target)
+                return
         for mode, button in self.mode_buttons.items():
             if button.is_clicked(pos):
                 self.selection.set_mode(vs_ai=(mode == "ai"))
@@ -1231,6 +1467,10 @@ class Game:
                 refusal = self.selection.toggle(side, role)
                 if refusal:
                     self.message = refusal
+                elif role in self.selection.picks[side] and self.can_name(side):  # M6.5: how to name it
+                    slot = self.selection.picks[side].index(role) + 1
+                    self.message = (f"{role.__name__} is {side.upper()} slot {slot}. Press Rename on its "
+                                    f"card to give it a name.")
         if self.start_button.rect.collidepoint(pos):
             self.try_start()  # explains what is missing if incomplete
         elif self.practice_button.is_clicked(pos):  # M6.4
@@ -1388,6 +1628,7 @@ class Game:
         self.log = (
             self.log + [f"AI ({self.ai.difficulty.capitalize()}): {plan.reason}."]
         )[-50:]
+        self.write_match_log([f"Computer's decision: {plan.reason}."])  # M6.5
         if plan.fires_a_shot():
             # The barrel turns to the aim now, while the character runs; the shot waits for it.
             aim_cannon(self.battle.cannons[self.ai.side], plan.angle, plan.power)
@@ -1418,6 +1659,10 @@ class Game:
         M6.2: a shot's explosion or miss also gives the short result on top (impact_summary),
         kept until the next action, and an impact mark where the Battle says it landed."""
         destroyed = 0
+        if self.match_log is not None:  # M6.5: only the real match's events come here
+            self.write_match_log(log_lines(event))
+            if event["type"] == "game_over":
+                self.end_match_log(*self.result_log_lines(event))
         if event["type"] == "fire":  # M6.3: a new attack: its summary starts empty
             self.attack_events, self.attack_destroyed = [], 0
             cannon = self.battle.cannons[event["side"]]  # M6.4: the aim it was fired with
@@ -1435,24 +1680,24 @@ class Game:
             )  # M6.3: its own blast
             self.impacts.append([event["x"], event["y"], event["kind"], 0])
             target = other_side(event["side"])
-            for name in event["covered"]:
-                self.add_floater(target, name, "shielded", GUARD_COLOR)
+            for slot in event["covered_slots"]:  # M6.5: by slot, whatever the names are
+                self.add_floater(target, slot, "shielded", GUARD_COLOR)
             for hit in event["characters_hit"]:
-                self.add_floater(target, hit["name"], f"-{hit['damage']}", DAMAGE_COLOR)
+                self.add_floater(target, hit["slot"], f"-{hit['damage']}", DAMAGE_COLOR)
                 if hit["defeated"]:
                     self.add_floater(
-                        target, hit["name"], "DEFEATED", DAMAGE_COLOR, below=True
+                        target, hit["slot"], "DEFEATED", DAMAGE_COLOR, below=True
                     )
         elif event["type"] == "split":  # M6.3: where the Airburst shell split
             self.split_flashes.append([event["x"], event["y"], 0])
         elif event["type"] == "heal":  # M6.3: "+26" over the healed character
             self.add_floater(
-                event["side"], event["name"], f"+{event['amount']}", HEAL_COLOR
+                event["side"], event["slot"], f"+{event['amount']}", HEAL_COLOR
             )
         elif event["type"] == "guard_used":  # M4.2-B: the bonus, where the player looks
-            self.add_floater(event["side"], event["name"], "+25%", GUARD_STRIKE_COLOR)
+            self.add_floater(event["side"], event["slot"], "+25%", GUARD_STRIKE_COLOR)
         elif event["type"] == "guard_expired":
-            self.add_floater(event["side"], event["name"], "expired", EXPIRED_COLOR)
+            self.add_floater(event["side"], event["slot"], "expired", EXPIRED_COLOR)
         elif event["type"] == "game_over":
             self.state = "result"
         lines = describe_event(event)
@@ -1562,20 +1807,16 @@ class Game:
                 self.sounds.play("victory")
 
     def is_rally(self, event):
-        """True if a "special" event is a Knight's Rally (characters are named after their role)."""
-        return any(
-            character.name == event["name"] and isinstance(character, Knight)
-            for character in self.battle.teams[event["side"]].characters
-        )
+        """True if a "special" event is a Knight's Rally. M6.5: the character is found by its slot
+        and recognised by its class, so its name (a player may choose it) never matters."""
+        return isinstance(self.battle.teams[event["side"]].characters[event["slot"]], Knight)
 
-    def add_floater(self, side, name, text, color, below=False):
-        """A word or number floating up from above a character (M4.1): "-28", "DEFEATED", "shielded"."""
+    def add_floater(self, side, index, text, color, below=False):
+        """A word or number floating up from above the character in slot `index` (M4.1): "-28",
+        "DEFEATED", "shielded"."""
         team = self.battle.teams[side]
-        index = next(
-            i for i, character in enumerate(team.characters) if character.name == name
-        )
         rect = pygame.Rect(team.character_rect(index))
-        top = rect.top - 48 - (24 if index == 1 else 0)  # above its name and HP bar
+        top = self.label_plate_rect(side, index).top - 10  # above its name plate
         floater = [rect.centerx, top + (18 if below else 0), text, color, 0]
         # M4.2-A: move it up until it overlaps no other floating word (quick hits on one character).
         for _ in range(8):
@@ -1646,8 +1887,9 @@ class Game:
             f"HP {character.hp}/{character.max_hp}   ATK {character.atk}   "
             f"DEF {character.defense}   {exp_text}"
         )
+        who = display_name(character.name, character.role)  # M6.5: "Sir Bob (Knight)"
         return [
-            f"{self.battle.active_side.upper()} TEAM: {character.name}   Level {character.level}",
+            f"{self.battle.active_side.upper()} TEAM: {who}   Level {character.level}",
             stats,
             special_text,
             status,
@@ -1895,6 +2137,8 @@ class Game:
             self.draw_battlefield()
             self.draw_hud()
             self.draw_panel()
+            if self.state == "battle" and not self.match_paused:
+                self.draw_status_card(pygame.mouse.get_pos())  # M6.5
             if self.state == "result":
                 self.draw_result()
             if self.match_paused:  # M6.4
@@ -2024,24 +2268,35 @@ class Game:
         order, each with its special explained (a card only names it)."""
         if side == "right" and self.selection.vs_ai:
             return [
-                f"The computer picks {self.selection.team_size} of the six roles when the battle starts."
+                f"The computer picks {self.selection.team_size} of the six roles when the battle starts.",
+                "Its characters are named AI and two digits, e.g. AI87.",  # M6.5
             ]
-        for (card_side, role), rect in self.card_rects.items():
-            if card_side == side and rect.collidepoint(mouse):
-                return [
-                    f"{role.__name__} · {role.SPECIAL_NAME}, cooldown {role.SPECIAL_COOLDOWN} rounds",
-                    role.SPECIAL_DESCRIPTION,
-                ]
+        hovered = self.hovered_card(side, mouse)
+        if hovered is not None and not self.roster_lists_picks(side, mouse):
+            return [
+                f"{hovered.__name__} · {hovered.SPECIAL_NAME}, cooldown {hovered.SPECIAL_COOLDOWN} rounds",
+                hovered.SPECIAL_DESCRIPTION,
+            ]
         picks = self.selection.picks[side]
         if not picks:
             return [
                 "Click cards to add roles; the order is the slot order.",
                 "Point at a card to read what its special does.",
             ]
-        return [
-            f"{slot} {role.__name__} · {role.SPECIAL_NAME}: {role.SPECIAL_DESCRIPTION}"
-            for slot, role in enumerate(picks, start=1)
-        ]
+        # M6.5: each row starts with the character's name ("Sir Bob (Knight)", or just the role).
+        width = self.roster_info_rect(side).width - 16
+        lines = []
+        for slot, role in enumerate(picks, start=1):
+            if self.name_edit == (side, slot - 1):
+                lines.append(f"{slot} Name: {self.name_text}")
+                continue
+            name = display_name(self.selection.name_of(side, role), role.__name__)
+            if name == role.__name__:
+                text = f"{slot} {name} · {role.SPECIAL_NAME}: {role.SPECIAL_DESCRIPTION}"
+            else:
+                text = f"{slot} {name} · {role.SPECIAL_NAME}, cooldown {role.SPECIAL_COOLDOWN}"
+            lines.append(fit_text(text, self.tiny_font, width))
+        return lines
 
     def roster_info_text_rects(self, side, mouse):
         box = self.roster_info_rect(side)
@@ -2054,6 +2309,13 @@ class Game:
         box = self.roster_info_rect(side)
         pygame.draw.rect(self.screen, PANEL_COLOR, box, border_radius=6)
         pygame.draw.rect(self.screen, PANEL_EDGE, box, 1, border_radius=6)
+        if self.roster_lists_picks(side, mouse):  # M6.5: the names look like fields to click
+            for slot in range(len(self.selection.picks[side])):
+                field = self.name_field_rect(side, slot)
+                editing = self.name_edit == (side, slot)
+                if editing:
+                    pygame.draw.rect(self.screen, (32, 44, 60), field, border_radius=3)
+                pygame.draw.rect(self.screen, BRASS if editing else DIM_TEXT, field, 1, border_radius=3)
         for line, rect in zip(
             self.roster_info_lines(side, mouse),
             self.roster_info_text_rects(side, mouse),
@@ -2061,6 +2323,16 @@ class Game:
             draw_text(
                 self.screen, line, self.tiny_font, LIGHT_TEXT, topleft=rect.topleft
             )
+        if self.name_edit is not None and self.name_edit[0] == side:
+            _, slot = self.name_edit
+            field = self.name_field_rect(side, slot)
+            if not self.name_text:  # an empty name is the role's own name: shown faintly
+                role = self.selection.picks[side][slot]
+                draw_text(self.screen, role.__name__, self.tiny_font, DIM_TEXT,
+                          midleft=(field.left + 2, field.centery))
+            if pygame.time.get_ticks() // 500 % 2 == 0:  # the caret blinks
+                x = field.left + 2 + self.tiny_font.size(self.name_text)[0]
+                pygame.draw.line(self.screen, BRASS, (x, field.top + 2), (x, field.bottom - 3), 1)
 
     def card_band_rect(self, rect):
         """The band at the bottom of a card that says chosen / open / the computer's."""
@@ -2102,14 +2374,40 @@ class Game:
         return max(text_rect.bottom for text_rect in self.card_text_rects(role, rect))
 
     def card_state_text(self, side, role):
-        """The band at the bottom of a card: chosen (its slot), open, or the computer's."""
+        """The band at the bottom of a card: chosen (its slot), open, or the computer's. M6.5-R1:
+        a chosen card that has been given a name shows it with its slot ("1 · Sir Bob")."""
         if side == "right" and self.selection.vs_ai:
             return "THE COMPUTER PICKS"
         picks = self.selection.picks[side]
         if role in picks:
             slot = picks.index(role) + 1
+            if role in self.selection.names[side]:
+                return f"{slot} · {self.selection.name_of(side, role)}"
             return f"Slot {slot}" + (" · front" if slot == 1 else "")
         return "Click to add"
+
+    def rename_rects(self):
+        """M6.5-R1: {(side, role): the Rename button on that chosen card}, for the teams people
+        name (both in two-player mode; LEFT against the computer)."""
+        rects = {}
+        for (side, role), rect in self.card_rects.items():
+            if self.can_name(side) and role in self.selection.picks[side]:
+                band = self.card_band_rect(rect)
+                rects[(side, role)] = pygame.Rect(band.right - RENAME_WIDTH - 2, band.top + 2,
+                                                  RENAME_WIDTH, band.height - 4)
+        return rects
+
+    def draw_rename_button(self, rect, editing):
+        """A gold Rename button with a small pencil (M6.5-R1); "Typing" while its name is typed."""
+        hovered = rect.collidepoint(pygame.mouse.get_pos())
+        pygame.draw.rect(self.screen, (255, 226, 150) if hovered or editing else BRASS, rect,
+                         border_radius=4)
+        pygame.draw.rect(self.screen, TEXT_COLOR, rect, 1, border_radius=4)
+        x, y = rect.left + 6, rect.centery
+        pygame.draw.line(self.screen, TEXT_COLOR, (x, y + 4), (x + 7, y - 3), 3)   # the pencil
+        pygame.draw.polygon(self.screen, TEXT_COLOR, [(x - 1, y + 6), (x, y + 2), (x + 2, y + 4)])
+        draw_text(self.screen, "Typing" if editing else "Rename", self.tiny_font, TEXT_COLOR,
+                  midleft=(rect.left + 17, rect.centery))
 
     def draw_card(self, side, role, rect):
         """One role card on the selection screen (M6.2, made compact in M6.3): its name, a half-body
@@ -2156,13 +2454,21 @@ class Game:
         elif chosen:
             pygame.draw.rect(self.screen, TEAM_COLORS[side], band, border_radius=4)
             draw_emblem(self.screen, side, (band.left + 14, band.centery), 5)
+            # M6.5-R1: the slot (or the name) on the left, the Rename button on the right. "Slot 1 ·
+            # front" doesn't fit beside the button, so the band says "Slot 1" (the help line under
+            # the buttons says slot 1 is the front).
+            room = band.width - 24 - RENAME_WIDTH - 6
+            slot = self.selection.picks[side].index(role)
+            if self.tiny_font.size(text)[0] > room and role not in self.selection.names[side]:
+                text = f"Slot {slot + 1}"
             draw_text(
                 self.screen,
-                text,
-                self.small_font,
+                fit_text(text, self.tiny_font, room),
+                self.tiny_font,
                 (255, 255, 255),
-                center=(band.centerx + 8, band.centery),
+                center=(band.left + 24 + room // 2, band.centery),
             )
+            self.draw_rename_button(self.rename_rects()[(side, role)], self.name_edit == (side, slot))
         else:
             pygame.draw.rect(self.screen, DIM_TEXT, band, 1, border_radius=4)
             draw_text(
@@ -2303,13 +2609,14 @@ class Game:
                 TEAM_COLORS[side],
                 side,
             )
-            label = pygame.Rect(0, 0, self.tiny_font.size(role.__name__)[0] + 10, 18)
+            name = fit_text(self.selection.name_of(side, role), self.tiny_font, NAME_PLATE_TEXT)  # M6.5
+            label = pygame.Rect(0, 0, self.tiny_font.size(name)[0] + 10, 18)
             label.center = (center_x, top - 14 - (18 if index == 1 else 0))
             keep_off_cover(side, label)  # M6.3: a long name stays clear of the slots
             draw_plate(self.screen, label)
             draw_text(
                 self.screen,
-                role.__name__,
+                name,
                 self.tiny_font,
                 LABEL_COLORS[side],
                 center=label.center,
@@ -2631,8 +2938,8 @@ class Game:
         for side, team in self.battle.teams.items():
             for index, character in enumerate(team.characters):
                 rect = pygame.Rect(team.character_rect(index))
-                # Neighbours stand 45 px apart, so the middle slot's label sits higher.
-                label_y = rect.top - 30 - (24 if index == 1 else 0)
+                # Neighbours stand 45 px apart, so the middle slot's plate sits higher (label_plate_rect).
+                plate = self.label_plate_rect(side, index)
                 running = character.is_alive() and self.cannon_run.moves(side, index)
                 if character.is_alive():
                     shadow_x = self.cannon_run.actor_x() if running else rect.centerx
@@ -2666,9 +2973,7 @@ class Game:
                         border_radius=4,
                     )
                     name_color = DEFEATED_COLOR
-                draw_plate(
-                    self.screen, self.label_plate_rect(side, index)
-                )  # M4.2-A: readable on any scenery
+                draw_plate(self.screen, plate)  # M4.2-A: readable on any scenery
                 if character.is_alive() and (
                     character.guarded_strike_pending or character.guarded_strike_ready
                 ):
@@ -2677,17 +2982,21 @@ class Game:
                         self.guard_mark_rect(side, index),
                         character.guarded_strike_ready,
                     )
-                plate_x = self.label_plate_rect(
-                    side, index
-                ).centerx  # M6.3: off the cover
+                plate_x = plate.centerx  # M6.3: off the cover
+                # M6.5-R1: the name, and the role under it (an unnamed character's name is its role).
+                name, role = self.plate_lines(side, index)
                 draw_text(
                     self.screen,
-                    character.name,
+                    name,
                     self.tiny_font,
                     name_color,
-                    center=(plate_x, label_y),
+                    center=(plate_x, plate.top + (8 if role else 12)),
                 )
-                bar = pygame.Rect(plate_x - 20, label_y + 8, 40, 6)
+                if role:
+                    draw_text(self.screen, role, self.role_font,
+                              TEXT_COLOR if character.is_alive() else DEFEATED_COLOR,
+                              center=(plate_x, plate.top + 19))
+                bar = pygame.Rect(plate_x - 20, plate.top + 26, 40, 6)
                 pygame.draw.rect(self.screen, (60, 60, 60), bar)
                 pygame.draw.rect(
                     self.screen,
@@ -2724,7 +3033,7 @@ class Game:
                     pygame.draw.rect(
                         self.screen, ACTIVE_RING_COLOR, rect.inflate(8, 8), 3
                     )
-                    tip_y = label_y - 10
+                    tip_y = plate.top - 2
                     pygame.draw.polygon(
                         self.screen,
                         ACTIVE_RING_COLOR,
@@ -2734,6 +3043,64 @@ class Game:
                             (rect.centerx, tip_y),
                         ],
                     )
+
+    # ----- M6.5: a status card for the character under the mouse ---------------------------
+
+    def inspected_character(self, mouse):
+        """(side, slot) of the character whose figure or name plate is under the mouse, or None."""
+        if self.battle is None:
+            return None
+        for side, team in self.battle.teams.items():
+            for index in range(len(team.characters)):
+                figure = pygame.Rect(team.character_rect(index)).inflate(8, 8)
+                if figure.collidepoint(mouse) or self.label_plate_rect(side, index).collidepoint(mouse):
+                    return side, index
+        return None
+
+    def status_card_lines(self, side, index):
+        """Everything about one character (either team): name, role, level, EXP, HP, ATK, DEF and
+        its special's cooldown."""
+        character = self.battle.teams[side].characters[index]
+        if character.level == MAX_LEVEL:
+            exp = "EXP max (top level)"
+        else:
+            exp = f"EXP {character.exp}/{character.exp_to_next_level()}"
+        if not character.is_alive():
+            special = "Defeated"
+        elif character.special_cooldown:
+            rounds = character.special_cooldown
+            special = f"{character.SPECIAL_NAME}: ready in {rounds} round{'s' if rounds != 1 else ''}"
+        else:
+            special = f"{character.SPECIAL_NAME}: ready"
+        if character.is_alive() and character.is_defending:
+            special += " · defending"
+        return [
+            f"{side.upper()} · {character.name}",
+            f"Role: {character.role}   Level {character.level}",
+            f"HP {character.hp}/{character.max_hp}   ATK {character.atk}   DEF {character.defense}",
+            f"{exp}   {special}",
+        ]
+
+    def status_card_rect(self, side, index):
+        """Above the character's name plate, kept inside the battlefield."""
+        lines = self.status_card_lines(side, index)
+        width = max(self.small_font.size(line)[0] for line in lines) + 20
+        rect = pygame.Rect(0, 0, width, 12 + 19 * len(lines))
+        plate = self.label_plate_rect(side, index)
+        rect.midbottom = (plate.centerx, plate.top - 6)
+        return rect.clamp(pygame.Rect(4, 60, WINDOW_WIDTH - 8, PANEL_TOP - 64))
+
+    def draw_status_card(self, mouse):
+        target = self.inspected_character(mouse)
+        if target is None:
+            return
+        side, index = target
+        rect = self.status_card_rect(side, index)
+        pygame.draw.rect(self.screen, PANEL_COLOR, rect, border_radius=6)
+        pygame.draw.rect(self.screen, TEAM_COLORS[side], rect, 2, border_radius=6)
+        for i, line in enumerate(self.status_card_lines(side, index)):
+            draw_text(self.screen, line, self.small_font, BRASS if i == 0 else LIGHT_TEXT,
+                      topleft=(rect.left + 10, rect.top + 7 + 19 * i))
 
     def draw_runner(self, role, side, top):
         """The attacking character on its way to the cannon, firing it, or on its way back.
@@ -2769,16 +3136,34 @@ class Game:
             mark.right = plate.left - 2
         return mark
 
+    def plate_lines(self, side, index):
+        """M6.5-R1: (name, role) on a character's plate, e.g. ("AI87", "Knight"). The role is ""
+        when the name is the role's own (an unnamed character); a long name is cut short."""
+        character = self.battle.teams[side].characters[index]
+        if character.name == character.role:
+            return character.name, ""
+        return fit_text(character.name, self.tiny_font, NAME_PLATE_TEXT), character.role
+
     def label_plate_rect(self, side, index):
-        """The light plate behind a character's name and HP bar (M4.2-A)."""
+        """The light plate behind a character's name, role and HP bar (M4.2-A; M6.5-R1: the role
+        line made it taller). The middle slot's plate is one plate higher than its neighbours'.
+        M6.5-R1: slot 2's plate moves toward the screen edge if it would touch slot 0's."""
         team = self.battle.teams[side]
         rect = pygame.Rect(team.character_rect(index))
-        label_y = rect.top - 30 - (24 if index == 1 else 0)
-        plate = pygame.Rect(
-            0, 0, max(52, self.tiny_font.size(team.characters[index].name)[0] + 12), 24
-        )
-        plate.midtop = (rect.centerx, label_y - 8)
-        return keep_off_cover(side, plate)
+        name, role = self.plate_lines(side, index)
+        width = max(self.tiny_font.size(name)[0], self.role_font.size(role)[0]) + 12
+        plate = pygame.Rect(0, 0, max(52, width), PLATE_HEIGHT)
+        plate.midbottom = (rect.centerx, rect.top - PLATE_GAP - (PLATE_HEIGHT if index == 1 else 0))
+        keep_off_cover(side, plate)
+        if index == 2:
+            front = self.label_plate_rect(side, 0)
+            if side == "left":
+                plate.right = min(plate.right, front.left - 2)
+                plate.left = max(plate.left, 2)
+            else:
+                plate.left = max(plate.left, front.right + 2)
+                plate.right = min(plate.right, WINDOW_WIDTH - 2)
+        return plate
 
     def draw_muzzle_flash(self, cannon):
         """A short flash at the barrel's tip while the shot leaves it, shrinking over FIRE_FRAMES.
@@ -3313,7 +3698,8 @@ def open_window():
 def main():
     screen = open_window()
     clock = pygame.time.Clock()
-    game = Game(screen, intro=True)  # M6.2: the studio intro, once per launch
+    # M6.2: the studio intro, once per launch. M6.5: each match is logged in logs/.
+    game = Game(screen, intro=True, log_folder=LOG_FOLDER)
     veil = pygame.Surface(screen.get_size())
     veil.fill(PANEL_COLOR)
     previous_screen = (game.state, game.placing)

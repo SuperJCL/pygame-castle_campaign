@@ -43,6 +43,16 @@ teams take turns: pick a character, aim the cannon, and Attack, Defend or use a 
   and Medic join the first three; see *Specials* below), and five aids from a user-experience
   review (M6.4): each team's last shot, a marker for shells above the window, a Restart question
   for R during a match, a computer that thinks during its pause, and a practice range.
+- M6.5 (alignment with the instructor's newer specification; accepted and approved, see
+  [docs/M6.5_spec_alignment.md](docs/M6.5_spec_alignment.md)): **3 v 3 is the default**, people
+  can **name their characters** (the computer's are AI + two digits, e.g. AI87), pointing at any
+  character shows a **status card** (name, role, level, EXP, HP, ATK, DEF, special cooldown), and
+  every match writes a **log file** with time stamps in `logs/`. The newer specification's EXP
+  rules (100 EXP per promotion, EXP from damage, defender EXP from DEF) were **evaluated and not
+  adopted**: seeded balance runs found they weaken the Medic and the Bombardier in 1v1. The game
+  keeps the classic EXP rules; the experimental rules stay built and tested
+  (`Battle(progression="spec")`). M6.5 also includes the macOS fix for text drawn as solid bars
+  (`drawing.opaque_surface`).
 
 You play the LEFT team against a computer opponent (Easy, Normal or Hard), or two people play
 each other on one computer. The design and roadmap are in [docs/M0_design.md](docs/M0_design.md).
@@ -86,7 +96,7 @@ In VS Code you can also pick the `.venv` interpreter (**Python: Select Interpret
    - **Mode:** **Player vs AI** (the default: you are LEFT, the computer is RIGHT) or
      **Two players** (both teams are played on this computer, taking turns).
    - **Computer:** **Easy**, **Normal** (default) or **Hard** (Player vs AI only).
-   - Choose **1 v 1**, **2 v 2** or **3 v 3** (characters per team).
+   - Choose **1 v 1**, **2 v 2** or **3 v 3** (characters per team; 3 v 3 is the default, M6.5).
    - **Aim style:** **Classic** (default) or **Reflex**; one sentence under the buttons always
      explains the chosen one.
    - Click character cards to add them to your team; click again to remove one. Each team has
@@ -96,6 +106,13 @@ In VS Code you can also pick the `.venv` interpreter (**Python: Select Interpret
        or Airburst card also has a small picture of its shells (three lines, or five).
      - The **roster box** under a team's cards explains the specials of its picks, in slot order;
        with the mouse on a card it explains that card instead.
+     - **Names (M6.5):** every chosen card of a person's team has a gold **Rename** button (with a
+       pencil) on its band; click it (or the pick's row in the roster box) and type a name (up to
+       12 English letters, digits, spaces or simple signs); **Enter** keeps it, **Tab** goes on to
+       the next pick, **Esc** cancels. The card then shows "1 · Sir Bob" and the row "Sir Bob
+       (Knight)". An empty name is the role's own name. A name can't be another role's name or a
+       teammate's. With two players both teams have Rename buttons. The names stay for every
+       rematch; the computer's team is named AI and two digits (e.g. AI87), new for every new match.
      - Against the computer you pick only the LEFT team; the computer picks its own team of the
        same size when the battle starts (its cards say "THE COMPUTER PICKS").
    - A team can't have the same role twice. The first pick (Slot 1) stands at the front, right
@@ -133,7 +150,12 @@ In VS Code you can also pick the `.venv` interpreter (**Python: Select Interpret
      "DIRECT HIT · Archer -26 HP", "COVER HIT · Archer shielded", "GROUND IMPACT · no damage" or
      "OUT OF FIELD · no damage". A ring marks the landing point; the details stay in the log.
    - **Choose who acts:** click one of your living characters, or press **1 / 2 / 3**. The chosen
-     character has a yellow marker, and the panel shows its HP, ATK, DEF, Level, EXP and special.
+     character has a yellow marker, and the panel shows its name and role, HP, ATK, DEF, Level,
+     EXP and special.
+   - **Status card (M6.5):** point at any character, of either team, at any time in the match:
+     a card shows its name, role, level, EXP, HP, ATK, DEF and its special's cooldown.
+   - **Name plates (M6.5):** a named character's plate shows its name with its role under it
+     (e.g. "AI87" over "Knight"); the combat log writes "AI87 (Knight)".
    - **Aim:** the panel shows ANGLE and POWER in large numbers, with the keys of the team to move
      over them. Set the power with your power keys or by clicking or dragging the gold power
      slider (both Aim styles). The gold arrow points along the current aim and grows as you
@@ -477,6 +499,18 @@ python -m unittest discover tests
   screen parts of `tests/test_playability.py` (M6.2), `tests/test_six_roles.py` (M6.3) and
   `tests/test_ux_aids.py` (M6.4) need Pygame. They are skipped if it isn't installed; they never
   open a visible window or make a sound.
+- `tests/test_spec_alignment.py` (M6.5): names, the 3 v 3 default, the status card, the match log
+  (in a temporary folder: the tests never write to `logs/`) and both EXP systems.
+
+## Match logs (M6.5)
+Every real match (not the practice range) writes a plain-text file to `logs/` next to `main.py`,
+named after the time it started, e.g. `logs/match_2026-11-28_15-07-42.txt`. Each line starts with
+its time. It lists the mode and computer level, both teams (names, roles, starting numbers) and
+cover, then every turn: actions, each shot's angle and power, damage to characters and cover, EXP
+and promotions, healing and repairs, defeats, and the result. A rematch or a restart starts a new
+file; a match left before its end says so. A file that can't be written never stops the game (the
+combat log says so once). `logs/` is not in version control. A sample is in
+[docs/m6_5_sample_match_log.txt](docs/m6_5_sample_match_log.txt).
 
 ## Project layout
 
@@ -495,8 +529,12 @@ For a walkthrough of the code and presentation diagrams, see [the code map](docs
 | `characters.py` | `Character` base class with `Knight`, `Archer`, `Engineer`, `Gunner`, `Bombardier`, `Medic`: HP/ATK/DEF, damage, healing, defend, cooldowns, EXP, levels and each role's special ability |
 | `tests/` | `unittest` tests for `castle.py`, `battle.py` (physics and collision), team combat and cover (`test_combat.py`), `characters.py`, `ai.py`, `animation.py`, `sound.py` and `main.py` |
 | `docs/M0_design.md` | Design: rules, architecture, roadmap (the latest decisions at the top; superseded sections are marked *Historical*) |
-| `setup_choices.py` | Roster, aim style, and cover choices before a match |
-| `battle_feedback.py` | Battle event text and each team's previous-shot record |
+| `setup_choices.py` | Roster, character names, aim style, and cover choices before a match |
+| `battle_feedback.py` | Battle event text (the screen's log and the match log file) and each team's previous-shot record |
+| `match_log.py` | `MatchLog` (M6.5): one match's log file in `logs/`, with a time on every line; file errors never stop the game |
+| `tools/exp_balance.py` | M6.5: seeded AI-vs-AI matches comparing the two EXP systems, and the report tables |
+| `docs/M6.5_spec_alignment.md` | M6.5: the alignment with the newer specification (changes, EXP formulas, balance runs, tests, remaining differences) |
+| `docs/m6_5_screenshots/`, `docs/m6_5_sample_match_log.txt` | M6.5: the naming and status screens, and a match log written by the game |
 | `docs/M3.1_balance_analysis.md` | M3.1 analysis of Defend and Repair (recommendations only, nothing changed) |
 | `docs/M3.2_balance_report.md` | M3.2 balance experiment under the old castle rules (historical; its script is in commit `86b90fa`) |
 | `docs/M3.2_benchmark_results.md`, `docs/M3.2_benchmark_results_easy.md` | That benchmark's generated result tables (historical) |

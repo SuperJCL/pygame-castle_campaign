@@ -30,7 +30,8 @@ and reads its events.
 import copy
 import math
 
-from castle import Castle, DEFAULT_LAYOUT, GROUND_Y
+from castle import DEFAULT_LAYOUT, GROUND_Y, Castle
+from characters import MAX_LEVEL, PROGRESSIONS
 
 FIELD_WIDTH = 1280            # a shot that leaves 0..FIELD_WIDTH sideways is a miss
 
@@ -57,9 +58,46 @@ CHARACTER_HEIGHT = 44
 # Centre x of each character slot. Slot 0 is the front one, nearest the team's cover,
 # so the two sides are mirror images (left x = 1280 - right x).
 SLOT_X = {"left": (140, 95, 50), "right": (1140, 1185, 1230)}
-EXP_FOR_HIT = 10              # the shot damaged at least one enemy block or character
-EXP_FOR_DEFEAT = 20           # extra, for each enemy character the shot defeated
-EXP_FOR_SUPPORT_SPECIAL = 5   # Rally or Repair (a basic Defend earns nothing)
+# EXP (docs/M6.5_spec_alignment.md). Each attack is settled once, after its last shell, by one of
+# two progression systems (characters.PROGRESSIONS):
+#   "classic" (the game's): the attacker gets EXP_FOR_HIT if any shell damaged a block or a
+#             character, + EXP_FOR_DEFEAT for each enemy character it defeated. Defenders get nothing.
+#   "spec" (M6.5, the newer specification's; evaluated and not adopted, kept as an experiment):
+#     attacker: 1 EXP per HP of effective character damage (HP really lost, so no EXP for overkill),
+#               summed over every shell, + EXP_FOR_DEFEAT for each enemy character it defeated.
+#     defender: each enemy character the attack really hit (not shielded) and that is still standing
+#               gets DEF x percent // 100 once, by the HP it lost to the whole attack: 120% if over
+#               DEFENDER_BONUS_DAMAGE, 150% if 0 or less (damage is at least 1, so that never happens
+#               in play), else 100%. A miss or a shielded character gets nothing.
+# Both: EXP_FOR_SUPPORT_SPECIAL for Rally, Repair or Field Dressing; nothing for a basic Defend.
+PROGRESSION = "classic"       # the system every Battle uses unless it is given another
+EXP_FOR_HIT = 10              # classic: the attack damaged at least one enemy block or character
+EXP_FOR_DEFEAT = 20           # extra, for each enemy character the attack defeated
+EXP_FOR_SUPPORT_SPECIAL = 5   # Rally, Repair or Field Dressing (a basic Defend earns nothing)
+DEFENDER_BONUS_DAMAGE = 10    # a defender that lost more HP than this to one attack: +20%
+DEFENDER_HARD_HIT_PERCENT = 120
+DEFENDER_NO_DAMAGE_PERCENT = 150
+
+
+def attacker_exp(damage, defeats, hit=None, progression=None):
+    """EXP for the character whose attack did `damage` effective HP of damage to enemy characters
+    (all shells together) and defeated `defeats` of them. Classic: EXP_FOR_HIT if `hit` (any block
+    or character damaged) instead of the damage. progression None: the game's (PROGRESSION)."""
+    if (PROGRESSION if progression is None else progression) == "classic":
+        return (EXP_FOR_HIT if hit else 0) + EXP_FOR_DEFEAT * defeats
+    return damage + EXP_FOR_DEFEAT * defeats
+
+
+def defender_exp(defense, damage):
+    """Spec: EXP for a standing character with DEF `defense` that one attack really hit for `damage`
+    HP in all (DEF x 100%, 120% over DEFENDER_BONUS_DAMAGE, 150% at 0 or less), rounded down."""
+    if damage <= 0:
+        percent = DEFENDER_NO_DAMAGE_PERCENT
+    elif damage > DEFENDER_BONUS_DAMAGE:
+        percent = DEFENDER_HARD_HIT_PERCENT
+    else:
+        percent = 100
+    return defense * percent // 100
 # Cover Guard (M3.2, called Castle Guard until M3.4): while one of a team's characters is
 # defending (Defend or Rally), enemy shots do this much less damage to each of that team's
 # blocks, rounded down (50 -> 25, 60 -> 30, 75 -> 37). It ends with the Defend, at the
@@ -190,6 +228,9 @@ class Team:
             raise ValueError("a team can't have two characters of the same role")
         if any(character.side != side for character in characters):
             raise ValueError("every character must belong to the team's side")
+        names = [character.name.casefold() for character in characters]
+        if len(set(names)) != len(names):         # M6.5: the log and the screen tell them apart by name
+            raise ValueError("two characters of a team can't have the same name")
         self.side = side
         self.characters = tuple(characters)
         self.castle = castle
@@ -237,9 +278,15 @@ class Battle:
     an event list. main.py collects them once per frame with take_events().
     """
 
-    def __init__(self, roster, layouts=None, first_side="left", guarded_strike=None, anti_stall=None):
+    def __init__(self, roster, layouts=None, first_side="left", guarded_strike=None, anti_stall=None,
+                 names=None, progression=None):
         """roster: {"left": [...], "right": [...]} with 1-3 character classes per side,
         e.g. {"left": [Knight, Archer], "right": [Engineer]}.
+
+        names (M6.5): {"left": [...], "right": [...]}, one name per roster entry, in the same order;
+        None (or a missing side) names every character after its role. A rematch keeps them.
+
+        progression (M6.5): "classic" or "spec", how EXP is earned and spent; None uses PROGRESSION.
 
         layouts: {"left": slots, "right": slots}, the cover slots (0-7) each team placed
         blocks on (see castle.layout_problem). None gives both teams DEFAULT_LAYOUT.
@@ -251,9 +298,18 @@ class Battle:
         """
         self.guarded_strike = GUARDED_STRIKE if guarded_strike is None else guarded_strike
         self.anti_stall = ANTI_STALL if anti_stall is None else anti_stall
+        self.progression = PROGRESSION if progression is None else progression
+        if self.progression not in PROGRESSIONS:
+            raise ValueError(f"progression must be one of {PROGRESSIONS}, not {self.progression!r}")
         if layouts is None:
             layouts = {"left": DEFAULT_LAYOUT, "right": DEFAULT_LAYOUT}
         self._roster = roster
+        names = names or {}
+        self.names = {side: tuple(names.get(side) or [role.__name__ for role in roster[side]])
+                      for side in ("left", "right")}
+        for side in ("left", "right"):
+            if len(self.names[side]) != len(roster[side]):
+                raise ValueError(f"{side}: give one name for each character")
         self.layouts = {side: tuple(sorted(layouts[side])) for side in ("left", "right")}
         self.first_side = first_side
         self.reset()
@@ -273,7 +329,8 @@ class Battle:
         self.cannons = {"left": Cannon("left"), "right": Cannon("right")}
         self.teams = {}
         for side in ("left", "right"):
-            characters = [role(role.__name__, side) for role in self._roster[side]]
+            characters = [role(name, side, self.progression)
+                          for role, name in zip(self._roster[side], self.names[side])]
             self.teams[side] = Team(side, characters, self.castles[side])
         self.round_number = 1
         self.active_side = self.first_side
@@ -281,6 +338,7 @@ class Battle:
         self._shooter = None            # the character who fired them
         self._shot_damage = None        # the ShotDamage of the attack (every shell hits this hard)
         self._attack_hit = False        # did a shell of this attack damage a block or a character?
+        self._attack_damage = {}        # M6.5: slot -> effective HP each enemy hit lost to this attack
         self._attack_defeats = 0        # enemy characters this attack has defeated
         self.winner = None              # None while playing, then "left", "right" or "draw"
         # Why the match ended: "elimination", "both_lost" or "timeout" (the round limit);
@@ -321,20 +379,19 @@ class Battle:
 
         team = self.teams[self.active_side]
         actor = team.characters[actor_index]
-        self._events.append({"type": "action", "side": self.active_side,
-                             "name": actor.name, "action": action})
+        self._events.append({**self._who(actor_index), "type": "action", "action": action})
         self._defended_last_turn[self.active_side] = action == "defend"
         if action == "attack":
             shot = actor.attack_shot()                 # ATK x 1.25 if its Guarded Strike is ready
             if actor.guarded_strike_ready:
                 actor.use_guarded_strike()
-                self._events.append({"type": "guard_used", "side": self.active_side, "name": actor.name})
+                self._events.append({**self._who(actor_index), "type": "guard_used"})
             self._launch(actor, shot)
         elif action == "defend":
             actor.defend()
             if self.guarded_strike:                    # M4.2-B: a stronger Attack next turn
                 actor.grant_guarded_strike()
-                self._events.append({"type": "guard_granted", "side": self.active_side, "name": actor.name})
+                self._events.append({**self._who(actor_index), "type": "guard_granted"})
             self._finish_turn(actor, 0)
         else:
             # Each role's use_special() does something different (polymorphism):
@@ -342,18 +399,29 @@ class Battle:
             # Power Shot, Triple Volley and Airburst return a shot for the cannon to fire.
             actor.start_cooldown()
             hp_before = [character.hp for character in team.characters]
+            cover_before = team.castle.total_hp()
             message, shot = actor.use_special(team)
-            self._events.append({"type": "special", "side": self.active_side,
-                                 "name": actor.name, "message": message})
-            for character, hp in zip(team.characters, hp_before):      # M6.3: who was healed, for main.py
-                if character.hp > hp:
-                    self._events.append({"type": "heal", "side": self.active_side,
-                                         "name": character.name, "amount": character.hp - hp})
+            self._events.append({**self._who(actor_index), "type": "special",
+                                 "special": actor.SPECIAL_NAME, "message": message})
+            for slot, (character, hp) in enumerate(zip(team.characters, hp_before)):
+                if character.hp > hp:                  # M6.3: who was healed, for main.py
+                    self._events.append({**self._who(slot), "type": "heal", "amount": character.hp - hp,
+                                         "hp": character.hp, "max_hp": character.max_hp})
+            if team.castle.total_hp() > cover_before:  # M6.5: a repair, for the match log
+                self._events.append({**self._who(actor_index), "type": "repair",
+                                     "amount": team.castle.total_hp() - cover_before})
             if shot is not None:
                 self._launch(actor, shot)
             else:
-                self._finish_turn(actor, EXP_FOR_SUPPORT_SPECIAL)
+                self._finish_turn(actor, EXP_FOR_SUPPORT_SPECIAL, "support")
         return True
+
+    def _who(self, slot, side=None):
+        """M6.5: the keys every event about one character has. "slot" and "role" say who it is
+        (main.py finds the character by its slot); "name" is only for people to read."""
+        side = self.active_side if side is None else side
+        character = self.teams[side].characters[slot]
+        return {"side": side, "slot": slot, "name": character.name, "role": character.role}
 
     def castle_guarded(self, side):
         """Cover Guard: True while one of `side`'s living characters is defending (Defend
@@ -446,8 +514,10 @@ class Battle:
         self._shooter = shooter
         self._shot_damage = shot_damage
         self._attack_hit = False
+        self._attack_damage = {}
         self._attack_defeats = 0
-        self._events.append({"type": "fire", "side": self.active_side, "shells": len(self.projectiles)})
+        self._events.append({"type": "fire", "side": self.active_side, "shells": len(self.projectiles),
+                             "angle": cannon.angle, "power": cannon.power})   # M6.5: the aim, for the log
 
     def _split(self, shell):
         """Airburst (M6.3): `shell` becomes one small shell per speed factor in shell.split, at its
@@ -597,42 +667,72 @@ class Battle:
             if index in covered:
                 continue
             target = team.characters[index]
+            # take_hit returns the HP really lost (never more than it had): the effective damage.
             lost = target.take_hit(shooter, shot_damage.multiplier, shot_damage.ignores_def)
-            characters_hit.append({"name": target.name, "damage": lost,
-                                   "defeated": not target.is_alive()})
+            characters_hit.append({"name": target.name, "slot": index, "role": target.role,
+                                   "damage": lost, "defeated": not target.is_alive(),
+                                   "hp": target.hp, "max_hp": target.max_hp})
+            self._attack_damage[index] = self._attack_damage.get(index, 0) + lost
         self._events.append({
             "type": "explosion", "side": other_side(enemy), "kind": kind, "x": x, "y": y,
             "radius": radius, "center": shell.center,
             "target": None if target_slot is None else team.characters[target_slot].name,
+            "target_slot": target_slot,
             "blocks_hit": blocks_hit, "damage": damage, "guarded": guarded,
             "characters_hit": characters_hit,
-            "covered": [team.characters[i].name for i in sorted(covered)]})
+            "covered": [team.characters[i].name for i in sorted(covered)],
+            "covered_slots": sorted(covered), "covered_roles": [team.characters[i].role for i in sorted(covered)]})
         if blocks_hit > 0 or characters_hit:
             self._attack_hit = True
         # A defeated character can't be hit again, so each defeat is counted once.
         self._attack_defeats += sum(1 for hit in characters_hit if hit["defeated"])
 
     def _end_attack(self):
-        """The last shell of the attack has landed: award its EXP once (EXP_FOR_HIT if any shell
-        hit something, plus EXP_FOR_DEFEAT per enemy defeated), then end the turn."""
+        """The last shell of the attack has landed: settle its EXP once for all its shells (see
+        attacker_exp and defender_exp, and the progression systems above), then end the turn."""
         shooter = self._shooter
-        exp = (EXP_FOR_HIT if self._attack_hit else 0) + EXP_FOR_DEFEAT * self._attack_defeats
+        enemy = self.teams[other_side(shooter.side)]
+        exp = attacker_exp(sum(self._attack_damage.values()), self._attack_defeats,
+                           self._attack_hit, self.progression)
+        # Every defender's award is worked out before anyone's EXP is given (a level-up changes DEF).
+        defenders = []
+        if self.progression == "spec":
+            defenders = [(slot, defender_exp(enemy.characters[slot].defense, damage), damage)
+                         for slot, damage in sorted(self._attack_damage.items())
+                         if enemy.characters[slot].is_alive()]
         self._shooter = None
         self._shot_damage = None
-        self._finish_turn(shooter, exp)
+        self._attack_damage = {}
+        self._finish_turn(shooter, exp, "attack", defenders)
+
+    def _give_exp(self, character, slot, amount, source, damage=None):
+        """Give `amount` EXP to `character` (in `slot` of its team) and record it: "source" is
+        "attack", "defense" or "support"; a defense award also says the HP it lost (`damage`)."""
+        levels = character.gain_exp(amount)
+        event = {**self._who(slot, character.side), "type": "exp", "amount": amount, "levels": levels,
+                 "source": source, "level": character.level, "exp": character.exp,
+                 "next": None if character.level == MAX_LEVEL else character.exp_to_next_level(),
+                 "hp": character.hp, "max_hp": character.max_hp, "atk": character.atk,
+                 "defense": character.defense}
+        if damage is not None:
+            event["damage"] = damage
+        self._events.append(event)
 
     # ----- turns and rounds ------------------------------------------------------
 
-    def _finish_turn(self, actor, exp):
-        """After an action has fully resolved: give EXP, then end the game or pass the turn."""
+    def _finish_turn(self, actor, exp, source="attack", defenders=()):
+        """After an action has fully resolved: give EXP (the actor's first, as `source`; then each
+        defender's: (slot, EXP, HP lost) of the enemy team), then end the game or pass the turn."""
         if exp > 0 and actor.is_alive():
-            levels = actor.gain_exp(exp)
-            self._events.append({"type": "exp", "side": actor.side, "name": actor.name,
-                                 "amount": exp, "levels": levels})
+            self._give_exp(actor, self.teams[actor.side].characters.index(actor), exp, source)
+        enemy = self.teams[other_side(actor.side)]
+        for slot, amount, damage in defenders:
+            if amount > 0 and enemy.characters[slot].is_alive():
+                self._give_exp(enemy.characters[slot], slot, amount, "defense", damage)
         # The turn is over: a Guarded Strike offered in it and not used is dropped (M4.2-B).
-        for character in self.teams[self.active_side].characters:
+        for slot, character in enumerate(self.teams[self.active_side].characters):
             if character.expire_guarded_strike() and character.is_alive():
-                self._events.append({"type": "guard_expired", "side": self.active_side, "name": character.name})
+                self._events.append({**self._who(slot), "type": "guard_expired"})
 
         # An elimination always comes first, even on the last turn of the last round.
         if self.check_winner() is not None:

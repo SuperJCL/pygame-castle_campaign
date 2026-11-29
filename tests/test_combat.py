@@ -90,6 +90,12 @@ def explosion_of(events):
     return events_of(events, "explosion")[0]
 
 
+def hits_of(explosion):
+    """(name, damage, defeated) of each character an explosion hit. (M6.5: each hit also says the
+    character's slot, role and HP left, for main.py and the match log.)"""
+    return [(hit["name"], hit["damage"], hit["defeated"]) for hit in explosion["characters_hit"]]
+
+
 def snapshot(battle):
     """Everything an action could change, to check that a refused action changed nothing."""
     state = [battle.active_side, battle.round_number, battle.projectile, battle.winner]
@@ -248,7 +254,7 @@ class AttackTest(unittest.TestCase):
         explosion = explosion_of(act(battle, 0, "attack", FRONT_CHARACTER)[1])
         self.assertEqual((explosion["kind"], explosion["target"]), ("character", "Archer"))
         # Knight ATK 30 - Archer DEF 4 = 26.
-        self.assertEqual(explosion["characters_hit"], [{"name": "Archer", "damage": 26, "defeated": False}])
+        self.assertEqual(hits_of(explosion), [("Archer", 26, False)])
         self.assertEqual(battle.teams["right"].characters[0].hp, 90 - 26)
 
     def test_one_explosion_hurts_every_enemy_in_range_and_no_one_else(self):
@@ -262,7 +268,7 @@ class AttackTest(unittest.TestCase):
         battle = combat([Knight], [Archer])                      # default cover
         explosion = explosion_of(act(battle, 0, "attack", FRONT_AND_COVER)[1])
         self.assertEqual(explosion["target"], "Archer")
-        self.assertEqual(explosion["characters_hit"], [{"name": "Archer", "damage": 26, "defeated": False}])
+        self.assertEqual(hits_of(explosion), [("Archer", 26, False)])
         self.assertEqual((explosion["blocks_hit"], explosion["damage"]), (2, 100))   # blocks 0 and 4
 
     def test_a_defeated_character_no_longer_stops_shots(self):
@@ -458,7 +464,7 @@ class CoverGuardTest(unittest.TestCase):
         archer.take_damage(89)                                    # 1 HP left
         act(battle, 0, "defend")
         explosion = explosion_of(act(battle, 0, "attack", FRONT_AND_COVER)[1])   # (30-4)//2 = 13
-        self.assertEqual(explosion["characters_hit"], [{"name": "Archer", "damage": 1, "defeated": True}])
+        self.assertEqual(hits_of(explosion), [("Archer", 1, True)])
         self.assertEqual((explosion["blocks_hit"], explosion["damage"], explosion["guarded"]), (2, 50, True))
         self.assertEqual(battle.winner, "right")
 
@@ -598,8 +604,7 @@ class ExperienceTest(unittest.TestCase):
         archer, engineer = battle.teams["right"].characters
         archer.take_damage(64)                                    # 26 HP: one Knight hit (30-4) defeats it
         _, events = act(battle, 0, "attack", FRONT_CHARACTER)
-        self.assertEqual(explosion_of(events)["characters_hit"],
-                         [{"name": "Archer", "damage": 26, "defeated": True}])
+        self.assertEqual(hits_of(explosion_of(events)), [("Archer", 26, True)])
         self.assertEqual((knight.level, knight.exp, knight.atk), (2, 0, 33))   # 10 + 20 = 30 EXP
         pass_turn(battle)
         act(battle, 0, "attack", SLOT_1)                          # Engineer: 33-8 = 25 (was 22)

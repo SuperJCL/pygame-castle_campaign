@@ -1,5 +1,5 @@
 classDiagram
-    %% Castle Siege - complete class diagram, part A.2: Game and its screens (M5.2-B).
+    %% Castle Siege - complete class diagram, part A.2: Game and its screens (M5.5, commit bc75e51).
     %% Cut automatically from docs/M5_class_diagram.mmd so the text is readable on a page:
     %% the class blocks and relationships are copied unchanged; each relationship is drawn in
     %% exactly one part. A class drawn as an empty box marked <<in A.x>> is shown with its
@@ -13,31 +13,44 @@ classDiagram
         +TeamSelection selection
         +CoverSetup setup
         +CannonRun cannon_run
+        +dict swings
         +SoundBoard sounds
+        +MatchLog match_log
+        +dict last_shots
         +list log
         +handle_event(event)
         +update()
         +draw()
         +do_action(action)
         +update_ai()
-        +start_cannon_run(shot)
-        +fire_pending_shot(shot)
+        +think_a_little()
         +show_event(event)
+        +begin_name_edit(side, slot)
+        +draw_status_card(mouse)
+        +open_match_log()
         +rematch()
     }
+
     class TeamSelection {
         +bool vs_ai
         +str difficulty
         +int team_size
         +dict picks
+        +dict names
+        +str aim_mode
         +toggle(side, role) str
+        +set_name(side, role, text) str
+        +team_names(side) list
         +is_complete() bool
         +roster() dict
     }
+
     class CoverSetup {
         +dict layouts
         +click_slot(side, slot) str
+        +apply_preset(side, name) str
     }
+
     class Button {
         +Rect rect
         +str label
@@ -46,6 +59,7 @@ classDiagram
         +is_clicked(pos) bool
         +draw(screen, font)
     }
+
     class SoundBoard {
         +dict sounds
         +bool muted
@@ -54,6 +68,33 @@ classDiagram
         +stop()
         +toggle_mute()
     }
+
+    class AimSwing {
+        +int frame
+        +reset()
+        +step()
+        +angle() int
+    }
+
+    class ShotRecord {
+        +str side
+        +int angle
+        +int power
+        +list landings
+        +text() str
+        +mark() tuple
+    }
+
+    class MatchLog {
+        +Path folder
+        +Path path
+        +str problem
+        -file _file
+        +start(lines) bool
+        +write(lines) bool
+        +close(lines)
+    }
+
     class Battle {
         <<in A.4>>
     }
@@ -62,4 +103,7 @@ classDiagram
     Game "1" *-- "1" CoverSetup : setup
     Game "1" *-- "many" Button : buttons
     Game "1" *-- "1" SoundBoard : sounds
+    Game "1" *-- "2" AimSwing : swings
+    Game "1" *-- "0..2" ShotRecord : last_shots
+    Game "1" *-- "0..1" MatchLog : match_log (real matches only)
     Game "1" *-- "0..1" Battle : battle

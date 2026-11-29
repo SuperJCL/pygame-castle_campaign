@@ -1,7 +1,7 @@
 classDiagram
-    %% Castle Siege - simplified class diagram for the report's OOP section (M5.2-A).
+    %% Castle Siege - simplified class diagram for the report's OOP section (M5.5, commit bc75e51).
     %% Drawn from the code; the complete diagram is docs/M5_class_diagram.mmd. Rendered image:
-    %% docs/figures/class_diagram_main.png (Figure 1 of docs/M5_final_report.md, Mermaid 11.4.1).
+    %% docs/figures/class_diagram_main.png (Figure 2 of docs/M5_final_report.md).
     %%   A <|-- B   B inherits from A
     %%   A *-- B    composition: A creates and owns B
     %%   A --> B    association: A keeps a reference to B that it does not own
@@ -9,15 +9,22 @@ classDiagram
     direction TB
 
     class Game {
+        +handle_event(event)
         +update()
         +draw()
-        +handle_event(event)
+        +show_event(event)
     }
     class AIController {
         +choose(battle) Plan
-        +carry_out(battle, plan)
+        +thinking_ahead(battle)
+    }
+    class MatchLog {
+        +start(lines)
+        +write(lines)
+        +close(lines)
     }
     class Battle {
+        -list _events
         +perform_action(actor_index, action) bool
         +update()
         +take_events() list
@@ -44,10 +51,11 @@ classDiagram
         +take_damage(amount) int
     }
     class Character {
+        +str name
+        +str role
         -int _hp
         -int _atk
         -int _defense
-        -int _level
         -int _exp
         +take_hit(attacker, multiplier, ignores_def) int
         +gain_exp(amount) int
@@ -62,18 +70,31 @@ classDiagram
     class Engineer {
         +use_special(team)
     }
+    class Gunner {
+        +use_special(team)
+    }
+    class Bombardier {
+        +use_special(team)
+    }
+    class Medic {
+        +use_special(team)
+    }
 
     Character <|-- Knight
     Character <|-- Archer
     Character <|-- Engineer
+    Character <|-- Gunner
+    Character <|-- Bombardier
+    Character <|-- Medic
 
     Game "1" *-- "0..1" Battle : battle
     Game "1" *-- "0..1" AIController : ai
-    AIController ..> Battle : choose() and carry_out()
+    Game "1" *-- "0..1" MatchLog : match_log
+    AIController ..> Battle : imagines on copies
     Battle "1" *-- "2" Team : teams
     Battle "1" *-- "2" Castle : castles
     Battle "1" *-- "2" Cannon : cannons
-    Battle "1" --> "0..1" Projectile : projectile
+    Battle "1" --> "0..*" Projectile : projectiles
     Team "1" *-- "1..3" Character : characters
     Team "1" --> "1" Castle : castle
     Castle "1" *-- "0..6" Block : blocks

@@ -1,0 +1,18 @@
+[
+  {
+    "mmd": "docs/presentation/architecture.mmd",
+    "png": "docs/presentation/architecture.png",
+    "svg": "docs/presentation/architecture.svg",
+    "title": "Castle Siege 代码架构",
+    "subtitle": "界面 · 战斗规则 · AI · 绘制 · 日志",
+    "legend": "<span><span class=\"line\"></span>主线：输入 → 界面 → 规则 → 事件回到界面</span><span><span class=\"line\" style=\"border-color:#7A4BC2\"></span>AI 正式出招（同一入口）</span><span><span class=\"line\" style=\"border-top:2px dotted #9E9E9E\"></span>AI 直接用到的模块</span><span class=\"sep\">|</span><span>日志只记真实对局</span><span class=\"sep\">|</span><span>橙、紫两区不 import pygame</span>"
+  },
+  {
+    "mmd": "docs/presentation/fire_flow.mmd",
+    "png": "docs/presentation/fire_flow.png",
+    "svg": "docs/presentation/fire_flow.svg",
+    "title": "一次开火的流程",
+    "subtitle": "角度何时锁定 · 炮弹何时发射 · 为什么只结算一次",
+    "legend": "<span><span class=\"box\" style=\"border-color:#C62828\"></span>红框：讲解重点</span><span class=\"sep\">|</span><span>颜色同架构图：</span><span><span class=\"box\" style=\"border-color:#2F6DB5\"></span>界面</span><span><span class=\"box\" style=\"border-color:#7A4BC2\"></span>AI</span><span><span class=\"box\" style=\"border-color:#C46A00\"></span>战斗规则</span><span class=\"sep\">|</span><span>伤害每枚炮弹各算；经验、胜负、换回合整次攻击只算一次</span>"
+  }
+]

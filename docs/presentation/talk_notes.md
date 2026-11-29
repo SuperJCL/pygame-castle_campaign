@@ -15,7 +15,8 @@
 > 3. Battle 按 `characters.py` 里的职业数值和 `castle.py` 里的掩体处理回合、碰撞和伤害，再把发生的事写成事件交回界面。界面据此让 `drawing.py` 和 `sound.py` 画特效、放音效，自己不再计算伤害。
 > 4. 轮到电脑时，`ai.py` 先在 deepcopy 出来的 Battle 副本里试招、打分。选好以后，它仍然通过同一个 `perform_action()` 出招，所以电脑和玩家遵守同一套规则。
 > 5. 灰色细虚线表示 AI 还直接用到角色和掩体模块，用来选队、布防、估算伤害。
-> 6. 战斗规则和 AI 这两块都不 import pygame，所以核心规则和 AI 可以不开 Pygame 窗口，直接测试。
+> 6. 第 ④ 条线是日志：每局真实对局由 `main.py` 写一份带时间戳的日志文件（`match_log.py` 的 `MatchLog`）。日志归界面管，Battle 不知道它的存在；AI 在副本里试招产生的事件留在 AI 里，不进日志。
+> 7. 战斗规则和 AI 这两块都不 import pygame，所以核心规则和 AI 可以不开 Pygame 窗口，直接测试。
 
 ## 图 2：一次开火
 
@@ -25,6 +26,7 @@
 > 4. 之后 `Battle.update()` 每帧推进每一枚炮弹。命中的那枚立刻移出列表，并当场造成伤害，所以伤害是每枚各算各的。
 > 5. 炮弹列表变空的那一帧，才调用一次 `_end_attack()`，把整次攻击的经验算成一份，再由 `_finish_turn()` 发经验、判胜负，结束对局或者换回合。
 > 6. 列表空了以后，`update()` 一开头就直接返回；炮弹还在飞时，`why_not_allowed()` 也会拒绝任何新行动。所以不管是 3 枚还是 5 枚炮弹，都只结算一次。
+> 7. 规则只负责产生事件。界面每帧用 `take_events()` 取走这些事件，交给 `show_event()`：画特效、放音效、写战报；真实对局再把同样的事件写进日志文件。练习场不写日志。
 
 ## 可能被问到
 
@@ -59,6 +61,8 @@
 | 只结算一次 | `Battle.update()` 开头 `if not self.projectiles: return`，结尾 `if not self.projectiles: self._end_attack()`；有炮弹在飞时 `can_fire()` 为假，`why_not_allowed()` 因此拒绝新行动 |
 | 经验、胜负、换回合 | `EXP_FOR_HIT = 10`，`EXP_FOR_DEFEAT = 20`；`_finish_turn()` 依次执行 `gain_exp()`、`check_winner()`，然后发出 `game_over` 或换回合 |
 | AI 在副本里试招 | `ai.py` `imagine()`：先 `copy.deepcopy(battle)`，再在副本上调用 `perform_action()` |
+| 界面每帧取走事件 | `main.py` `Game.update()`：`self.battle.update()` 之后 `for event in self.battle.take_events(): self.show_event(event)` |
+| 日志只记真实对局，副本事件不进日志 | `main.py` `show_event()`：`if self.match_log is not None: self.write_match_log(log_lines(event))`；`MatchLog` 由 `open_match_log()` 创建，练习场没有它；`ai.py` `imagine()` 用 `trial.take_events()` 把副本的事件留给 AI 自己 |
 | AI 直接用到角色和掩体 | `ai.py` 导入 `characters`：`ARCHETYPES` 用于选队，`calculate_damage` 用于估算伤害，`Knight`、`Engineer`、`Medic` 用于判断技能；导入 `castle`：`place_block` 等用于布防 |
 | 规则和 AI 不 import pygame | 只有 `main.py`、`drawing.py`、`sound.py` 导入 pygame；对应测试是 `tests/test_battle.py` 的 `test_logic_modules_do_not_import_pygame` 和 `tests/test_ai.py` 的 `test_the_ai_module_does_not_import_pygame` |
 

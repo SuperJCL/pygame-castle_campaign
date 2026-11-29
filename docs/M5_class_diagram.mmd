@@ -1,8 +1,8 @@
 classDiagram
-    %% Castle Siege - complete class diagram (M5.1; layout order adjusted in M5.2-A), drawn from
+    %% Castle Siege - complete class diagram of the frozen code (commit bc75e51, M5.5), drawn from
     %% the code. Editable Mermaid source of docs/figures/class_diagram_full.png (Appendix A of
-    %% docs/M5_final_report.md), rendered with Mermaid 11.4.1 in a browser. The M5.2-A defend
-    %% sound added no class or relationship. Simplified version: docs/M5_class_diagram_main.mmd.
+    %% docs/M5_final_report.md). Its five readable parts: docs/M5_class_diagram_part_2.mmd to
+    %% _part_6.mmd. Simplified version for the OOP section: docs/M5_class_diagram_main.mmd.
     %%
     %% Arrows:
     %%   A <|-- B   B inherits from A (B is a kind of A)
@@ -20,16 +20,21 @@ classDiagram
         +TeamSelection selection
         +CoverSetup setup
         +CannonRun cannon_run
+        +dict swings
         +SoundBoard sounds
+        +MatchLog match_log
+        +dict last_shots
         +list log
         +handle_event(event)
         +update()
         +draw()
         +do_action(action)
         +update_ai()
-        +start_cannon_run(shot)
-        +fire_pending_shot(shot)
+        +think_a_little()
         +show_event(event)
+        +begin_name_edit(side, slot)
+        +draw_status_card(mouse)
+        +open_match_log()
         +rematch()
     }
     class TeamSelection {
@@ -37,13 +42,18 @@ classDiagram
         +str difficulty
         +int team_size
         +dict picks
+        +dict names
+        +str aim_mode
         +toggle(side, role) str
+        +set_name(side, role, text) str
+        +team_names(side) list
         +is_complete() bool
         +roster() dict
     }
     class CoverSetup {
         +dict layouts
         +click_slot(side, slot) str
+        +apply_preset(side, name) str
     }
     class Button {
         +Rect rect
@@ -60,6 +70,29 @@ classDiagram
         +play(name)
         +stop()
         +toggle_mute()
+    }
+    class AimSwing {
+        +int frame
+        +reset()
+        +step()
+        +angle() int
+    }
+    class ShotRecord {
+        +str side
+        +int angle
+        +int power
+        +list landings
+        +text() str
+        +mark() tuple
+    }
+    class MatchLog {
+        +Path folder
+        +Path path
+        +str problem
+        -file _file
+        +start(lines) bool
+        +write(lines) bool
+        +close(lines)
     }
     class CannonRun {
         +str state
@@ -84,13 +117,13 @@ classDiagram
         +str difficulty
         +dict settings
         +Random rng
-        +bool defended_last_turn
+        +dict memory
         +pick_team(size) list
         +choose_layout() tuple
         +choose(battle) Plan
         +carry_out(battle, plan) Plan
-        +take_turn(battle) Plan
-        +wants_to_defend(team) bool
+        +imagine(battle, slot, action, angle, power) tuple
+        +thinking_ahead(battle) generator
         +attack_plan(battle, use_specials) Plan
         +defensive_plan(battle, use_specials) Plan
         +safety_plan(battle) Plan
@@ -103,32 +136,34 @@ classDiagram
         +float score
         +str reason
         +bool defensive
-        +str goal
         +fires_a_shot() bool
     }
     class Battle {
         +dict teams
         +dict castles
         +dict cannons
-        +Projectile projectile
+        +list projectiles
+        +dict names
+        +str progression
         +str active_side
-        +str first_side
         +int round_number
         +str winner
         +str end_reason
         -list _events
-        -dict _defended_last_turn
+        -dict _attack_damage
         +perform_action(actor_index, action) bool
         +why_not_allowed(actor_index, action) str
         +update()
         +take_events() list
         +check_winner() str
         +path_contacts(side, angle, power) list
+        +preview_path(side, steps, every) list
         +reset(first_side)
-        -_end_shot(impact)
-        -_finish_turn(actor, exp)
-        -_start_round()
-        -_start_turn(side)
+        -_launch(shooter, shot_damage)
+        -_split(shell)
+        -_explode(shell, impact)
+        -_end_attack()
+        -_finish_turn(actor, exp, source, defenders)
     }
     class Team {
         +str side
@@ -142,13 +177,11 @@ classDiagram
     }
     class Cannon {
         +str side
-        +int x
-        +int y
         -int _angle
         -int _power
         +adjust_angle(change)
         +adjust_power(change)
-        +fire() Projectile
+        +fire(angle_change, power_change) Projectile
     }
     class Projectile {
         +float x
@@ -157,12 +190,13 @@ classDiagram
         +float vy
         +str side
         +int steps
+        +tuple split
+        +bool center
         +step()
     }
     class Castle {
         +str side
         +tuple layout
-        +int max_hp
         -list _blocks
         +alive_blocks() list
         +apply_blast(px, py, radius, damage) tuple
@@ -173,17 +207,17 @@ classDiagram
     class Block {
         +int x
         +int y
-        +int size
         +int max_hp
         -int _hp
         +take_damage(amount) int
         +restore(amount) int
         +is_destroyed() bool
-        +rect() tuple
     }
     class Character {
         +str name
         +str side
+        +str progression
+        +str role
         -int _hp
         -int _max_hp
         -int _atk
@@ -195,12 +229,12 @@ classDiagram
         -str _guarded_strike
         +is_alive() bool
         +take_hit(attacker, multiplier, ignores_def) int
+        +heal(amount) int
         +attack_shot() ShotDamage
         +defend()
-        +start_cooldown()
-        +tick_cooldown()
         +special_blocked_reason(team) str
         +use_special(team) tuple
+        +exp_to_next_level() int
         +gain_exp(amount) int
         -_level_up()
     }
@@ -211,7 +245,17 @@ classDiagram
         +use_special(team) tuple
     }
     class Engineer {
-        +int REPAIR_POOL
+        +special_blocked_reason(team) str
+        +use_special(team) tuple
+    }
+    class Gunner {
+        +use_special(team) tuple
+    }
+    class Bombardier {
+        +use_special(team) tuple
+    }
+    class Medic {
+        +heal_target(team) tuple
         +special_blocked_reason(team) str
         +use_special(team) tuple
     }
@@ -219,33 +263,43 @@ classDiagram
         +int block_damage
         +float multiplier
         +bool ignores_def
+        +int blast_radius
+        +tuple spread
+        +tuple split
     }
 
-    %% Inheritance (the only inheritance in the project)
+    %% Inheritance: the six roles
     Character <|-- Knight
     Character <|-- Archer
     Character <|-- Engineer
+    Character <|-- Gunner
+    Character <|-- Bombardier
+    Character <|-- Medic
 
-    %% The interface (main.py, drawing.py, sound.py, animation.py)
+    %% The interface (main.py, setup_choices.py, drawing.py, sound.py, reflex_aim.py,
+    %% battle_feedback.py, match_log.py)
     Game "1" *-- "1" TeamSelection : selection
     Game "1" *-- "1" CoverSetup : setup
     Game "1" *-- "many" Button : buttons
     Game "1" *-- "1" SoundBoard : sounds
+    Game "1" *-- "2" AimSwing : swings
+    Game "1" *-- "0..2" ShotRecord : last_shots
+    Game "1" *-- "0..1" MatchLog : match_log (real matches only)
     Game "1" *-- "0..1" AIController : ai
     Game "1" *-- "0..1" Battle : battle
     Game "1" *-- "1" CannonRun : cannon_run
     CannonRun "1" --> "0..1" PendingShot : shot
     PendingShot "1" --> "0..1" Plan : plan
 
-    %% The computer opponent (ai.py)
-    AIController ..> Battle : choose() and carry_out() receive it
+    %% The computer opponent (ai.py): it imagines shots on deep copies of the Battle
+    AIController ..> Battle : copy.deepcopy(battle) to imagine
     AIController ..> Plan : creates
 
     %% The rules (battle.py, castle.py, characters.py)
     Battle "1" *-- "2" Team : teams
     Battle "1" *-- "2" Castle : castles
     Battle "1" *-- "2" Cannon : cannons
-    Battle "1" --> "0..1" Projectile : projectile in flight
+    Battle "1" --> "0..*" Projectile : projectiles in flight
     Team "1" *-- "1..3" Character : characters
     Team "1" --> "1" Castle : castle
     Castle "1" *-- "0..6" Block : _blocks

@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 venv/
 logs/
+# documentation tooling (tools/docs_build): installed packages
+node_modules/

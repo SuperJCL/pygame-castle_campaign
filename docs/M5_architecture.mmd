@@ -1,0 +1,72 @@
+---
+config:
+  theme: base
+  flowchart:
+    curve: basis
+    wrappingWidth: 360
+    nodeSpacing: 36
+    rankSpacing: 70
+    padding: 14
+  themeVariables:
+    fontFamily: "Arial, Helvetica, sans-serif"
+    fontSize: 17px
+    lineColor: "#455A64"
+    edgeLabelBackground: "#FFFFFF"
+---
+%% Castle Siege - architecture of the frozen code (commit bc75e51), for the final report
+%% (docs/figures/architecture.png, Figure 1). Blue: the interface (Pygame); orange: the rules
+%% (no Pygame); purple: the computer opponent (no Pygame); green: the match log file.
+%% Thick dark lines: the main path, input -> interface -> rules -> events back to the interface.
+flowchart LR
+    IN(["Mouse and keyboard"])
+
+    subgraph UI["Interface: Pygame"]
+        MAIN["<b>main.py · Game</b><br/>reads input, advances one frame,<br/>draws the current screen"]
+        HELP["setup_choices.py, battle_feedback.py,<br/>reflex_aim.py, animation.py<br/>teams and names, log text, swing, run"]
+        PAINT["drawing.py · sound.py<br/>pictures, effects, sounds"]
+        LOG[("match_log.py · MatchLog<br/>logs/match_....txt<br/>real matches only")]
+    end
+
+    subgraph RULES["Rules: no Pygame"]
+        BATTLE["<b>battle.py · Battle</b><br/>turns, shells, swept collision,<br/>cover, damage, EXP, victory<br/>single entry: perform_action()"]
+        CHAR["characters.py<br/>Character and six roles"]
+        CASTLE["castle.py<br/>cover blocks and layouts"]
+    end
+
+    subgraph AIZONE["Computer opponent: no Pygame"]
+        AI["<b>ai.py · AIController</b><br/>imagines shots, scores them,<br/>picks one move"]
+        COPY["copy.deepcopy(battle)<br/>imagined shots only:<br/>their events go nowhere"]
+    end
+
+
+    IN ==> MAIN
+    MAIN ==>|"1 action"| BATTLE
+    BATTLE ==>|"2 events: take_events()"| MAIN
+    MAIN ==>|"3 draw and play"| PAINT
+    MAIN -->|"4 real events"| LOG
+    MAIN --- HELP
+    BATTLE --> CHAR
+    BATTLE --> CASTLE
+    MAIN -->|"computer's turn"| AI
+    AI <-->|"imagine"| COPY
+    AI ==>|"chosen move"| BATTLE
+
+    classDef input fill:#FFFFFF,stroke:#263238,stroke-width:2px,color:#263238
+    classDef ui fill:#E3F0FF,stroke:#2F6DB5,stroke-width:2px,color:#0D2440
+    classDef rules fill:#FFF0DC,stroke:#C46A00,stroke-width:2px,color:#3E2100
+    classDef ai fill:#F1E8FF,stroke:#7A4BC2,stroke-width:2px,color:#2A1450
+    classDef copy fill:#FFFFFF,stroke:#7A4BC2,stroke-width:2px,stroke-dasharray:6 4,color:#2A1450
+    classDef log fill:#E2F4EF,stroke:#2E8B6F,stroke-width:2px,color:#0F3A2D
+    class IN input
+    class MAIN,HELP,PAINT ui
+    class BATTLE,CHAR,CASTLE rules
+    class AI ai
+    class COPY copy
+    class LOG log
+
+    style UI fill:#F5F9FF,stroke:#2F6DB5,stroke-width:2px,color:#2F6DB5
+    style RULES fill:#FFF9F0,stroke:#C46A00,stroke-width:2px,color:#C46A00
+    style AIZONE fill:#FAF6FF,stroke:#7A4BC2,stroke-width:2px,color:#7A4BC2
+
+    linkStyle 0,1,2,3 stroke:#1F3A5F,stroke-width:3px
+    linkStyle 10 stroke:#7A4BC2,stroke-width:3px

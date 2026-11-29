@@ -7,7 +7,16 @@ stands behind its own cover blocks and shares one cannon standing in front of th
 teams take turns: pick a character, aim the cannon, and Attack, Defend or use a Special ability.
 **You win by defeating every enemy character.**
 
-**Current status: Milestone 5.2-B — the final report as a PDF (`docs/Castle_Siege_Final_Report.pdf`); the code is frozen at commit `a4ceef8`.**
+**Current status: Milestones 5.5 and 5.6 — the final report, the presentation and their evidence.
+The gameplay code is frozen at commit `bc75e51` (M6.5, feature freeze). The report is
+`docs/M5_final_report.md`, printed as `docs/Castle_Siege_Final_Report.pdf`; its screenshots are in
+`docs/final_screenshots/`. The six-slide presentation, its PDF, the speaker script and the defense
+Q&A are in `docs/presentation/`. Both are rebuilt by `tools/docs_build/` (see its README). The full
+test suite at `bc75e51`: 707 tests, 707 passed, 0 failed, 0 skipped (Windows 11, Python 3.11.9,
+Pygame 2.6.1). The student's name, reflection, own contributions and the course's AI policy are
+still to be completed by the student. See *Known limitations* below.**
+
+Key rules, then what each milestone added (oldest first):
 - Only elimination wins. Castle destruction is not a victory condition.
 - Before each battle, every team places its own cover: up to 6 blocks on 8 fixed slots. Against
   the computer you place the LEFT cover and the computer places its own.
@@ -37,8 +46,7 @@ teams take turns: pick a character, aim the cannon, and Attack, Defend or use a 
   screenshots from unmodified matches and, in Appendix B, the complete source code.
 - M5.2-B: the report exported as an 82-page PDF, a screenshot of the full test run in a real
   terminal, and the complete class diagram also shown in five readable parts. No code changed.
-- After the report (M6, optional additions; the report and its source appendix describe the code
-  as it was at `a4ceef8`): Reflex Aim (M6.1), a playability and presentation pass (M6.2), each
+- After that first report (M6, optional additions): Reflex Aim (M6.1), a playability and presentation pass (M6.2), each
   team's own keys in two-player mode (M6.2 rework), **six roles** (M6.3: Gunner, Bombardier
   and Medic join the first three; see *Specials* below), and five aids from a user-experience
   review (M6.4): each team's last shot, a marker for shells above the window, a Restart question
@@ -52,14 +60,25 @@ teams take turns: pick a character, aim the cannon, and Attack, Defend or use a 
   adopted**: seeded balance runs found they weaken the Medic and the Bombardier in 1v1. The game
   keeps the classic EXP rules; the experimental rules stay built and tested
   (`Battle(progression="spec")`). M6.5 also includes the macOS fix for text drawn as solid bars
-  (`drawing.opaque_surface`).
+  (`drawing.opaque_surface`). Committed as `bc75e51`; after it, only documentation changes.
+- M5.5: the final report rewritten for the code at `bc75e51`: the six roles, 3 v 3, names, both
+  Aim styles, multi-shell attacks, the computer's search, the match logs, testing and the EXP
+  experiment, with new architecture and flowchart diagrams, updated class diagrams, new
+  screenshots (`docs/final_screenshots/`), the complete source code in Appendix B (12 modules) and
+  the balance experiment in Appendix C, both copied and checked by `tools/report_appendix.py`.
+  **No gameplay code changed.**
+- M5.6: a six-slide English presentation (editable `.pptx` and PDF) with speaker notes, a
+  speaker script of about four minutes and answers to likely defense questions; the report and
+  presentation build scripts moved into `tools/docs_build/`. **No gameplay code changed.**
 
 You play the LEFT team against a computer opponent (Easy, Normal or Hard), or two people play
 each other on one computer. The design and roadmap are in [docs/M0_design.md](docs/M0_design.md).
 
 ## Requirements
-- Python 3 (developed and tested with Python 3.11.9 on Windows)
-- Pygame 2.6.1 (installed from `requirements.txt`)
+- Python 3 (developed and tested with Python 3.11.9 on Windows 11)
+- Pygame 2.6.1 (installed from `requirements.txt`; nothing else is needed)
+- macOS and Linux should work with the same steps, but nobody has verified the game by hand on a
+  real Mac (see *Known limitations*).
 
 ## Set up and run (VS Code or any terminal)
 1. Open the project folder in VS Code, then open a terminal (**Terminal → New Terminal**).
@@ -491,6 +510,8 @@ From the project folder:
 ```
 python -m unittest discover tests
 ```
+- 707 tests in 14 files. At `bc75e51` (Windows 11, Python 3.11.9, Pygame 2.6.1): **707 passed, 0
+  failed, 0 skipped**, in 262 s (`docs/final_screenshots/15_test_run_terminal.png`).
 - The tests for the game logic (`castle.py`, `battle.py`, `characters.py`), the computer
   opponent (`ai.py`) and the run's timing and positions (`animation.py`) don't need Pygame. The
   AI tests use fixed random seeds, so every run gives the same results.
@@ -512,6 +533,20 @@ file; a match left before its end says so. A file that can't be written never st
 combat log says so once). `logs/` is not in version control. A sample is in
 [docs/m6_5_sample_match_log.txt](docs/m6_5_sample_match_log.txt).
 
+## Known limitations
+- **Native macOS has not been verified by a person.** The fix for text drawn as solid bars on
+  macOS (`drawing.opaque_surface`) was checked only by an emulation test on Windows.
+- **Names after a rematch and in a new match** are covered by automated tests, not checked by
+  hand.
+- **Balance** was measured with computer-versus-computer simulations, not with human players.
+- **The `Game` class is large** (`main.py`, 3,728 lines); it was not refactored after the feature
+  freeze.
+- **The newer specification's EXP rules are not enabled.** They are built and tested
+  (`Battle(progression="spec")`), but the game uses the classic rules (`battle.PROGRESSION =
+  "classic"`).
+- Names are limited to English letters, digits, spaces and simple signs (the game's font has no
+  other characters).
+
 ## Project layout
 
 For a walkthrough of the code and presentation diagrams, see [the code map](docs/presentation_code_map.md).
@@ -523,16 +558,18 @@ For a walkthrough of the code and presentation diagrams, see [the code map](docs
 | `assets/siege-valley.jpg` | Mountain valley used behind the selection, cover, and battle screens |
 | `sound.py` | Sound effects made in code and `SoundBoard` (M4.2-A): plays them, stops them, mutes; silent without an audio device |
 | `animation.py` | `CannonRun` (M3.4-C): the states and frames of a character's run to the cannon and back, and where to draw it; no Pygame, never changes the Battle |
+| `reflex_aim.py` | `AimSwing` (M6.1): the swinging barrel of Reflex Aim; no Pygame |
 | `ai.py` | `AIController`: the computer opponent (team and cover choice, Defend / Attack / Special choice, cover-aware aiming) and its difficulty table |
 | `battle.py` | Cannons, projectile physics, collision along the flight path, explosions and cover, turns, the round limit and victory; `Team` and team combat (Attack / Defend / Special); `path_contacts` for the computer's planning |
 | `castle.py` | `Block`, the 8 cover slots, the layout rules (`layout_problem`) and the placement clicks (`place_block`, `remove_block`), and `Castle` (one team's cover): damage and repair |
 | `characters.py` | `Character` base class with `Knight`, `Archer`, `Engineer`, `Gunner`, `Bombardier`, `Medic`: HP/ATK/DEF, damage, healing, defend, cooldowns, EXP, levels and each role's special ability |
-| `tests/` | `unittest` tests for `castle.py`, `battle.py` (physics and collision), team combat and cover (`test_combat.py`), `characters.py`, `ai.py`, `animation.py`, `sound.py` and `main.py` |
+| `tests/` | 14 `unittest` files, 707 tests: the rules (`castle.py`, `battle.py`, `characters.py`, team combat), the computer, the run to the cannon, sound, the screens and input, Reflex Aim, the six roles, the M6.4 aids and the M6.5 alignment (names, status card, match logs, both EXP systems) |
 | `docs/M0_design.md` | Design: rules, architecture, roadmap (the latest decisions at the top; superseded sections are marked *Historical*) |
 | `setup_choices.py` | Roster, character names, aim style, and cover choices before a match |
 | `battle_feedback.py` | Battle event text (the screen's log and the match log file) and each team's previous-shot record |
 | `match_log.py` | `MatchLog` (M6.5): one match's log file in `logs/`, with a time on every line; file errors never stop the game |
-| `tools/exp_balance.py` | M6.5: seeded AI-vs-AI matches comparing the two EXP systems, and the report tables |
+| `tools/exp_balance.py` | M6.5: seeded AI-vs-AI matches comparing the two EXP systems, and the report tables (printed in the report's Appendix C) |
+| `tools/report_appendix.py` | M5.5 documentation tool: `generate --commit bc75e51` copies the 12 runtime modules and `tools/exp_balance.py` into the report's Appendices B and C; `verify --commit bc75e51` checks every block against the commit (bytes, line count, SHA-256). Not used by the game or the tests |
 | `docs/M6.5_spec_alignment.md` | M6.5: the alignment with the newer specification (changes, EXP formulas, balance runs, tests, remaining differences) |
 | `docs/m6_5_screenshots/`, `docs/m6_5_sample_match_log.txt` | M6.5: the naming and status screens, and a match log written by the game |
 | `docs/M3.1_balance_analysis.md` | M3.1 analysis of Defend and Repair (recommendations only, nothing changed) |
@@ -541,12 +578,16 @@ For a walkthrough of the code and presentation diagrams, see [the code map](docs
 | `docs/M3.3_course_compliance.md` | Course requirements checklist: what is verified, what awaits a manual check, what is missing, and our custom rules (updated for M5.1) |
 | `docs/M4.2-B_defend_design_review.md` | M4.2-B: the audit of Defend and the redesign that was approved and built (Guarded Strike, anti-stall) |
 | `docs/M4.3_stabilization_report.md` | M4.3: the final stabilization report (test matrix, seeded matches, course-compliance gaps, remaining human checks) |
-| `docs/screenshots/` | Screenshots: 01–08 from scripted runs, 09–14 from complete unmodified matches, 15 the full test run in a terminal |
-| `docs/Castle_Siege_Final_Report.pdf` | The final report as a PDF (M5.2-B), made from `docs/M5_final_report.md` |
-| `docs/M5_final_report.md` | The final report (M5.2-A): the 300–500-word explanation of the code, gameplay, algorithms, class diagrams, testing, screenshots, AI-assistance draft, and the complete source code (Appendix B) |
-| `docs/M5_class_diagram_main.mmd`, `docs/M5_class_diagram.mmd` | Class diagrams: simplified and complete (editable Mermaid sources) |
+| `docs/final_screenshots/` | M5.5: the report's screenshots of the code at `bc75e51`: 01–10 and 13 from scripted runs, 11–12 from complete unmodified matches, 14 a match log and 15 the full test run in real console windows |
+| `docs/screenshots/` | Historical (M4.3 / M5.2, the code before M6): 01–08 from scripted runs, 09–14 from complete unmodified matches, 15 a test run in a terminal |
+| `docs/Castle_Siege_Final_Report.pdf` | The final report as a PDF (M5.5, 140 pages: the report on pages 1–18, then Appendices A–C), made from `docs/M5_final_report.md` |
+| `docs/M5_final_report.md` | The final report (M5.5, code at `bc75e51`): the 300–500-word explanation of the code, the game's design and rules, algorithms and flowchart, object-oriented design, testing, screenshots, results and limitations, the AI-assistance draft (with places the student must complete), the complete class diagram (Appendix A), the complete source code (Appendix B) and the EXP experiment (Appendix C) |
+| `docs/M5_architecture.mmd`, `docs/M5_turn_flowchart.mmd` | M5.5: the report's architecture diagram and program flowchart (editable Mermaid sources) |
+| `docs/M5_class_diagram_main.mmd`, `docs/M5_class_diagram.mmd` | Class diagrams: simplified and complete (26 classes; editable Mermaid sources) |
 | `docs/M5_class_diagram_part_2.mmd` … `_part_6.mmd` | The complete diagram cut into five readable parts (made by script from `docs/M5_class_diagram.mmd`) |
-| `docs/figures/` | The class diagrams (simplified, complete and its five parts), rendered as images for the report |
+| `docs/figures/` | The architecture diagram, the flowchart and the class diagrams (simplified, complete and its five parts), rendered as images for the report |
+| `docs/presentation/` | M5.6: the six-slide presentation (`Castle_Siege_Presentation.pptx`, `.pdf` and `_overview.png`), `speaker_script.md`, `defense_qa.md`; also two talk diagrams (architecture, one-shot firing flow; Chinese labels) as Mermaid, 16:9 PNG and SVG, and `talk_notes.md` |
+| `tools/docs_build/` | Documentation build tools: the report PDF (two passes and checks), the diagrams, the presentation and its PDF. Commands, dependencies and the reproducibility check are in its README. Not used by the game or the tests |
 | `docs/M5.1_submission_audit.md` | Submission audit (M5.1, revised in M5.2-A with the instructor requirements the PM confirmed): matrix, source-code check, screenshots, risks, final human checklist |
 | `docs/Rebound_reference_review.md` | Review of a reference project (ideas only) |
 

@@ -1,0 +1,92 @@
+# Documentation build tools (`tools/docs_build`)
+
+These scripts rebuild the final report PDF, its diagrams and the presentation from the files in the
+repository. They are documentation tooling only: the game and its tests never import them, and they
+never change gameplay code. The documents describe the frozen gameplay code at commit `bc75e51`.
+
+## Requirements (versions they were tested with)
+
+| Tool | Needed for | Tested with |
+|---|---|---|
+| Git | the source appendix and the PDF check (`git show bc75e51:<file>`) | 2.55.0 (Windows) |
+| Node.js and npm | every `.js` script | Node 24.20.0 (Node 18 or later should work) |
+| Google Chrome or Chromium | the report PDF and all diagrams (found automatically; or set `CHROME_PATH`) | Chrome 158.0.8127.88 |
+| Python 3 with PyMuPDF | the report PDF, its checks, the presentation overview | Python 3.11.9, PyMuPDF 2.2 |
+| Microsoft PowerPoint on Windows | only `export_deck_pdf.ps1` (presentation PDF) | PowerPoint 2021 (16.0), Windows 11 |
+| Fonts | Segoe UI, Consolas, Arial (report); Cambria, Calibri (slides); Microsoft YaHei (Chinese slide diagrams) | Windows 11 fonts |
+
+The Node packages are pinned in `package.json` and `package-lock.json`; the Python package in
+`requirements.txt` (separate from the game's own `requirements.txt`). On a machine without the same
+fonts, the text is drawn with replacement fonts and page breaks can move.
+
+## One-time setup
+
+From the project folder, in PowerShell (on macOS or Linux use `.venv/bin/python` instead of
+`.venv\Scripts\python.exe`):
+
+```powershell
+cd tools\docs_build
+npm ci
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+cd ..\..
+```
+
+`node_modules/` and `.venv/` are ignored by Git. npm may warn that the install script of `sharp` was
+not run; `sharp` 0.33 uses its prebuilt package and works without it.
+
+All commands below are run from the project folder.
+
+## Final report: `docs/Castle_Siege_Final_Report.pdf`
+
+| Step | Command | Writes |
+|---|---|---|
+| 1. Source appendix (only if Appendices B and C must be refreshed) | `python tools\report_appendix.py generate --commit bc75e51` | Appendices B and C in `docs/M5_final_report.md` |
+| 2. Check the source appendix | `python tools\report_appendix.py verify --commit bc75e51` | nothing (exit 1 if a block differs from the commit) |
+| 3. Class diagram parts | `tools\docs_build\.venv\Scripts\python.exe tools\docs_build\cut_class_diagram.py` | `docs/M5_class_diagram_part_2.mmd` … `_part_6.mmd` |
+| 4. Report figures | `node tools\docs_build\render_mermaid.js` | `docs/figures/*.png` (9 images) |
+| 5. PDF | `tools\docs_build\.venv\Scripts\python.exe tools\docs_build\make_report_pdf.py` | `docs/Castle_Siege_Final_Report.pdf` |
+
+Step 5 prints the report with headless Chrome until the page numbers in the contents settle (two
+passes), then checks the result: all 12 headings found, all 13 files of Appendices B and C present,
+numbered 1..N and identical to `git show bc75e51:<file>`, no missing characters and no private paths.
+The PDF is written only if every check passes. `report_appendix.py` needs only Python and Git (any
+Python 3, for example the game's virtual environment).
+
+## Presentation: `docs/presentation/`
+
+| Step | Command | Writes |
+|---|---|---|
+| 1. Slides and script | `node tools\docs_build\build_deck.js` | `Castle_Siege_Presentation.pptx`, `speaker_script.md` |
+| 2. PDF and overview | `powershell -NoProfile -ExecutionPolicy Bypass -File tools\docs_build\export_deck_pdf.ps1 -Python tools\docs_build\.venv\Scripts\python.exe` | `Castle_Siege_Presentation.pdf`, `Castle_Siege_Presentation_overview.png` |
+| 3. Talk diagrams (Chinese labels) | `node tools\docs_build\render_slide_diagrams.js` | `architecture.png/.svg`, `fire_flow.png/.svg` |
+
+The spoken script and the speaker notes are in `presentation_script.json`; `build_deck.js` puts them
+in the slides' notes and writes `speaker_script.md` from the same text, with the word count. The
+slides use the real screenshots in `docs/final_screenshots/`.
+
+## Checking without overwriting
+
+`render_mermaid.js`, `render_slide_diagrams.js`, `build_deck.js` and `cut_class_diagram.py` take
+`--out-dir <folder>`; `make_report_pdf.py` takes `--out <file.pdf>`; `export_deck_pdf.ps1` takes
+`-Pptx`, `-Pdf` and `-Overview`. Write to a temporary folder and compare with the committed files.
+
+## Not made by these tools
+
+- `docs/final_screenshots/`: real frames of the game and real console captures (evidence).
+- The text of `docs/M5_final_report.md` (except Appendices B and C), the Mermaid sources
+  (except the five class diagram parts), `defense_qa.md` and `talk_notes.md`: written by hand.
+
+## Reproducibility check (2026-11-28)
+
+Every output was regenerated into a temporary folder and compared with the committed files:
+
+- Class diagram parts, the two presentation SVGs and `speaker_script.md`: the same bytes.
+- Report figures and presentation diagrams: identical pixels, except `class_diagram_part_5.png`,
+  where 45 of 3.8 million bytes differed (a few anti-aliased pixels; Chrome's text smoothing can
+  vary slightly between runs).
+- Report PDF: the same text and the same pixels (at 40 dpi) on all 140 pages; only the creation
+  dates differ.
+- Presentation: the same parts in the `.pptx`, byte for byte, except `docProps/core.xml` (time
+  stamps) and `ppt/presentation.xml` (pptxgenjs gives the three slide sections new random ids on
+  every build); the presentation PDF has the same text and pixels on all six pages.

@@ -1,0 +1,2 @@
+# Python packages for the documentation tools (not the game: the game needs only ../../requirements.txt).
+pymupdf==2.2

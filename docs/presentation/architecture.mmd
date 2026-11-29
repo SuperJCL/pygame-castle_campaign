@@ -25,13 +25,15 @@ config:
 %% 排版说明：
 %%   - 带下划线的名字只放在最后一行或英文行上方：SVG 文字行距小，下划线会贴到下一行中文。
 %%   - 边标签只放短中文：Mermaid 约 200px 就把边标签折行；perform_action() 写在 battle.py 节点里。
+%% M5.5：界面区加了 match_log.py（④ 只记真实对局的事件；AI 副本的事件不进日志）。
 %% 核对依据见 talk_notes.md 的「源码出处」。
 flowchart LR
     IN(["鼠标 / 键盘"])
 
     subgraph UI["界面"]
         MAIN["main.py · Game<br/>读输入、每帧推进<br/>菜单、暂停、开火时机"]
-        HELP["setup_choices.py<br/>battle_feedback.py<br/>reflex_aim.py<br/>animation.py<br/>选队 · 战报 · 摆动 · 跑动"]
+        HELP["setup_choices.py<br/>battle_feedback.py<br/>reflex_aim.py<br/>animation.py<br/>选队、命名 · 战报 · 摆动 · 跑动"]
+        LOG["match_log.py · MatchLog<br/>每局一份带时间戳的日志<br/>只记真实对局的事件"]
     end
 
     subgraph RULES["战斗规则"]
@@ -42,7 +44,7 @@ flowchart LR
 
     subgraph AIZONE["AI"]
         AI["ai.py · AIController<br/>轮到电脑时<br/>试招、打分、选一招"]
-        COPY["Battle 副本<br/>deepcopy，只试不改"]
+        COPY["Battle 副本<br/>deepcopy，只试不改<br/>事件不进日志"]
     end
 
     subgraph DRAW["绘制"]
@@ -61,6 +63,7 @@ flowchart LR
     AI ==>|"正式出招"| BATTLE
     AI -.-> CHAR
     AI -.-> CASTLE
+    MAIN -->|"④ 写日志"| LOG
 
     classDef input fill:#FFFFFF,stroke:#263238,stroke-width:2px,color:#263238
     classDef ui fill:#E3F0FF,stroke:#2F6DB5,stroke-width:2px,color:#0D2440
@@ -69,7 +72,7 @@ flowchart LR
     classDef copy fill:#FFFFFF,stroke:#7A4BC2,stroke-width:2px,stroke-dasharray:6 4,color:#2A1450
     classDef draw fill:#E2F4EF,stroke:#2E8B6F,stroke-width:2px,color:#0F3A2D
     class IN input
-    class MAIN,HELP ui
+    class MAIN,HELP,LOG ui
     class BATTLE,CHAR,CASTLE rules
     class AI ai
     class COPY copy

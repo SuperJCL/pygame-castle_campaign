@@ -1,0 +1,22 @@
+{
+  "name": "castle-siege-docs-build",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Documentation tooling for Castle Siege (report PDF, diagrams, presentation). Not part of the game.",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "jszip": "3.10.1",
+    "marked": "15.0.12",
+    "mermaid": "11.4.1",
+    "pptxgenjs": "3.12.0",
+    "puppeteer-core": "23.11.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-icons": "5.4.0",
+    "sharp": "0.33.5"
+  }
+}

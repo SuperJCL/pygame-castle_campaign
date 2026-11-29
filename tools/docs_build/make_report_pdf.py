@@ -65,6 +65,7 @@ def main():
         if check_report_pdf.check(pdf, options.commit):
             print("NOT BUILT: the checks above failed; nothing was written")
             return 1
+        Path(options.out).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(pdf, options.out)
     print("written:", Path(options.out).resolve().relative_to(ROOT) if Path(options.out).resolve().is_relative_to(ROOT)
           else options.out)

@@ -7,14 +7,18 @@ stands behind its own cover blocks and shares one cannon standing in front of th
 teams take turns: pick a character, aim the cannon, and Attack, Defend or use a Special ability.
 **You win by defeating every enemy character.**
 
-**Current status: Milestones 5.5 and 5.6 — the final report, the presentation and their evidence.
-The gameplay code is frozen at commit `bc75e51` (M6.5, feature freeze). The report is
+**Current status: final release v1.0.0 (M5.7). The gameplay code is frozen at commit `bc75e51`
+(M6.5, feature freeze); every later commit changes documentation only. The report is
 `docs/M5_final_report.md`, printed as `docs/Castle_Siege_Final_Report.pdf`; its screenshots are in
-`docs/final_screenshots/`. The six-slide presentation, its PDF, the speaker script and the defense
-Q&A are in `docs/presentation/`. Both are rebuilt by `tools/docs_build/` (see its README). The full
-test suite at `bc75e51`: 707 tests, 707 passed, 0 failed, 0 skipped (Windows 11, Python 3.11.9,
-Pygame 2.6.1). The student's name, reflection, own contributions and the course's AI policy are
-still to be completed by the student. See *Known limitations* below.**
+`docs/final_screenshots/`. The presentation, its PDF, the speaker script and the defense Q&A are in
+`docs/presentation/`. `Castle_Siege_Presentation.pptx` is the presenter's final version: the six
+animated slides, the presenter's own speaker notes and three backup slides (7–9). The PDF, its
+overview picture and `speaker_script.md` come from the last generated build: they match the six main
+slides exactly, but not the backup slides or the presenter's rewritten notes. The report is rebuilt by
+`tools/docs_build/` (see its README); the final `.pptx` must not be rebuilt over. The full test suite
+at `bc75e51`: 707 tests, 707 passed, 0 failed, 0 skipped (Windows 11, Python 3.11.9, Pygame 2.6.1).
+The student's name, reflection, own contributions and the course's AI policy are still to be
+completed by the student. See *Known limitations* below.**
 
 Key rules, then what each milestone added (oldest first):
 - Only elimination wins. Castle destruction is not a victory condition.
@@ -70,6 +74,14 @@ Key rules, then what each milestone added (oldest first):
 - M5.6: a six-slide English presentation (editable `.pptx` and PDF) with speaker notes, a
   speaker script of about four minutes and answers to likely defense questions; the report and
   presentation build scripts moved into `tools/docs_build/`. **No gameplay code changed.**
+- M5.6-R1: the presentation builds up click by click (21 native PowerPoint Fade and emphasis animations,
+  each matched to a [CLICK] cue in the speaker notes) and shows two short, muted recordings of the real
+  game (Slides 1 and 4), checked in PowerPoint's Slide Show. **No gameplay code changed.**
+- M5.6-R2: final slide wording (the classic EXP rule as checked in the code, encapsulation, a simpler
+  difficulty table, three learning points and two limitations); exact numbers kept in the notes and the
+  defense Q&A. **No gameplay code changed.**
+- M5.7 (v1.0.0): final release on `main`. The presenter's hand-edited presentation (own speaker notes,
+  three backup slides) is committed unchanged. **No gameplay code changed.**
 
 You play the LEFT team against a computer opponent (Easy, Normal or Hard), or two people play
 each other on one computer. The design and roadmap are in [docs/M0_design.md](docs/M0_design.md).
@@ -586,8 +598,8 @@ For a walkthrough of the code and presentation diagrams, see [the code map](docs
 | `docs/M5_class_diagram_main.mmd`, `docs/M5_class_diagram.mmd` | Class diagrams: simplified and complete (26 classes; editable Mermaid sources) |
 | `docs/M5_class_diagram_part_2.mmd` … `_part_6.mmd` | The complete diagram cut into five readable parts (made by script from `docs/M5_class_diagram.mmd`) |
 | `docs/figures/` | The architecture diagram, the flowchart and the class diagrams (simplified, complete and its five parts), rendered as images for the report |
-| `docs/presentation/` | M5.6: the six-slide presentation (`Castle_Siege_Presentation.pptx`, `.pdf` and `_overview.png`), `speaker_script.md`, `defense_qa.md`; also two talk diagrams (architecture, one-shot firing flow; Chinese labels) as Mermaid, 16:9 PNG and SVG, and `talk_notes.md` |
-| `tools/docs_build/` | Documentation build tools: the report PDF (two passes and checks), the diagrams, the presentation and its PDF. Commands, dependencies and the reproducibility check are in its README. Not used by the game or the tests |
+| `docs/presentation/` | M5.6–M5.7: the presentation (`Castle_Siege_Presentation.pptx`, the presenter's final version: six slides with click-by-click animation and two embedded gameplay clips, the presenter's speaker notes, three backup slides), its `.pdf` and `_overview.png` (the six main slides), the click-cued `speaker_script.md` (the generated script; the presenter's final wording is in the `.pptx` notes), `defense_qa.md`, the two gameplay clips in `media/`; also two talk diagrams (architecture, one-shot firing flow; Chinese labels) as Mermaid, 16:9 PNG and SVG, and `talk_notes.md` |
+| `tools/docs_build/` | Documentation build tools: the report PDF (two passes and checks), the diagrams, the gameplay clips, the presentation (animation added by PowerPoint), its PDF and a Slide Show check. Commands, dependencies and the reproducibility check are in its README. Not used by the game or the tests |
 | `docs/M5.1_submission_audit.md` | Submission audit (M5.1, revised in M5.2-A with the instructor requirements the PM confirmed): matrix, source-code check, screenshots, risks, final human checklist |
 | `docs/Rebound_reference_review.md` | Review of a reference project (ideas only) |
 

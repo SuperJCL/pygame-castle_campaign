@@ -24,10 +24,12 @@ a Knight's allies defend, returns a shot for the Archer, Gunner or Bombardier, r
 Engineer and heals for the Medic.
 
 **3. How do you use encapsulation?**
-Important values are private (leading underscore) and change only through methods that keep them
-valid: a character's `_hp`, `_exp`, `_level` and special cooldown; a block's `_hp`; the cannon's `_angle`
-and `_power`, which are always clamped to the legal range. Other code reads them through read-only
-properties.
+Internal state is protected through read-only properties and controlled methods. Important values
+use Python's leading-underscore convention for internal state (Python does not enforce privacy): a
+character's `_hp`, `_exp`, `_level` and special cooldown; a block's `_hp`; the cannon's `_angle` and
+`_power`. Other code reads them through read-only properties, which have no setters, and changes them
+only through methods that keep them valid (HP never below 0 or above its maximum, levels only through
+`gain_exp()`, the cannon's aim always clamped to the legal range).
 
 **4. How are the classes connected?**
 A `Battle` owns two `Team`s, two `Castle`s (the cover) and two `Cannon`s. A `Team` owns its one to
@@ -70,8 +72,11 @@ it; a direct hit is never shielded.
 
 **10. What happens with several shells in one attack?**
 A Triple Volley fires three shells; an Airburst shell splits into five. Each shell explodes on its own
-and is removed from `Battle.projectiles`. Only when the list is empty does `_end_attack()` settle the
-attack once: one EXP award, one winner check, one change of turn.
+and is removed from `Battle.projectiles`. Only when the list is empty (all projectiles resolved) does
+`_end_attack()` settle the attack once: one EXP award, one winner check, one change of turn. The classic
+EXP award (checked against `bc75e51`): +10 if any shell damaged an enemy character or an enemy cover
+block (damaging cover alone is enough), +20 more for each enemy character defeated; a miss earns
+nothing.
 
 ## AI decision-making
 
@@ -162,7 +167,8 @@ rules are not enabled.
 Yes: a complete, unmodified match against the computer at commit `bc75e51`. A script entered the LEFT
 team's moves through the game's normal controls, and the game's built-in AI chose those moves. No HP or
 other value was changed. The other screenshots on the slides are "scripted": moves chosen to show a
-screen.
+screen. The two short videos (Slides 1 and 4) were recorded from the real game in the same way, with
+scripted inputs; the recording tool checks that their frames match the committed screenshots 04 and 09.
 
 **21. How do you win, and can a match end in a draw?**
 A team wins by defeating every enemy character; destroying cover never wins by itself. If round 30

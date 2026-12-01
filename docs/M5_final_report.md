@@ -5,7 +5,7 @@
 | **Project** | Castle Siege: a turn-based artillery battle game in Python and Pygame |
 | **Course** | CS5001 Final Project (games-based project) |
 | **Student** | **[STUDENT TO COMPLETE: name and student ID]** |
-| **Code version** | Frozen gameplay baseline, commit `bc75e51` (`bc75e516913ca3f328df41d167ab1945baf184b8`) |
+| **Code version** | Gameplay frozen at commit `bc75e51` (`bc75e516913ca3f328df41d167ab1945baf184b8`). Submitted source, printed in Appendix B: commit `2e019dd` (`2e019dd735e9ce730d32923b28f101c1d427d9c0`), the same code with shorter comments and docstrings and a 110-column layout; what runs is unchanged (the syntax tree without docstrings is equal to `bc75e51`'s, checked by `tools/verify_format.py --executable`) |
 | **Environment** | Python 3.11.9 and Pygame 2.6.1 (`requirements.txt`; nothing else). Developed and tested on Windows 11. Native macOS has not been verified by a person. |
 | **Run** | `pip install -r requirements.txt`, then `python main.py` from the project folder |
 | **Tests** | `python -m unittest discover tests`: 707 tests, 707 passed, 0 failed, 0 skipped (section 6) |
@@ -389,7 +389,9 @@ classes is Appendix A. Sources: `docs/M5_class_diagram_main.mmd` and `docs/M5_cl
 **Figure 4. The complete test suite in a real console window** (a screen capture, not edited). It ran
 from 21:06:20 to 21:10:43 on 2026-11-28 (UTC−8) on commit `bc75e51` with Python 3.11.9 and Pygame 2.6.1:
 "Ran 707 tests in 262.296s", "OK". **707 passed, 0 failed, 0 errors, 0 skipped.** The prompt was
-shortened to ">" so that no local folder name appears.
+shortened to ">" so that no local folder name appears. The suite was run again on the submitted source
+(commit `2e019dd`) on 2026-12-01: "Ran 707 tests in 358.153s", "OK"; again 707 passed, 0 failed, 0 errors,
+0 skipped.
 
 ### 6.3 Boundary and integration cases
 
@@ -452,7 +454,8 @@ Every picture is a real frame of the running game (`main.Game`, commit `bc75e51`
 hidden display; no picture was edited. **Scripted** pictures were taken with moves chosen to show a
 screen. **Natural** pictures come from complete, unmodified Player vs AI matches: the script only
 entered the LEFT side's moves through the game's own controls, choosing them with a built-in AI; no HP,
-cooldown or other value was changed. Figure 18 is a capture of a real console window.
+cooldown or other value was changed. Figure 18 is a capture of a real console window. The submitted source
+(commit `2e019dd`) runs the same code: scripted matches drew pixel-identical screens on both commits.
 
 <div class="shots">
 
@@ -524,7 +527,7 @@ real console: the header with both teams, the first turns and the result. A comp
   once per attack, Classic and Reflex aiming, character names, a status card and a log file for every
   match.
 - The rules are separate from the interface and covered by 707 automated tests, all passing on the
-  frozen commit.
+  frozen commit and on the submitted source.
 
 **Known limitations.**
 - **Native macOS compatibility has not been verified by a person;** the fix for macOS was checked only by
@@ -532,7 +535,7 @@ real console: the header with both teams, the first turns and the result. A comp
 - **Names after a rematch and a new match** are covered by automated tests but have not been verified by
   hand.
 - **Balance experiments used AI-versus-AI simulations,** not human players.
-- **The `Game` class remains large** (`main.py` has 3,728 lines); it was not refactored after the
+- **The `Game` class remains large** (`main.py` has 3,061 lines); it was not refactored after the
   feature freeze.
 - **The specification-aligned EXP rules are not enabled** (section 6.4).
 - Names are limited to English letters, digits, spaces and simple signs (the font has no other
@@ -619,24 +622,24 @@ or special returns a `ShotDamage`.
 <!-- source-appendix:start -->
 ## Appendix B — Complete Python source code
 
-The 12 runtime modules of the game, 7470 lines in total, copied by `tools/report_appendix.py` from the frozen code (commit `bc75e51`, `bc75e516913ca3f328df41d167ab1945baf184b8`), not by hand. Every comment and every space of indentation is kept. The same tool checked each block below against the commit: same bytes, same line count, same SHA-256. The tests (`tests/`, 14 files) and the tools are submitted with the code; the balance experiment is printed in Appendix C. In the PDF, line numbers are printed beside the code, and a line too long for the page continues on the next printed row, indented.
+The 12 runtime modules of the game, 6429 lines in total, copied by `tools/report_appendix.py` from commit `2e019dd` (`2e019dd735e9ce730d32923b28f101c1d427d9c0`), not by hand. Every comment and every space of indentation is kept. The same tool checked each block below against the commit: same bytes, same line count, same SHA-256. The tests (`tests/`, 14 files) and the tools are submitted with the code; the balance experiment is printed in Appendix C. In the PDF, line numbers are printed beside the code, and a line too long for the page continues on the next printed row, indented.
 
 | | File | Lines | SHA-256 of the file | Contents |
 |---|---|---|---|---|
-| B.1 | `main.py` | 3728 | `38a553f230281c6f528c3eff98cb5b1e918c770162c9ddcc553d8b6048d2d3e9` | Game: the window, screens, input, drawing, the computer's turn, the match log and the main loop |
-| B.2 | `battle.py` | 772 | `7a4a7595a7ffbb9846679107ba316fe76f8f7c2acc4563195ca240c91565ebc2` | Battle, Team, Cannon, Projectile: physics, collision, explosions, EXP, turns, victory |
-| B.3 | `characters.py` | 474 | `5b3170734aede447542554b849cdce24b81be81d4bf55df45a0e84bcd8a19602` | Character and its six roles; the damage formula; the two EXP progressions |
-| B.4 | `castle.py` | 213 | `b5fbb7ac9c2854825933773bf270f5ecdc6acf4c51d70f04c6506094fc844adb` | Block, Castle and the cover-layout rules |
-| B.5 | `ai.py` | 647 | `0d0ca08e5bf14a07f4161a72aa5d64cc09bd67f9923da3a37ccf4b4bdc0217fc` | AIController and Plan: the computer opponent |
-| B.6 | `animation.py` | 130 | `8fb8a770748f96a135e758ab770bc15b98d1ce41eb9c82ea23a27d26e27c21ae` | CannonRun and PendingShot: the run to the cannon |
-| B.7 | `battle_feedback.py` | 309 | `7fa5d92ce94b9bcf6bc7238580a4a440e268466a2a1b30d0a37d009c992bc820` | Combat-log and match-log text, attack summaries, ShotRecord |
-| B.8 | `setup_choices.py` | 169 | `e30d5f31918fa156f688fddf4da51b5201f89db4eb62117c03adeb773658a0b2` | TeamSelection (roles, names) and CoverSetup |
-| B.9 | `match_log.py` | 89 | `e39e5eb28615bd8ccba5e63b711bac03efae2b4cdc0b63f49e72c9284338c84f` | MatchLog: one log file per match |
-| B.10 | `reflex_aim.py` | 62 | `e1ad801a09c9bbea597262fe9747b39cc3319d0bb8f5316d4cea3ad49b8b4d7c` | AimSwing: the swinging barrel of Reflex Aim |
-| B.11 | `drawing.py` | 713 | `678919896d26550218fba4f5ee7f1cd6d500ed8a844628dd51b9a45d07407e09` | Colours, figures, cover blocks, the background, plates, Button |
-| B.12 | `sound.py` | 164 | `9559b6174fadc8e55f60b78bf64c19f36152c0144c096e6674870419dd0bc045` | Sound effects made in code and SoundBoard |
+| B.1 | `main.py` | 3061 | `07c42c4ff3ff406a2d35e2a29fd531bcd135d4f38011879ee64d7c71ce0c821d` | Game: the window, screens, input, drawing, the computer's turn, the match log and the main loop |
+| B.2 | `battle.py` | 688 | `abe1c223eebd2f84595df60966d67b4929d496ec8805ac4e5e9da4048a154f12` | Battle, Team, Cannon, Projectile: physics, collision, explosions, EXP, turns, victory |
+| B.3 | `characters.py` | 438 | `39d71604d465926888d99bd160dd803d6173269d94956ee674bb2c4c6a844a23` | Character and its six roles; the damage formula; the two EXP progressions |
+| B.4 | `castle.py` | 182 | `5c467c1c0ccd3a005784de1dfa0c69dd6b5fe31f94d74cf6c57b5a5cf8d68cbe` | Block, Castle and the cover-layout rules |
+| B.5 | `ai.py` | 551 | `de700bf68630d321c31d32a0ce4e30376e060dcb58924a6ee180bd5bdd80ac17` | AIController and Plan: the computer opponent |
+| B.6 | `animation.py` | 113 | `777b7d97c8839a45c1301a91b77163b4c303d2db534efdd3e4e8d33f89babfca` | CannonRun and PendingShot: the run to the cannon |
+| B.7 | `battle_feedback.py` | 273 | `4ee934b8092faa2cf200784ffaae32e5805a1094d2dfb571b528c27838a45a5e` | Combat-log and match-log text, attack summaries, ShotRecord |
+| B.8 | `setup_choices.py` | 148 | `2691683107c3f73e2165eca0c421daaf904548def5d519864c14c1d17b8fcb5e` | TeamSelection (roles, names) and CoverSetup |
+| B.9 | `match_log.py` | 81 | `52f7ace359210622652764cfa2123ca0bc7102eb368fae987f4a0d8e839d6892` | MatchLog: one log file per match |
+| B.10 | `reflex_aim.py` | 56 | `943f00d61b792c85ec1b81c6caff90e90e2eea0be5b3dab89e3754940e9456e3` | AimSwing: the swinging barrel of Reflex Aim |
+| B.11 | `drawing.py` | 686 | `bb999a959251807707aa589aa0ebbaf5a222e3b6843cea1240c30359b9548f5b` | Colours, figures, cover blocks, the background, plates, Button |
+| B.12 | `sound.py` | 152 | `f0fc8d8f45170ec90434783be07f806fbe928127d297b29fd79fc2f53161a5ae` | Sound effects made in code and SoundBoard |
 
-### B.1 `main.py` (3728 lines)
+### B.1 `main.py` (3061 lines)
 
 ```python
 """Castle Siege - the Pygame interface (the only module that uses Pygame).
@@ -644,7 +647,7 @@ The 12 runtime modules of the game, 7470 lines in total, copied by `tools/report
 Screens (Game.state):
   "select"  team selection: mode (Player vs AI or two players), AI level, team size
             (1v1, 2v2 or 3v3) and the characters
-  "cover"   cover placement (M3.4-B): one team at a time clicks its 8 cover slots to
+  "cover"   cover placement: one team at a time clicks its 8 cover slots to
             place up to 6 blocks (Game.placing says which team)
   "battle"  the battlefield: pick a character, aim the cannon, pick an action
   "result"  the battlefield with the winner (or DRAW), plus Rematch / Change teams buttons
@@ -657,53 +660,32 @@ Back on a cover screen returns to the previous step; nothing chosen is lost.
 
 Player vs AI: the human plays LEFT and the computer (ai.py) picks, places and plays RIGHT.
 Two players: both teams play on this computer and take turns ("hot seat").
-All game rules live in battle.py, castle.py and characters.py: this file reads
-the mouse and keyboard, calls Battle methods and draws what the Battle reports.
+All game rules live in battle.py, castle.py and characters.py: this file reads the mouse and
+keyboard, calls Battle methods and draws what the Battle reports in its events.
 
-An attack (ATTACK or Power Shot, by a person or the computer) is not fired at once (M3.4-C):
-the character first runs to its team's cannon (animation.py), the shot is fired with
-Battle.perform_action() when it gets there, and it runs back while the shot flies. Combat
-input and the computer wait until it is back. Defend, Rally and Repair still happen at once.
+A shot (ATTACK, Power Shot, Triple Volley or Airburst, by a person or the computer) is not fired at
+once: the character first runs to its team's cannon (animation.py), fires it with
+Battle.perform_action() when it gets there, and runs back while the shot flies. Combat input and the
+computer wait until it is back. Defend, Rally, Repair and Field Dressing happen at once.
 
-Reflex Aim (M6.1, an experimental prototype, reflex_aim.py): chosen with "Aim" on the selection
-screen (Classic is the default and works exactly as before). In Reflex Aim the active person's
-barrel swings between 20 and 75 degrees by itself, and ATTACK or SPACE locks the angle shown at
-that moment; power is set with the arrow keys or power slider. The swing stops while the controls are
-locked. The computer opponent keeps its own aim search and never swings.
+Aim style (selection screen): Classic, the default, sets the angle by key and shows short path dots
+(V hides them). Reflex Aim (an experimental prototype, reflex_aim.py) swings the active person's
+barrel between 20 and 75 degrees by itself; ATTACK or SPACE locks the angle shown at that moment,
+and power is still set by hand. The computer keeps its own aim search and never swings.
 
-M6.2 (playability and presentation; no rule changed): a 2.5 s studio intro at launch (a click,
-SPACE or Enter skips it); "Aim style" explained on the selection screen and named on the cover
-screen; Reflex Aim's swing gauge with a lock mark that stays on the shooter's cannon; Classic
-Aim's short path dots (V hides them, Battle.preview_path); action buttons named after the real
-special, with a note and one line of help; Inner Wall / Outer Wall cover presets and a hover
-preview of what a click removes; a short result for every shot (DIRECT HIT, COVER HIT, GROUND
-IMPACT, OUT OF FIELD) with a mark where it landed; role portraits; a darker, clearer battlefield
-floor; the panel in three groups; and a solid result panel.
+Local two players: each team has its own keys, so nobody has to reach across: LEFT aims with W/S,
+sets the power with D (more) / A (less) and fires with F; RIGHT uses Up/Down, Left (more) / Right
+(less) and Enter. The power keys add power toward the middle of the field. Against the computer the
+person keeps the arrow keys and SPACE. A fire key that is held down fires once: it must be let go
+before it fires again (also across a turn, or from the cover screen).
 
-Local two players (M6.2 rework, after a playtest): each team has its own keys, so nobody has to
-reach across: LEFT aims with W/S, sets the power with D (more) / A (less) and fires with F; RIGHT
-uses Up/Down, Left (more) / Right (less) and Enter. The power keys add power toward the middle of the
-field. Against the computer the person keeps the arrow keys and SPACE. A fire key that is held down
-fires once: it must be let go before it fires again (also across a turn, or from the cover screen).
+Also here (README.md has the details): a studio intro, six roles on compact cards (with names),
+cover presets, a short result and impact mark for every shot, each team's last shot, a marker for
+shells above the window, a pause menu on R or Esc (the whole match waits; holding R never
+restarts), a practice range, and a log file per match (match_log.py).
 
-M6.3 (six roles): Gunner, Bombardier and Medic join Knight, Archer and Engineer; each team still picks
-1-3 different roles, now from six compact cards (3 x 2), with the specials explained in the roster
-box under them. A Triple Volley or an Airburst is one run to the cannon and one attack: its shells fly
-together (an Airburst shell splits at the top of its arc, with a flash), each one explodes on its
-own, and the top line sums the whole attack up. Field Dressing names its target and the HP before it
-is used. Classic Aim's dots show the path of the center shell.
-
-M6.4 (five aids, no rule changed): on its turn each team sees its own last shot that has landed
-("Last shot · 45° / 83 · COVER HIT", ShotRecord) and a faint ring where its center shell landed; a
-gold marker under the HUD follows shells above the top of the window; R during a match pauses it
-and asks Restart / Continue (the whole match waits; holding R never restarts); the computer thinks
-ahead during its 40-frame pause (AIController.thinking_ahead), so its decision frame is short; and
-Practice on the selection screen opens a practice range (Archer, Gunner, Bombardier against fixed
-targets that reset after every shot; Back returns to the selection as it was).
-
-Sound (M4.2-A, sound.py): effects made in code play for Battle events (a shot, an explosion,
-cover hit or destroyed, a Defend or Rally (M5.2-A), a level-up, the result). M turns the sound off and on; without an audio
-device the game is silent and works the same.
+Sound (sound.py): effects made in code play for Battle events; M turns them off and on. Without an
+audio device the game is silent and works the same.
 
 Run from the project folder:   python main.py
 """
@@ -715,135 +697,48 @@ import time
 import pygame
 
 from ai import DIFFICULTY_SETTINGS, AIController, aim_cannon
-from animation import (
-    FIRE,
-    FIRE_FRAMES,
-    RUN_TO_CANNON,
-    CannonRun,
-    PendingShot,
-    fires_the_cannon,
-)
+from animation import FIRE, FIRE_FRAMES, RUN_TO_CANNON, CannonRun, PendingShot, fires_the_cannon
 from battle import (
-    CHARACTER_HEIGHT,
-    FIELD_WIDTH,
-    MAX_POWER,
-    MAX_TEAM_SIZE,
-    MIN_POWER,
-    ROUND_LIMIT,
-    SLOT_X,
-    Battle,
-    Cannon,
-    direction,
-    other_side,
+    CHARACTER_HEIGHT, FIELD_WIDTH, MAX_POWER, MAX_TEAM_SIZE, MIN_POWER, ROUND_LIMIT, SLOT_X, Battle, Cannon,
+    direction, other_side,
 )
 from battle_feedback import ShotRecord, attack_summary, describe_event
-from battle_feedback import display_name, log_lines, match_header_lines  # M6.5
-from match_log import LOG_FOLDER, MatchLog  # M6.5
+from battle_feedback import display_name, log_lines, match_header_lines
+from match_log import LOG_FOLDER, MatchLog
 from castle import (
-    BLOCK_SIZE,
-    COLUMN_X,
-    DEFAULT_LAYOUT,
-    GROUND_Y,
-    MAX_BLOCKS,
-    SLOT_COUNT,
-    layout_problem,
-    place_block,
-    remove_block,
-    slot_position,
+    BLOCK_SIZE, COLUMN_X, DEFAULT_LAYOUT, GROUND_Y, MAX_BLOCKS, SLOT_COUNT, layout_problem, place_block,
+    remove_block, slot_position,
 )
-from characters import (
-    ARCHETYPES,
-    MAX_LEVEL,
-    Archer,
-    Bombardier,
-    Engineer,
-    Gunner,
-    Knight,
-    Medic,
-)
+from characters import ARCHETYPES, MAX_LEVEL, Archer, Bombardier, Engineer, Gunner, Knight, Medic
 from drawing import (
-    ACTIVE_RING_COLOR,
-    AIM_COLOR,
-    BUTTON_OFF,
-    CANNON_COLOR,
-    CLOSED_SLOT_COLOR,
-    COOLDOWN_COLOR,
-    DAMAGE_COLOR,
-    DEFEATED_COLOR,
-    DEFEND_COLOR,
-    DIM_TEXT,
-    DRAW_COLOR,
-    FLASH_COLOR,
-    FLASH_EDGE,
-    GROUND_COLOR,
-    GUARD_COLOR,
-    LABEL_COLORS,
-    LIGHT_TEXT,
-    OPEN_SLOT_COLOR,
-    PANEL_COLOR,
-    POWER_SHOT_COLOR,
-    READY_COLOR,
-    SHOT_COLOR,
-    SKY_COLOR,
-    TEAM_COLORS,
-    TEXT_COLOR,
-    TRAIL_COLOR,
-    WOOD,
-    Button,
-    block_color,
-    draw_block,
-    draw_figure,
-    draw_firing_figure,
-    draw_outlined_text,
-    draw_rubble_outline,
-    draw_running_figure,
-    draw_text,
-    fit_text,  # M6.5
-    hp_bar_color,
-    hp_bar_width,
-    wrap_text,
+    ACTIVE_RING_COLOR, AIM_COLOR, BUTTON_OFF, CANNON_COLOR, CLOSED_SLOT_COLOR, COOLDOWN_COLOR, DAMAGE_COLOR,
+    DEFEATED_COLOR, DEFEND_COLOR, DIM_TEXT, DRAW_COLOR, FLASH_COLOR, FLASH_EDGE, GROUND_COLOR, GUARD_COLOR,
+    LABEL_COLORS, LIGHT_TEXT, OPEN_SLOT_COLOR, PANEL_COLOR, POWER_SHOT_COLOR, READY_COLOR, SHOT_COLOR,
+    SKY_COLOR, TEAM_COLORS, TEXT_COLOR, TRAIL_COLOR, WOOD, Button, block_color, draw_block, draw_figure,
+    draw_firing_figure, draw_outlined_text, draw_rubble_outline, draw_running_figure, draw_text, fit_text,
+    hp_bar_color, hp_bar_width, wrap_text,
 )
-from drawing import (
-    EMBLEM_COLOR,
-    EMBLEM_Y,
-    draw_badge,
-    draw_emblem,
-    draw_plate,
-    make_background,
-)  # M4.2-A
-from drawing import EXPIRED_COLOR, GUARD_STRIKE_COLOR, draw_guard_mark  # M4.2-B
+from drawing import EMBLEM_COLOR, EMBLEM_Y, draw_badge, draw_emblem, draw_plate, make_background
+from drawing import EXPIRED_COLOR, GUARD_STRIKE_COLOR, draw_guard_mark
 from drawing import BRASS, PANEL_EDGE, load_valley_art, make_menu_background
 from drawing import opaque_surface  # macOS: pictures that fill the screen keep no alpha
 from drawing import (
-    INTRO_COLOR,
-    OUTLINE,
-    PORTRAIT_BACK,
-    arc_point,
-    chip_rect,  # M6.2
-    draw_chip,
-    draw_contact_shadow,
-    draw_path_dots,
-    draw_six_seal,
-    draw_swing_gauge,
+    INTRO_COLOR, OUTLINE, PORTRAIT_BACK, arc_point, chip_rect, draw_chip, draw_contact_shadow, draw_path_dots,
+    draw_six_seal, draw_swing_gauge,
 )
 from drawing import (
-    CARD_PORTRAIT_SIZE,
-    HEAL_COLOR,
-    card_portrait,
-    draw_marked_shell,  # M6.3
-    draw_split_flash,
-    draw_spread_icon,
+    CARD_PORTRAIT_SIZE, HEAL_COLOR, card_portrait, draw_marked_shell, draw_split_flash, draw_spread_icon,
 )
 from setup_choices import COVER_PRESETS, PRESET_NOTES, CoverSetup, TeamSelection
-from setup_choices import MAX_NAME_LENGTH, ai_names  # M6.5
+from setup_choices import MAX_NAME_LENGTH, ai_names
 from sound import BUFFER, SAMPLE_RATE, SoundBoard
-from reflex_aim import SWING_HIGH, SWING_LOW, AimSwing  # M6.1 (experimental)
+from reflex_aim import SWING_HIGH, SWING_LOW, AimSwing
 
 WINDOW_WIDTH = FIELD_WIDTH  # 1280
 WINDOW_HEIGHT = 720
 FPS = 60
 AI_DELAY_FRAMES = 40  # the computer waits this long (2/3 s) before it acts
-# M6.4: during that pause the computer thinks ahead (AIController.thinking_ahead), at most this long
+# During that pause the computer thinks ahead (AIController.thinking_ahead), at most this long
 # in one frame, so a frame still fits in 1/60 s with the drawing.
 AI_THINK_SECONDS = 0.010
 EXPLOSION_FRAMES = 20  # how long an explosion stays on screen
@@ -855,27 +750,19 @@ PANEL_TOP = 580  # the control panel fills the bottom of the window
 COVER_HELP_TOP = 122  # the placement screen's instructions start at this y ...
 COVER_HELP_STEP = 26  # ... one line every 26 px
 AIM_DESCRIPTIONS = {
-    "classic": "Up/Down set the angle. Press Space to fire.",  # M6.2: always shown
+    "classic": "Up/Down set the angle. Press Space to fire.",
     "reflex": "The cannon swings. Press Space to lock and fire.",
-}  # under "Aim style"
+}  # always shown under "Aim style"
 TWO_PLAYER_AIM_DESCRIPTIONS = {
     "classic": "Each team aims with its own keys. F (left) or Enter (right) fires.",
     "reflex": "The cannon swings. F (left) or Enter (right) locks and fires.",
 }
-SWING_MARK_RADIUS = (
-    58  # Reflex Aim (M6.2): the swing gauge's arc, this far from the pivot
-)
-AIM_ARROW_MIN, AIM_ARROW_MAX = (
-    40,
-    96,
-)  # tip distance from the pivot at minimum and maximum power
-PATH_STEPS, PATH_EVERY = (
-    24,
-    4,
-)  # Classic Aim's path dots: one every 4 physics steps, for 24 steps
+SWING_MARK_RADIUS = 58  # Reflex Aim: the swing gauge's arc, this far from the pivot
+AIM_ARROW_MIN, AIM_ARROW_MAX = (40, 96)  # tip distance from the pivot at minimum and maximum power
+PATH_STEPS, PATH_EVERY = (24, 4)  # Classic Aim's path dots: one every 4 physics steps, for 24 steps
 
-# M6.2: the studio intro, once when the game starts: fade in, stay, fade out (2.5 s at 60 FPS:
-# 0.5 s, 1.5 s, 0.5 s; first 1.2 s, lengthened after a playtest request).
+# The studio intro, once when the game starts: fade in, stay, fade out (2.5 s at 60 FPS:
+# 0.5 s, 1.5 s, 0.5 s).
 STUDIO_NAME = "DOUBLE SIX STUDIO"
 INTRO_FADE_IN, INTRO_HOLD, INTRO_FADE_OUT = 30, 90, 30
 INTRO_FRAMES = INTRO_FADE_IN + INTRO_HOLD + INTRO_FADE_OUT
@@ -890,13 +777,9 @@ IMPACT_COLORS = {
     "block": (120, 190, 255),
     "ground": (240, 200, 120),
 }
-SHOT_RIM = (
-    245,
-    245,
-    240,
-)  # a light ring round a plain shot, so it shows on dark scenery
+SHOT_RIM = (245, 245, 240)  # a light ring round a plain shot, so it shows on dark scenery
 
-# M6.2: the panel in three groups (who acts, what to do, what happened), with gaps between them.
+# The panel in three groups (who acts, what to do, what happened), with gaps between them.
 PANEL_GROUPS = {
     "actor": pygame.Rect(12, PANEL_TOP + 8, 368, 128),
     "controls": pygame.Rect(392, PANEL_TOP + 8, 496, 128),
@@ -911,8 +794,7 @@ HINT_Y = PANEL_TOP + 104
 HINT_WIDTH = 472
 RESULT_BADGE_RADIUS = 22
 
-# M6.2 rework (local two players): each team has its own keys, and the power keys add power toward
-# the middle of the field. Against the computer the person keeps the arrow keys and SPACE.
+# Two players: each team has its own keys (see the module docstring). Against the computer: PVAI_KEYS.
 PVP_KEYS = {
     "left": {
         "up": pygame.K_w,
@@ -944,42 +826,35 @@ KEY_NAMES = {
 }
 FIRE_KEYS = (pygame.K_SPACE, pygame.K_f, pygame.K_RETURN, pygame.K_KP_ENTER)
 # Keys that act once per press: they are remembered as held until they are let go (handle_key).
-# M6.4: R too, so holding R can't answer the Restart question it has just opened.
+# R too, so holding R can't answer the Restart question it has just opened.
 ONCE_KEYS = FIRE_KEYS + (pygame.K_r, pygame.K_ESCAPE)
 CONTINUE_KEYS = (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE, pygame.K_ESCAPE)
 
-# M6.3: six roles, so each team's cards are 3 columns x 2 rows of compact cards. A card names the
+# Six roles, so each team's cards are 3 columns x 2 rows of compact cards. A card names the
 # special; the team's roster box under the cards explains it.
 CARD_SIZE = (180, 128)
 CARD_STEP = (190, 136)  # from one card to the next, across and down
-CARD_GRID = {
-    "left": (50, 222),
-    "right": (670, 222),
-}  # the top-left corner of each team's first card
+CARD_GRID = {"left": (50, 222), "right": (670, 222)}  # the top-left corner of each team's first card
 ROSTER_BOX_TOP, ROSTER_BOX_HEIGHT = 494, 52
-# M6.5: the widest chosen name a name plate shows in full; a longer one is cut short with "..."
+# The widest chosen name a name plate shows in full; a longer one is cut short with "..."
 # there (the panel, the status card and the match log show it whole). A role's own name is never
-# cut ("Bombardier" is 75 px). M6.5-R1: 70 px, so the two plates of slots 0 and 2, side by side
+# cut ("Bombardier" is 75 px). 70 px, so the two plates of slots 0 and 2, side by side
 # between the screen edge and the cover, always fit (plate widths are text + 12).
 NAME_PLATE_TEXT = 70
-# M6.5-R1: a name plate holds the name, the role under it (when the name is not the role's own)
+# A name plate holds the name, the role under it (when the name is not the role's own)
 # and the HP bar. The middle slot's plate sits one plate higher (neighbours stand 45 px apart).
 PLATE_HEIGHT = 35
 PLATE_GAP = 14  # from the bottom of a plate to the top of the character under it
-# M6.5-R1: the Rename button on a chosen card's band (selection screen), and its width.
+# The width of the Rename button on a chosen card's band (selection screen).
 RENAME_WIDTH = 72
 SELECT_MESSAGE_Y = 560
 SPLIT_FLASH_FRAMES = 18  # how long an Airburst's split flash stays on screen
-SHOT_STYLES = {
-    Archer: "power",
-    Gunner: "volley",
-    Bombardier: "airburst",
-}  # how a special's shells look
+SHOT_STYLES = {Archer: "power", Gunner: "volley", Bombardier: "airburst"}  # how a special's shells look
 SHELL_SIZES = {"attack": 5, "volley": 4, "airburst": 3}  # radius of a plain shell
-# M6.4: the faint ring where a team's last center shell landed (shown on that team's turn).
+# The faint ring where a team's last center shell landed (shown on that team's turn).
 LAST_MARK_RADIUS = 9
 LAST_MARK_ALPHA = 190  # 0-255: see-through, so it is never mistaken for a real impact
-# M6.4: the practice range (Practice on the selection screen). The three roles whose shots differ
+# The practice range (Practice on the selection screen). The three roles whose shots differ
 # most shoot at a fixed target team behind the default cover; after every shot the targets, the
 # cover and the specials are new again. One shot can never defeat a target (strongest hit 60, the
 # weakest target has 90 HP), so a practice never ends by itself.
@@ -987,7 +862,7 @@ PRACTICE_SIDE = "left"
 PRACTICE_ROSTER = {"left": [Archer, Gunner, Bombardier], "right": [Knight, Archer, Engineer]}
 PRACTICE_LAYOUTS = {"left": DEFAULT_LAYOUT, "right": DEFAULT_LAYOUT}
 PRACTICE_NO_DEFEND = "Practice range: shots only. DEFEND is for matches."
-# M6.4: a shell above the top of the window is still flying (it falls back). A small gold
+# A shell above the top of the window is still flying (it falls back). A small gold
 # triangle under the HUD follows it from side to side, with "Shell above view" under it.
 ABOVE_Y = 80  # the tip of the triangle: under the turn banner and the message line
 ABOVE_COLOR = BRASS
@@ -1000,23 +875,17 @@ def slot_rect(side, slot):
 
 
 def guard_badge_rect(side):
-    """Where the GUARDED badge of `side`'s cover is drawn: just above the higher cover row,
-    centred over the four slot columns, clear of the characters and their HP bars, the
-    cannon and the HUD. The two sides are mirror images."""
+    """The GUARDED badge of `side`'s cover: above the raised row, clear of characters, cannon and HUD."""
     center_x = COLUMN_X["left"][0] + 2 * BLOCK_SIZE  # 236: the middle of the columns
     if side == "right":
         center_x = WINDOW_WIDTH - center_x  # 1044
     badge = pygame.Rect(0, 0, 84, 20)
-    badge.center = (
-        center_x,
-        GROUND_Y - 2 * BLOCK_SIZE - 20,
-    )  # y 476: above the raised row
+    badge.center = (center_x, GROUND_Y - 2 * BLOCK_SIZE - 20)  # y 476: above the raised row
     return badge
 
 
 def keep_off_cover(side, plate):
-    """Move a name plate toward the edge of the screen if it would reach over its team's cover
-    columns (M6.3: "Bombardier", the longest name, stands in the front slot right next to them)."""
+    """Move a name plate toward the screen edge if it would reach over its team's cover columns."""
     if side == "left":
         plate.right = min(plate.right, min(COLUMN_X["left"]))
     else:
@@ -1044,23 +913,19 @@ def muzzle_point(cannon):
 
 
 class Game:
-    """Connects the mouse, keyboard and screen to the team selection, the cover placement
-    and one Battle.
+    """Connects the mouse, keyboard and screen to team selection, cover placement and one Battle.
 
-    ai_seed: a number makes the computer's choices (team, cover, moves) repeatable; the
-    tests use it. None (the real game) gives a different computer opponent every time.
-    intro: True plays the studio intro first (M6.2; main() asks for it, the tests mostly don't).
-    log_folder: where each match's log file goes (M6.5; main() gives match_log.LOG_FOLDER). None
-    keeps no log files (the tests, unless they test the log).
+    ai_seed makes the computer's choices repeatable (None: different every time). log_folder is
+    where each match's log file goes (None: no log files).
     """
 
     def __init__(self, screen, ai_seed=None, intro=False, log_folder=None):
         self.screen = screen
         self.ai_seed = ai_seed
         self.log_folder = log_folder
-        self.match_log = None  # M6.5: the MatchLog of the match being played, or None
+        self.match_log = None  # the MatchLog of the match being played, or None
         self.match_number = 0  # matches with the current teams (1 = new teams, 2+ = rematches)
-        # M6.5: the computer's names (AI + two digits). Their own generator, so naming never
+        # The computer's names (AI + two digits). Their own generator, so naming never
         # changes the computer's other random choices.
         self.name_rng = random.Random(ai_seed)
         self.name_edit = None  # (side, slot) of the name being typed on the selection screen, or None
@@ -1074,24 +939,16 @@ class Game:
         self.small_font = pygame.font.Font(None, 24)
         self.tiny_font = pygame.font.Font(None, 19)
         self.banner_font = pygame.font.Font(None, 24)
-        self.banner_font.set_bold(
-            True
-        )  # the turn banner stands out from the other HUD text
-        self.aim_font = pygame.font.Font(
-            None, 40
-        )  # M6.2: the angle and power, the biggest panel text
-        self.role_font = pygame.font.Font(None, 16)  # M6.5-R1: the role under a name on its plate
+        self.banner_font.set_bold(True)  # the turn banner stands out from the other HUD text
+        self.aim_font = pygame.font.Font(None, 40)  # the angle and power, the biggest panel text
+        self.role_font = pygame.font.Font(None, 16)  # the role under a name on its plate
         art = load_valley_art(WINDOW_WIDTH, WINDOW_HEIGHT)
         self.background = make_background(WINDOW_WIDTH, PANEL_TOP, GROUND_Y, art)
-        self.menu_background = make_menu_background(
-            WINDOW_WIDTH, WINDOW_HEIGHT, art, self.background
-        )
+        self.menu_background = make_menu_background(WINDOW_WIDTH, WINDOW_HEIGHT, art, self.background)
         self.power_bar = pygame.Rect(POWER_X + 52, PANEL_TOP + 79, 150, 10)
         self.dragging_power = False
         self.running = True
-        self.held_keys = (
-            set()
-        )  # fire keys held down now: a held key fires only once (handle_key)
+        self.held_keys = set()  # ONCE_KEYS held down now: a held key acts only once (handle_key)
         self.state = "select"
         self.selection = TeamSelection()
         self.setup = CoverSetup()
@@ -1099,49 +956,33 @@ class Game:
         self.battle = None
         self.ai = None  # the AIController playing RIGHT, or None (two players)
         self.ai_wait = 0  # frames the computer has waited on this turn
-        self.ai_thoughts = None  # M6.4: its thinking ahead on this turn (a generator), or None
-        self.cannon_run = (
-            CannonRun()
-        )  # an attacking character's run to the cannon and back (M3.4-C)
-        self.aim_mode = (
-            "classic"  # M6.1: the Aim mode of the current match (from the selection)
-        )
-        self.swings = {
-            "left": AimSwing(),
-            "right": AimSwing(),
-        }  # Reflex Aim: each cannon's swing
-        self.sounds = (
-            SoundBoard()
-        )  # sound effects (M4.2-A); silent if there is no audio device
+        self.ai_thoughts = None  # its thinking ahead on this turn (a generator), or None
+        self.cannon_run = CannonRun()  # an attacking character's run to the cannon and back
+        self.aim_mode = "classic"  # the Aim mode of the current match (from the selection)
+        self.swings = {"left": AimSwing(), "right": AimSwing()}  # Reflex Aim: each cannon's swing
+        self.sounds = SoundBoard()  # sound effects; silent if there is no audio device
         self.standing_blocks = {}  # standing blocks per side, to hear when one is destroyed
         self.selected = {"left": 0, "right": 0}  # slot of the character chosen to act
-        self.explosions = []  # each one is [x, y, age in frames]
+        self.explosions = []  # each one is [x, y, age in frames, blast radius]
         self.floaters = []  # floating damage numbers: [x, y, text, colour, age in frames]
         self.trails = {}  # each flying shell's last positions (drawn as dots), by shell
-        self.shot_style = "attack"  # how the flying shells look: "power", "volley", "airburst" (SHOT_STYLES)
-        # M6.3
-        self.shot_name = (
-            None  # "TRIPLE VOLLEY" or "AIRBURST" while such an attack flies, else None
-        )
+        self.shot_style = "attack"  # how the flying shells look: "attack" or a SHOT_STYLES value
+        self.shot_name = None  # "TRIPLE VOLLEY" or "AIRBURST" while such an attack flies, else None
         self.split_flashes = []  # where an Airburst shell split: [x, y, age in frames]
         self.attack_events = []  # the explosion and miss events of the attack in flight (its summary)
         self.attack_destroyed = 0  # blocks that attack has destroyed so far
         self.log = []  # combat-log lines, newest last
-        # M6.2
-        self.locked_shot = None  # Reflex Aim: the PendingShot whose angle was locked, until its attack is over
+        # Reflex Aim: the PendingShot whose angle was locked, until its attack is over
+        self.locked_shot = None
         self.show_path = True  # Classic Aim's path dots (V switches them)
         self.impacts = []  # where shots landed: [x, y, kind, age in frames]
-        self.last_result = (
-            None  # the last shot's result, e.g. "COVER HIT · Archer shielded"
-        )
-        # M6.4: each team's last shot that has landed (a ShotRecord), and the one in the air.
+        self.last_result = None  # the last shot's result, e.g. "COVER HIT · Archer shielded"
+        # Each team's last shot that has landed (a ShotRecord), and the one in the air.
         self.last_shots = {"left": None, "right": None}
         self.flying_record = None
         self.match_paused = False  # the match waits for an answer from the pause menu
-        self.practice = False  # M6.4: True in the practice range (state "battle")
-        self.intro_frame = (
-            0 if intro else INTRO_FRAMES
-        )  # the studio intro plays once, at launch
+        self.practice = False  # True in the practice range (state "battle")
+        self.intro_frame = 0 if intro else INTRO_FRAMES  # the studio intro plays once, at launch
         self.intro_card = self.make_intro_card() if intro else None
         self.message = "Click characters to add them to a team (click again to remove)."
         self.make_buttons()
@@ -1162,43 +1003,32 @@ class Game:
             for i, n in enumerate(range(1, MAX_TEAM_SIZE + 1))
         ]
         self.aim_buttons = {
-            "classic": Button(800, 120, 155, 38, "Classic"),  # M6.1
+            "classic": Button(800, 120, 155, 38, "Classic"),
             "reflex": Button(965, 120, 155, 38, "Reflex"),
         }
         self.card_rects = {}
-        for side, (
-            first_x,
-            first_y,
-        ) in CARD_GRID.items():  # M6.3: 3 columns x 2 rows per team
+        for side, (first_x, first_y) in CARD_GRID.items():  # 3 columns x 2 rows per team
             for i, role in enumerate(ARCHETYPES):
-                x, y = (
-                    first_x + (i % 3) * CARD_STEP[0],
-                    first_y + (i // 3) * CARD_STEP[1],
-                )
+                x, y = (first_x + (i % 3) * CARD_STEP[0], first_y + (i // 3) * CARD_STEP[1])
                 self.card_rects[(side, role)] = pygame.Rect((x, y), CARD_SIZE)
         self.start_button = Button(515, 576, 250, 46, "PLACE COVER", primary=True)
-        self.practice_button = Button(785, 576, 150, 46, "Practice")  # M6.4
-        # M6.4: in the practice range the right panel group holds its own three buttons.
+        self.practice_button = Button(785, 576, 150, 46, "Practice")
+        # In the practice range the right panel group holds its own three buttons.
         log = PANEL_GROUPS["log"]
         self.practice_buttons = {
             "classic": Button(log.left + 12, PANEL_TOP + 72, 108, 38, "Classic"),
             "reflex": Button(log.left + 128, PANEL_TOP + 72, 108, 38, "Reflex"),
             "back": Button(log.left + 244, PANEL_TOP + 72, 112, 38, "Back"),
         }
-        # Cover placement screen (M6.2: two presets on the left, Back and the next step on the right).
+        # Cover placement screen: two presets on the left, Back and the next step on the right.
         self.preset_buttons = {
-            name: Button(40 + i * 174, PANEL_TOP + 36, 160, 42, name)
-            for i, name in enumerate(COVER_PRESETS)
+            name: Button(40 + i * 174, PANEL_TOP + 36, 160, 42, name) for i, name in enumerate(COVER_PRESETS)
         }
         self.back_button = Button(744, PANEL_TOP + 36, 150, 44, "Back")
-        self.confirm_button = Button(
-            908, PANEL_TOP + 36, 250, 44, "Start Battle", primary=True
-        )
-        # Battle screen: the middle group of the panel (M6.2: SPECIAL is named after the real skill).
+        self.confirm_button = Button(908, PANEL_TOP + 36, 250, 44, "Start Battle", primary=True)
+        # Battle screen: the middle group of the panel (SPECIAL is named after the real skill).
         self.action_buttons = {
-            "attack": Button(
-                CONTROL_X, PANEL_TOP + 16, 150, 38, "ATTACK", primary=True
-            ),
+            "attack": Button(CONTROL_X, PANEL_TOP + 16, 150, 38, "ATTACK", primary=True),
             "defend": Button(CONTROL_X + 161, PANEL_TOP + 16, 150, 38, "DEFEND"),
             "special": Button(CONTROL_X + 322, PANEL_TOP + 16, 150, 38, "SPECIAL"),
         }
@@ -1213,26 +1043,19 @@ class Game:
     # ----- starting matches ------------------------------------------------------
 
     def start_battle(self, roster, layouts, ai=None, names=None):
-        """Start a match. `ai` is the AIController playing RIGHT, or None if two people play.
-        `names` (M6.5): each side's character names, in slot order (None: the roles' names)."""
+        """Start a match; `ai` is the AIController playing RIGHT (None: two players)."""
         self.battle = Battle(roster=roster, layouts=layouts, names=names)
         self.ai = ai
-        self.aim_mode = (
-            self.selection.aim_mode
-        )  # kept for every rematch with these teams
+        self.aim_mode = self.selection.aim_mode  # kept for every rematch with these teams
         self.match_number = 1
         self.begin_match()
         if ai is not None:
-            self.log.append(
-                f"AI ({ai.difficulty.capitalize()}) placed {len(layouts['right'])} cover blocks."
-            )
+            self.log.append(f"AI ({ai.difficulty.capitalize()}) placed {len(layouts['right'])} cover blocks.")
         self.open_match_log()
 
     def rematch(self):
-        """Play again with the same teams, names and cover (the Rematch button or R). The side
-        that moves first swaps every time: LEFT, then RIGHT, then LEFT... A new choice of teams
-        starts with LEFT again. M6.5: a match restarted before its end is logged as abandoned, and
-        the new one gets its own log."""
+        """Play again with the same teams, names and cover; the other side moves first.
+        A match restarted before its end is logged as abandoned; the new one gets its own log."""
         problem = None
         if not self.battle.is_over():
             problem = self.end_match_log("Match restarted before it ended: abandoned.")
@@ -1245,10 +1068,10 @@ class Game:
             self.log.append(problem)  # ... so a failed close is said after it
         self.open_match_log()
 
-    # ----- the match log (M6.5) ------------------------------------------------------------
+    # ----- the match log -------------------------------------------------------------------
 
     def open_match_log(self):
-        """Start the log file of the match that has just begun (none without a log folder)."""
+        """Start the log file of the new match (none in practice or without a log folder)."""
         if self.log_folder is None or self.practice:
             return
         if self.ai is not None:
@@ -1268,8 +1091,7 @@ class Game:
             self.log_problem()
 
     def end_match_log(self, *lines):
-        """Write the last lines and close the log, if one is open. Returns the line that says the
-        log could not be saved, or None."""
+        """Close the open log with the last `lines`; returns the "could not be saved" line, or None."""
         problem = None
         if self.match_log is not None:
             self.match_log.close(lines)
@@ -1279,16 +1101,14 @@ class Game:
         return problem
 
     def log_problem(self):
-        """The log file could not be written: say so once in the combat log, and play on.
-        Returns the line."""
+        """The log file failed: say so once in the combat log, stop logging and play on; returns the line."""
         line = f"The match log could not be saved ({self.match_log.problem})."
         self.match_log = None
         self.log = (self.log + [line])[-50:]
         return line
 
     def result_log_lines(self, event):
-        """The lines after the result in the log: the rounds and, against the computer, how the
-        match ended for the person."""
+        """The log's closing lines: rounds played and, against the computer, the player's result."""
         lines = [f"Rounds played: {self.battle.round_number}."]
         if self.ai is not None:
             if event["winner"] == "draw":
@@ -1300,33 +1120,29 @@ class Game:
 
     def begin_match(self):
         self.state = "battle"
-        self.match_paused = False  # M6.4
+        self.match_paused = False
         self.cannon_run.cancel()  # a rematch (R) mid-run: nothing is fired later
         self.sounds.stop()  # nothing from the last match keeps playing
         self.standing_blocks = {
-            side: len(castle.alive_blocks())
-            for side, castle in self.battle.castles.items()
+            side: len(castle.alive_blocks()) for side, castle in self.battle.castles.items()
         }
         self.selected = {"left": 0, "right": 0}
         self.ai_wait = 0
-        self.ai_thoughts = None  # M6.4: no thinking from the last match goes on
+        self.ai_thoughts = None  # no thinking from the last match goes on
         if self.ai is not None:
             self.ai.forget()
         self.explosions = []
         self.floaters = []
         self.trails = {}
-        self.split_flashes = []  # M6.3: nor an Airburst's flash, nor the last attack's summary
+        self.split_flashes = []  # nor an Airburst's flash, nor the last attack's summary
         self.attack_events = []
         self.attack_destroyed = 0
-        self.impacts = []  # M6.2: nothing from the last match stays on screen
+        self.impacts = []  # nothing from the last match stays on screen
         self.last_result = None
-        self.last_shots = {"left": None, "right": None}  # M6.4: nor its last shots
+        self.last_shots = {"left": None, "right": None}  # nor its last shots
         self.flying_record = None
         self.locked_shot = None
-        for (
-            side,
-            swing,
-        ) in self.swings.items():  # Reflex Aim: every swing starts again at its
+        for side, swing in self.swings.items():  # Reflex Aim: every swing starts again at its
             swing.reset()  # low limit, and each person's barrel with it
             if self.aim_mode == "reflex" and self.is_human_side(side):
                 cannon = self.battle.cannons[side]
@@ -1345,12 +1161,10 @@ class Game:
             self.message = first + " Choose a character, aim, then choose an action."
         self.refresh_buttons()
 
-    # ----- the practice range (M6.4) ----------------------------------------------------
+    # ----- the practice range -----------------------------------------------------------
 
     def start_practice(self):
-        """Practice (selection screen): the battlefield and shooting of a match with PRACTICE_ROSTER
-        and the default cover, no computer, and the aim style chosen on the selection screen. The
-        selection's choices are not touched, so Back returns to them exactly."""
+        """Open the practice range (PRACTICE_ROSTER, default cover); the selection is left untouched."""
         self.practice = True
         self.battle = Battle(roster=PRACTICE_ROSTER, layouts=PRACTICE_LAYOUTS)
         self.ai = None
@@ -1363,16 +1177,13 @@ class Game:
         self.log = ["--- Practice range ---"]
 
     def reset_range(self):
-        """After every practice shot (and on R): the targets, the cover and the shooters' specials
-        are new again (Battle.reset) and LEFT is to move. The aim and the last shot stay, to
-        compare the next shot with."""
+        """After each practice shot (and on R) the range resets; the aim stays, to compare shots."""
         cannon = self.battle.cannons[PRACTICE_SIDE]
         angle, power = cannon.angle, cannon.power
         self.battle.reset(first_side=PRACTICE_SIDE)
         aim_cannon(self.battle.cannons[PRACTICE_SIDE], angle, power)
         self.standing_blocks = {
-            side: len(castle.alive_blocks())
-            for side, castle in self.battle.castles.items()
+            side: len(castle.alive_blocks()) for side, castle in self.battle.castles.items()
         }
 
     def set_practice_aim(self, aim_mode):
@@ -1415,9 +1226,7 @@ class Game:
         """PLACE COVER (or Enter) on the selection screen: go on to the LEFT cover screen."""
         if not self.selection.is_complete():
             size = self.selection.team_size
-            self.message = (
-                f"Each team needs exactly {size} character{'s' if size > 1 else ''}."
-            )
+            self.message = f"Each team needs exactly {size} character{'s' if size > 1 else ''}."
         else:
             self.begin_cover("left")
 
@@ -1426,7 +1235,7 @@ class Game:
     def begin_cover(self, side):
         self.state = "cover"
         self.placing = side
-        # M6.2: the button says what comes next.
+        # The button says what comes next.
         two_steps = side == "left" and not self.selection.vs_ai
         self.confirm_button.label = "Next: Right Cover" if two_steps else "Start Battle"
         self.message = (
@@ -1439,7 +1248,7 @@ class Game:
             if slot_rect(self.placing, slot).collidepoint(pos):
                 self.message = self.setup.click_slot(self.placing, slot)
                 return
-        for name, button in self.preset_buttons.items():  # M6.2
+        for name, button in self.preset_buttons.items():
             if button.is_clicked(pos):
                 self.message = self.setup.apply_preset(self.placing, name)
                 return
@@ -1460,9 +1269,7 @@ class Game:
         """Confirm: RIGHT places its cover next (two players), or the battle starts."""
         layout = self.setup.layouts[self.placing]
         problem = layout_problem(layout)
-        if (
-            problem is not None
-        ):  # clicks always keep the layout legal; this is a safety net
+        if problem is not None:  # clicks always keep the layout legal; this is a safety net
             self.message = f"This cover can't be used: {problem}."
             return
         if self.placing == "left" and not self.selection.vs_ai:
@@ -1473,7 +1280,7 @@ class Game:
                 "left": list(self.selection.picks["left"]),
                 "right": ai.pick_team(self.selection.team_size),
             }
-            # M6.5: a new match has a new computer team, with new names (a rematch keeps them).
+            # A new match has a new computer team, with new names (a rematch keeps them).
             names = {"left": self.selection.team_names("left"),
                      "right": ai_names(self.selection.team_size, self.name_rng)}
             self.start_battle(roster, {"left": layout, "right": ai.choose_layout()}, ai, names)
@@ -1495,8 +1302,7 @@ class Game:
         return self.ai is None or side != self.ai.side
 
     def aim_swings(self):
-        """Reflex Aim (M6.1): True while the active person's barrel swings, i.e. while that person
-        may act. It stops whenever the controls are locked, so the computer's never swings."""
+        """Reflex Aim: the barrel swings only while a person may act (never on the computer's turn)."""
         return self.aim_mode == "reflex" and not self.controls_locked()
 
     def swing_aim(self):
@@ -1507,13 +1313,8 @@ class Game:
         aim_cannon(cannon, swing.angle(), cannon.power)
 
     def swing_gauge(self):
-        """What Reflex Aim's gauge shows (M6.2): (side, angle, locked), or None for no gauge.
-
-        A locked angle belongs to the shot, not to the turn: it is drawn on the cannon of
-        locked_shot.side (the PendingShot) until that attack is over, even if the shot has landed
-        and the turn has passed while the shooter runs back. Otherwise the gauge follows the
-        swinging barrel, which only swings while a person may act (aim_swings), so the
-        computer's cannon never gets one, and Classic Aim never draws one."""
+        """Reflex Aim's gauge as (side, angle, locked), or None. A locked angle belongs to the shot:
+        it stays on the shooter's cannon until that attack is over, even after the turn has passed."""
         if self.aim_mode != "reflex" or self.state != "battle":
             return None
         if self.locked_shot is not None:
@@ -1524,10 +1325,7 @@ class Game:
         return None
 
     def aim_status(self):
-        """The short status beside the angle in the panel (M6.2), or "" for none:
-        "REFLEX · SWINGING", "REFLEX · LOCKED 47°" (the real locked angle) or "REFLEX · WAITING"
-        (the last shooter is still running back); "THINKING" while the computer chooses; in
-        Classic Aim, whether the path dots are on (V switches them)."""
+        """The short status chip beside the angle in the panel, or "" for none."""
         if self.battle.is_over():
             return ""
         if self.ai_thinking():
@@ -1544,17 +1342,14 @@ class Game:
         return "REFLEX · SWINGING" if self.aim_swings() else "REFLEX · WAITING"
 
     def path_points(self):
-        """Classic Aim's path dots (M6.2): where the next shot would be after every PATH_EVERY
-        physics steps of its first PATH_STEPS (Battle.preview_path: the real step and collision
-        check, nothing fired). Only on a person's Classic turn while they may aim; V hides them.
-        The far end and any damage are never shown: judging those is the player's job."""
+        """Classic Aim's path dots: the first PATH_STEPS steps of the next shot (Battle.preview_path).
+        The far end is never shown: judging where a shot lands is the player's job."""
         if self.aim_mode != "classic" or not self.show_path or self.controls_locked():
             return []
         return self.battle.preview_path(self.battle.active_side, PATH_STEPS, PATH_EVERY)
 
     def controls_locked(self):
-        """True while nobody may aim or act in the battle: a character is running to or from
-        the cannon (M3.4-C), a shot is flying, the game is over, or it is the computer's turn."""
+        """True while nobody may aim or act in the battle."""
         return (
             self.state != "battle"
             or self.match_paused
@@ -1579,9 +1374,7 @@ class Game:
     def selected_character(self):
         if self.battle is None:
             return None
-        return self.battle.teams[self.battle.active_side].characters[
-            self.selected_index()
-        ]
+        return self.battle.teams[self.battle.active_side].characters[self.selected_index()]
 
     def select_actor(self, index):
         """Choose who acts. Only living characters of the team whose turn it is can be chosen."""
@@ -1593,19 +1386,15 @@ class Game:
             self.message = f"{character.name} has been defeated and can't act."
             return
         self.selected[self.battle.active_side] = index
-        if (
-            self.message != self.last_result
-        ):  # M6.2: the last shot's result stays on top
+        if self.message != self.last_result:  # the last shot's result stays on top
             self.message = f"{character.name} is ready. Aim, then choose an action."
 
     def do_action(self, action):
-        """Ask the Battle to carry out an action for the chosen character.
-
-        ATTACK and Power Shot first send the character to the cannon (start_cannon_run): the
-        shot is fired when it gets there. Defend, Rally and Repair happen at once."""
+        """Carry out an action for the chosen character. A shot first runs to the cannon (see the
+        module docstring) with the angle and power captured now; other actions happen at once."""
         if self.cannon_run.is_busy():
             return  # one action per turn: a character is already on its way
-        if self.practice and action == "defend":  # M6.4: the practice range is for shots
+        if self.practice and action == "defend":  # the practice range is for shots
             self.message = PRACTICE_NO_DEFEND
             return
         index = self.selected_index()
@@ -1618,12 +1407,8 @@ class Game:
             cannon = self.battle.cannons[side]
             shot = PendingShot(side, index, action, cannon.angle, cannon.power)
             self.start_cannon_run(shot)
-            if (
-                self.aim_mode == "reflex"
-            ):  # the angle shown now is the one that will be fired
-                self.locked_shot = (
-                    shot  # M6.2: its lock mark stays until this attack is over
-                )
+            if self.aim_mode == "reflex":  # the angle shown now is the one that will be fired
+                self.locked_shot = shot  # its lock mark stays until this attack is over
                 self.message += f" Angle locked at {cannon.angle}°."
                 self.log = (
                     self.log
@@ -1635,18 +1420,16 @@ class Game:
         else:
             self.battle.perform_action(index, action)
 
-    # ----- the run to the cannon (M3.4-C) -------------------------------------------
+    # ----- the run to the cannon ----------------------------------------------------
 
     def start_cannon_run(self, shot):
-        """Send the character of `shot` (a PendingShot) from its slot to the cannon. The
-        controls stay locked until it is back; nothing is fired yet."""
+        """Send the character of `shot` (a PendingShot) to the cannon; nothing is fired yet."""
         team = self.battle.teams[shot.side]
         self.cannon_run.start(shot, team.slot_center(shot.actor_index)[0])
         self.message = f"{shot.side.upper()} {team.characters[shot.actor_index].name} runs to the cannon..."
 
     def update_cannon_run(self):
-        """One frame of the run. On the frame the character reaches the cannon, the one real
-        shot of this attack is fired (fire_pending_shot)."""
+        """One frame of the run; the attack's one real shot is fired when the runner reaches the cannon."""
         shot = self.cannon_run.shot
         if not self.battle.teams[shot.side].characters[shot.actor_index].is_alive():
             self.cannon_run.cancel()  # not possible in play, but never leave a ghost runner
@@ -1655,9 +1438,7 @@ class Game:
             self.fire_pending_shot(shot)
 
     def fire_pending_shot(self, shot):
-        """Fire the shot the character carried to the cannon, through the Battle like every
-        action. The computer's plan is carried out by its AIController (it aims, then calls
-        Battle.perform_action); a person's shot uses the aim it had when the action was chosen."""
+        """Fire the carried shot: the computer's plan, or a person's aim as captured at the press."""
         if shot.plan is not None:
             fired = self.ai.carry_out(self.battle, shot.plan) is not None
         else:
@@ -1670,13 +1451,9 @@ class Game:
         self.shot_style = (
             SHOT_STYLES.get(type(character), "attack") if special else "attack"
         )  # only how it is drawn
-        self.shot_name = (
-            character.SPECIAL_NAME.upper()
-            if special and character.SPECIAL_SHELLS > 1
-            else None
-        )
+        self.shot_name = character.SPECIAL_NAME.upper() if special and character.SPECIAL_SHELLS > 1 else None
 
-    # ----- the studio intro (M6.2) ------------------------------------------------------
+    # ----- the studio intro -------------------------------------------------------------
 
     def intro_playing(self):
         """True during the studio intro (the first INTRO_FRAMES frames after a launch)."""
@@ -1686,23 +1463,18 @@ class Game:
         self.intro_frame = INTRO_FRAMES
 
     def make_intro_card(self):
-        """The intro's picture, made once: two gold six-pip seals and STUDIO_NAME. Returns the
-        seals and name alone (to fade in on the blue) and the whole picture (to fade out)."""
+        """Build the intro once; returns (seals and name, to fade in; the whole card, to fade out)."""
         layer = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
         for center in SEAL_CENTERS:
             draw_six_seal(layer, center, SEAL_SIZE)
-        draw_text(
-            layer, STUDIO_NAME, self.title_font, BRASS, center=(WINDOW_WIDTH // 2, 392)
-        )
+        draw_text(layer, STUDIO_NAME, self.title_font, BRASS, center=(WINDOW_WIDTH // 2, 392))
         card = opaque_surface((WINDOW_WIDTH, WINDOW_HEIGHT))
         card.fill(INTRO_COLOR)
         card.blit(layer, (0, 0))
         return layer, card
 
     def draw_intro(self):
-        """Drawn over the selection screen: the seals and name fade in on deep blue, stay, then
-        the whole picture fades out, uncovering the selection screen and its CASTLE SIEGE title.
-        Only the transparency changes from frame to frame; nothing waits or blocks."""
+        """Draw the intro frame over the selection screen: fade in, hold, fade out; nothing blocks."""
         layer, card = self.intro_card
         frame = self.intro_frame
         if frame < INTRO_FADE_IN + INTRO_HOLD:
@@ -1716,7 +1488,7 @@ class Game:
     # ----- input -------------------------------------------------------------------
 
     def quit(self):
-        """Esc or closing the window: stop the main loop, and any run with it."""
+        """Closing the window (or Esc on a setup screen): close the match log and stop the main loop."""
         if self.battle is not None and not self.battle.is_over():
             self.end_match_log("Match abandoned: the game was closed.")
         self.end_match_log()  # (closed already unless a match was on)
@@ -1730,17 +1502,11 @@ class Game:
             self.message = "No sound: the audio device could not be opened."
             return
         self.sounds.toggle_mute()
-        self.message = (
-            "Sound off. Press M to turn it back on."
-            if self.sounds.muted
-            else "Sound on."
-        )
+        self.message = "Sound off. Press M to turn it back on." if self.sounds.muted else "Sound on."
 
     def handle_event(self, event):
-        if self.intro_playing():  # M6.2: during the intro input only skips it ...
-            if event.type == pygame.QUIT or (
-                event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE
-            ):
+        if self.intro_playing():  # during the intro input only skips it ...
+            if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
                 self.quit()  # ... (Esc and closing the window still quit)
             elif event.type == pygame.MOUSEBUTTONDOWN or (
                 event.type == pygame.KEYDOWN and event.key in INTRO_SKIP_KEYS
@@ -1749,7 +1515,7 @@ class Game:
             return  # nothing reaches the selection screen under it
         if self.name_edit is not None and event.type in (pygame.KEYDOWN, pygame.TEXTINPUT,
                                                          pygame.TEXTEDITING):
-            self.handle_name_input(event)  # M6.5: typing a name: every key goes to the name
+            self.handle_name_input(event)  # typing a name: every key goes to the name
             return
         if event.type == pygame.QUIT:
             self.quit()
@@ -1770,15 +1536,14 @@ class Game:
         elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
             self.dragging_power = False
 
-    # ----- naming characters on the selection screen (M6.5) ------------------------------
+    # ----- naming characters on the selection screen -------------------------------------
 
     def can_name(self, side):
         """True if people name `side`'s characters (the computer names its own team)."""
         return not (side == "right" and self.selection.vs_ai)
 
     def roster_lists_picks(self, side, mouse):
-        """True when `side`'s roster box lists its picks: one row per pick, clicked to rename it.
-        (Pointing at a card shows that card's special there instead, except while naming.)"""
+        """True if `side`'s roster box lists its picks (to rename), not the hovered card's special."""
         if not self.can_name(side) or not self.selection.picks[side]:
             return False
         editing = self.name_edit is not None and self.name_edit[0] == side
@@ -1809,8 +1574,8 @@ class Game:
         return pygame.Rect(left - 2, row.top, width - 2, row.height)  # clear of the slot number
 
     def begin_name_edit(self, side, slot):
-        """Start typing a name for `side`'s pick in `slot`. Text input is on only while typing, so the
-        Chinese input method can't capture the game's keys at any other time (see open_window)."""
+        """Start typing a name for `side`'s pick in `slot`. Text input is on only while typing, so an
+        input method can't capture the game's keys at other times (see open_window)."""
         role = self.selection.picks[side][slot]
         self.name_edit = (side, slot)
         self.name_text = self.selection.names[side].get(role, "")
@@ -1819,9 +1584,8 @@ class Game:
                         f"{MAX_NAME_LENGTH} characters. Enter = OK, Esc = cancel, empty = {role.__name__}.")
 
     def handle_name_input(self, event):
-        """A typed character (TEXTINPUT), an input method's unfinished text (TEXTEDITING) or a key
-        while a name is being typed. While an input method (e.g. Chinese) is composing, Enter, Tab,
-        Esc and Backspace belong to it: they don't finish or change the name."""
+        """Handle TEXTINPUT, TEXTEDITING or a key while a name is typed. While an input method is
+        composing, Enter, Tab, Esc and Backspace belong to it and leave the name alone."""
         if event.type == pygame.TEXTEDITING:
             self.name_composing = bool(event.text)
             return
@@ -1849,8 +1613,7 @@ class Game:
             self.finish_name_edit(keep=False)
 
     def type_name(self, text):
-        """Add typed text to the name: printable ASCII only (the font has nothing else), and at most
-        MAX_NAME_LENGTH characters in all."""
+        """Add typed text: printable ASCII only (the font has nothing else), up to MAX_NAME_LENGTH."""
         kept = "".join(c for c in text if " " <= c <= "~")
         if kept != text:
             self.message = "Names can use English letters, digits, spaces and simple signs only."
@@ -1860,10 +1623,8 @@ class Game:
         self.name_text += kept[:max(0, room)]
 
     def finish_name_edit(self, keep, from_click=False):
-        """Stop typing. keep: True to use the typed name (Enter, Tab, a click elsewhere), False to
-        drop it (Esc). A refused name (another role's or a teammate's) keeps the typing going after
-        Enter or Tab, so it can be fixed; after a click elsewhere the old name stays. Returns True
-        if the typing has stopped."""
+        """Stop typing, keeping the typed name or not. A refused name keeps the typing going after Enter
+        or Tab, so it can be fixed; a click elsewhere keeps the old name. True if typing stopped."""
         side, slot = self.name_edit
         role = self.selection.picks[side][slot]
         if keep:
@@ -1918,21 +1679,20 @@ class Game:
                 self.confirm_cover()
             elif key == pygame.K_BACKSPACE:
                 self.back_from_cover()
-        elif self.practice and key == pygame.K_BACKSPACE:  # M6.4: out of the practice range
+        elif self.practice and key == pygame.K_BACKSPACE:  # out of the practice range
             self.leave_practice()
         elif key == pygame.K_r:
-            if fresh:  # M6.4: a held R acts once
+            if fresh:  # a held R acts once
                 self.press_r()
         elif not self.controls_locked():
             self.handle_battle_key(key, mods, fresh)
         self.refresh_buttons()
 
-    # ----- R: rematch, or ask first during a match (M6.4) ---------------------------
+    # ----- R: rematch, or ask first during a match ----------------------------------
 
     def press_r(self):
-        """R: after the match, a rematch at once (as before). During a match a press could throw
-        the match away by mistake, so the match pauses and asks first (open_pause_menu). In the practice
-        range there is nothing to lose: R resets it at once, even during a run or a flight."""
+        """R: a rematch after the match. During a match it pauses and asks first, so one press can't
+        throw the match away; the practice range resets at once (nothing to lose)."""
         if self.practice:
             self.cannon_run.cancel()  # nothing is fired later
             self.locked_shot = None
@@ -1952,15 +1712,12 @@ class Game:
         self.match_paused = False
 
     def confirm_restart(self):
-        """Restart: the same rematch R always started (new HP, cover and turn; the other side
-        moves first). Also cancels a run and a shell in the air (begin_match)."""
+        """Restart: a rematch (the other side moves first); a run or a shell in the air is cancelled."""
         self.match_paused = False
         self.rematch()
 
     def handle_pause_key(self, key, fresh):
-        """A key while the question is open. A key still held down from before (not fresh)
-        answers nothing: holding R opens the question once and never restarts. R pressed again
-        restarts; Enter, Space or Esc continue. Backspace returns to the menu."""
+        """A key while paused. A key still held from before answers nothing: holding R never restarts."""
         if key == pygame.K_m:
             self.toggle_sound()
         elif not fresh:
@@ -1973,9 +1730,7 @@ class Game:
             self.keep_playing()
 
     def handle_battle_key(self, key, mods, fresh=True):
-        """Keys during a turn: aim, choose a character (1-3) and fire. Only the keys of the team to
-        move work (battle_keys): in two-player mode each team has its own. `fresh`: False for a fire
-        key that is still held down from before (see handle_key), which never fires."""
+        """A key during a turn (the moving team's keys); a fire key held from before never fires."""
         keys = self.battle_keys()
         step = 5 if mods & pygame.KMOD_SHIFT else 1
         cannon = self.battle.cannons[self.battle.active_side]
@@ -1994,7 +1749,7 @@ class Game:
             cannon.adjust_power(-step)
         elif key in (pygame.K_1, pygame.K_2, pygame.K_3):
             self.select_actor(key - pygame.K_1)
-        elif key == pygame.K_v:  # M6.2: Classic Aim's path dots on / off
+        elif key == pygame.K_v:  # Classic Aim's path dots on / off
             self.show_path = not self.show_path
             self.message = (
                 "Path dots on (V hides them)."
@@ -2005,9 +1760,7 @@ class Game:
             self.do_action("attack")
 
     def battle_keys(self):
-        """The keys of the team to move (M6.2 rework): its own in two-player mode (PVP_KEYS); against
-        the computer, the person's arrow keys and SPACE (PVAI_KEYS). M6.4: the practice range uses
-        the keys of the mode chosen on the selection screen (LEFT's own keys for two players)."""
+        """The keys of the team to move: PVAI_KEYS (see uses_person_keys), else its side's PVP_KEYS."""
         if self.uses_person_keys():
             return PVAI_KEYS
         return PVP_KEYS[self.battle.active_side]
@@ -2019,8 +1772,7 @@ class Game:
         return KEY_NAMES[self.battle.active_side]
 
     def uses_person_keys(self):
-        """True for the arrow keys and SPACE: against the computer, and in the practice range when
-        "Player vs AI" is chosen on the selection screen."""
+        """True for the arrow keys and SPACE: vs the computer, or practice with "Player vs AI" chosen."""
         return self.ai is not None or (self.practice and self.selection.vs_ai)
 
     def handle_click(self, pos):
@@ -2038,9 +1790,7 @@ class Game:
         elif self.state == "cover":
             self.click_cover(pos)
         elif self.state == "battle":
-            if not self.controls_locked() and self.power_bar.inflate(
-                14, 16
-            ).collidepoint(pos):
+            if not self.controls_locked() and self.power_bar.inflate(14, 16).collidepoint(pos):
                 self.dragging_power = True
                 self.set_power_from_mouse(pos[0])
             else:
@@ -2053,11 +1803,10 @@ class Game:
 
     def click_selection(self, pos):
         was_editing = self.name_edit
-        if self.name_edit is not None:  # M6.5: a click anywhere finishes the name being typed
+        if self.name_edit is not None:  # a click anywhere finishes the name being typed
             self.finish_name_edit(keep=True, from_click=True)
-        # M6.5-R1: the Rename button on a chosen card (before the card itself, which would remove
-        # the pick), or (M6.5) a pick's row in the roster box. A click on the one being typed in
-        # only finishes it.
+        # The Rename button on a chosen card (before the card itself, which would remove the pick),
+        # or a pick's row in the roster box. A click on the one being typed in only finishes it.
         targets = [((side, self.selection.picks[side].index(role)), rect)
                    for (side, role), rect in self.rename_rects().items()]
         for side in ("left", "right"):
@@ -2083,9 +1832,7 @@ class Game:
         for size, button in enumerate(self.size_buttons, start=1):
             if button.is_clicked(pos):
                 self.selection.set_team_size(size)
-                self.message = (
-                    f"{size} v {size}: each team picks {size} different character(s)."
-                )
+                self.message = f"{size} v {size}: each team picks {size} different character(s)."
         for aim_mode, button in self.aim_buttons.items():
             if button.is_clicked(pos):
                 self.selection.set_aim_mode(aim_mode)
@@ -2108,17 +1855,17 @@ class Game:
                 refusal = self.selection.toggle(side, role)
                 if refusal:
                     self.message = refusal
-                elif role in self.selection.picks[side] and self.can_name(side):  # M6.5: how to name it
+                elif role in self.selection.picks[side] and self.can_name(side):  # how to name it
                     slot = self.selection.picks[side].index(role) + 1
                     self.message = (f"{role.__name__} is {side.upper()} slot {slot}. Press Rename on its "
                                     f"card to give it a name.")
         if self.start_button.rect.collidepoint(pos):
             self.try_start()  # explains what is missing if incomplete
-        elif self.practice_button.is_clicked(pos):  # M6.4
+        elif self.practice_button.is_clicked(pos):
             self.start_practice()
 
     def click_battle(self, pos):
-        if self.practice:  # M6.4: the practice range's own buttons (Back works at any time)
+        if self.practice:  # the practice range's own buttons (Back works at any time)
             for name, button in self.practice_buttons.items():
                 if button.is_clicked(pos):
                     if name == "back":
@@ -2135,7 +1882,7 @@ class Game:
             if button.is_clicked(pos):
                 self.do_action(action)
                 return
-            if button.rect.collidepoint(pos):  # greyed out: say why (M4.2-B)
+            if button.rect.collidepoint(pos):  # greyed out: say why
                 reason = self.battle.why_not_allowed(self.selected_index(), action)
                 if reason is not None:
                     self.message = reason[0].upper() + reason[1:] + "."
@@ -2164,30 +1911,21 @@ class Game:
         for aim_mode, button in self.aim_buttons.items():
             button.chosen = aim_mode == self.selection.aim_mode
         self.start_button.enabled = self.selection.is_complete()
-        for (
-            name,
-            button,
-        ) in self.preset_buttons.items():  # M6.2: the preset now in place
+        for name, button in self.preset_buttons.items():  # the preset now in place
             button.chosen = self.setup.layouts[self.placing] == COVER_PRESETS[name]
-        if self.practice:  # M6.4: the aim style can change only while the shooter may aim
+        if self.practice:  # the aim style can change only while the shooter may aim
             for name, button in self.practice_buttons.items():
                 button.chosen = name == self.aim_mode
                 button.enabled = name == "back" or not self.controls_locked()
         if self.battle is not None:
             index = self.selected_index()
-            special = (
-                self.battle.teams[self.battle.active_side]
-                .characters[index]
-                .SPECIAL_NAME
-            )
-            self.action_buttons["special"].label = (
-                "SPECIAL" if self.ai_thinking() else special.upper()
-            )
+            special = self.battle.teams[self.battle.active_side].characters[index].SPECIAL_NAME
+            self.action_buttons["special"].label = "SPECIAL" if self.ai_thinking() else special.upper()
             for action, button in self.action_buttons.items():
                 button.enabled = (
                     not self.controls_locked()
                     and self.battle.why_not_allowed(index, action) is None
-                    and not (self.practice and action == "defend")  # M6.4
+                    and not (self.practice and action == "defend")
                 )
                 button.note = self.action_note(action)
 
@@ -2195,8 +1933,8 @@ class Game:
 
     def update(self):
         if self.intro_playing():
-            self.intro_frame += 1  # M6.2: the intro's clock (60 frames a second)
-        if self.match_paused:  # M6.4: the whole match waits for the answer
+            self.intro_frame += 1  # the intro's clock (60 frames a second)
+        if self.match_paused:  # the whole match waits for the answer
             self.refresh_buttons()
             return
         if self.cannon_run.is_busy():
@@ -2204,13 +1942,13 @@ class Game:
         elif self.is_ai_turn():
             self.update_ai()
         elif self.aim_swings():
-            self.swing_aim()  # Reflex Aim (M6.1): only while a person may act
+            self.swing_aim()  # Reflex Aim: only while a person may act
         if self.battle is not None and self.state in ("battle", "result"):
             self.battle.update()
             for event in self.battle.take_events():
                 self.show_event(event)
             if self.practice and self.battle.active_side != PRACTICE_SIDE:
-                self.reset_range()  # M6.4: the shot has landed (the turn passed): all back
+                self.reset_range()  # the shot has landed (the turn passed): all back
             for explosion in self.explosions:
                 explosion[2] += 1
             self.explosions = [e for e in self.explosions if e[2] < EXPLOSION_FRAMES]
@@ -2218,42 +1956,25 @@ class Game:
                 floater[1] -= 0.5
                 floater[4] += 1
             self.floaters = [f for f in self.floaters if f[4] < FLOAT_FRAMES]
-            for mark in self.impacts:  # M6.2: impact marks last as long as the numbers
+            for mark in self.impacts:  # impact marks last as long as the numbers
                 mark[3] += 1
             self.impacts = [m for m in self.impacts if m[3] < FLOAT_FRAMES]
-            for flash in self.split_flashes:  # M6.3
+            for flash in self.split_flashes:
                 flash[2] += 1
-            self.split_flashes = [
-                f for f in self.split_flashes if f[2] < SPLIT_FLASH_FRAMES
-            ]
+            self.split_flashes = [f for f in self.split_flashes if f[2] < SPLIT_FLASH_FRAMES]
             # Each flying shell keeps its own short trail (a shell that landed or split loses its own).
             self.trails = {
-                shell: (self.trails.get(shell, []) + [(shell.x, shell.y)])[
-                    -TRAIL_LENGTH:
-                ]
+                shell: (self.trails.get(shell, []) + [(shell.x, shell.y)])[-TRAIL_LENGTH:]
                 for shell in self.battle.projectiles
             }
-            if (
-                self.locked_shot is not None
-                and not self.cannon_run.is_busy()
-                and not self.battle.projectiles
-            ):
-                self.locked_shot = (
-                    None  # M6.2: that attack is over (landed, runner back)
-                )
+            if self.locked_shot is not None and not self.cannon_run.is_busy() and not self.battle.projectiles:
+                self.locked_shot = None  # that attack is over (landed, runner back)
         self.refresh_buttons()
 
     def update_ai(self):
-        """On the computer's turn: wait AI_DELAY_FRAMES (so the player can see the turn
-        change), then let the AIController choose. Defend, Rally and Repair are carried out
-        at once. An attack or Power Shot takes the same run to the cannon as a person's and is
-        carried out (AIController.carry_out -> Battle.perform_action) when the character gets
-        there. Its events are shown as usual.
-
-        M6.4: in the frames of the pause it already thinks ahead, a little in each frame
-        (think_a_little), so on frame AI_DELAY_FRAMES choose() finds most shots in its memory and
-        the window does not stop. If the thinking is not finished by then (a slow computer),
-        choose() imagines the rest itself: the decision is the same, only that frame is longer."""
+        """On the computer's turn: wait AI_DELAY_FRAMES so the turn change shows, then act (a shot
+        runs to the cannon like a person's). While waiting it thinks ahead a little each frame, so the
+        window keeps answering; unfinished thinking only makes the decision frame longer, never different."""
         if self.ai_thoughts is None:  # the first frame of its turn
             self.ai_thoughts = self.ai.thinking_ahead(self.battle)
         self.think_a_little()
@@ -2266,76 +1987,55 @@ class Game:
         if plan is None:
             return
         self.selected[self.ai.side] = plan.actor_index  # the panel shows who acts
-        self.log = (
-            self.log + [f"AI ({self.ai.difficulty.capitalize()}): {plan.reason}."]
-        )[-50:]
-        self.write_match_log([f"Computer's decision: {plan.reason}."])  # M6.5
+        self.log = (self.log + [f"AI ({self.ai.difficulty.capitalize()}): {plan.reason}."])[-50:]
+        self.write_match_log([f"Computer's decision: {plan.reason}."])
         if plan.fires_a_shot():
             # The barrel turns to the aim now, while the character runs; the shot waits for it.
             aim_cannon(self.battle.cannons[self.ai.side], plan.angle, plan.power)
             self.start_cannon_run(
-                PendingShot(
-                    self.ai.side,
-                    plan.actor_index,
-                    plan.action,
-                    plan.angle,
-                    plan.power,
-                    plan,
-                )
+                PendingShot(self.ai.side, plan.actor_index, plan.action, plan.angle, plan.power, plan)
             )
         else:
             self.ai.carry_out(self.battle, plan)
 
     def think_a_little(self):
-        """M6.4: let the computer think ahead for at most AI_THINK_SECONDS of this frame. Each step
-        of its thinking imagines one shot; the loop stops at the time limit and goes on from there
-        on the next frame. When there is nothing left to think about, the loop ends at once."""
+        """Think ahead for at most AI_THINK_SECONDS this frame; the next frame resumes where it stopped."""
         stop = time.perf_counter() + AI_THINK_SECONDS
         for _ in self.ai_thoughts:
             if time.perf_counter() >= stop:
                 break
 
     def show_event(self, event):
-        """React to one battle event: effects, sounds, the log, and the end of the game.
-        M6.2: a shot's explosion or miss also gives the short result on top (impact_summary),
-        kept until the next action, and an impact mark where the Battle says it landed."""
+        """React to one battle event: effects, sound, logs, the shot summary and the end of the game."""
         destroyed = 0
-        if self.match_log is not None:  # M6.5: only the real match's events come here
+        if self.match_log is not None:  # only a real match is logged
             self.write_match_log(log_lines(event))
             if event["type"] == "game_over":
                 self.end_match_log(*self.result_log_lines(event))
-        if event["type"] == "fire":  # M6.3: a new attack: its summary starts empty
+        if event["type"] == "fire":  # a new attack: its summary starts empty
             self.attack_events, self.attack_destroyed = [], 0
-            cannon = self.battle.cannons[event["side"]]  # M6.4: the aim it was fired with
+            cannon = self.battle.cannons[event["side"]]  # the aim it was fired with
             self.flying_record = ShotRecord(event["side"], cannon.angle, cannon.power)
-        if (
-            event["type"] == "explosion"
-        ):  # (before play_event_sound counts the blocks again)
+        if event["type"] == "explosion":  # (before play_event_sound counts the blocks again)
             target = other_side(event["side"])
             standing = len(self.battle.castles[target].alive_blocks())
             destroyed = max(0, self.standing_blocks.get(target, standing) - standing)
         self.play_event_sound(event)
         if event["type"] == "explosion":
-            self.explosions.append(
-                [event["x"], event["y"], 0, event["radius"]]
-            )  # M6.3: its own blast
+            self.explosions.append([event["x"], event["y"], 0, event["radius"]])  # its own blast radius
             self.impacts.append([event["x"], event["y"], event["kind"], 0])
             target = other_side(event["side"])
-            for slot in event["covered_slots"]:  # M6.5: by slot, whatever the names are
+            for slot in event["covered_slots"]:  # by slot, whatever the names are
                 self.add_floater(target, slot, "shielded", GUARD_COLOR)
             for hit in event["characters_hit"]:
                 self.add_floater(target, hit["slot"], f"-{hit['damage']}", DAMAGE_COLOR)
                 if hit["defeated"]:
-                    self.add_floater(
-                        target, hit["slot"], "DEFEATED", DAMAGE_COLOR, below=True
-                    )
-        elif event["type"] == "split":  # M6.3: where the Airburst shell split
+                    self.add_floater(target, hit["slot"], "DEFEATED", DAMAGE_COLOR, below=True)
+        elif event["type"] == "split":  # where the Airburst shell split
             self.split_flashes.append([event["x"], event["y"], 0])
-        elif event["type"] == "heal":  # M6.3: "+26" over the healed character
-            self.add_floater(
-                event["side"], event["slot"], f"+{event['amount']}", HEAL_COLOR
-            )
-        elif event["type"] == "guard_used":  # M4.2-B: the bonus, where the player looks
+        elif event["type"] == "heal":  # "+26" over the healed character
+            self.add_floater(event["side"], event["slot"], f"+{event['amount']}", HEAL_COLOR)
+        elif event["type"] == "guard_used":  # the bonus, where the player looks
             self.add_floater(event["side"], event["slot"], "+25%", GUARD_STRIKE_COLOR)
         elif event["type"] == "guard_expired":
             self.add_floater(event["side"], event["slot"], "expired", EXPIRED_COLOR)
@@ -2344,29 +2044,20 @@ class Game:
         lines = describe_event(event)
         if lines:
             self.log = (self.log + lines)[-50:]
-        if event["type"] in (
-            "explosion",
-            "miss",
-        ):  # M6.3: the summary of every shell so far
+        if event["type"] in ("explosion", "miss"):  # the summary of every shell so far
             self.attack_events.append(event)
             self.attack_destroyed += destroyed
             self.last_result = self.message = attack_summary(
                 self.attack_events, self.attack_destroyed, self.shot_name
             )
             self.note_landing(event)
-        elif lines and event["type"] not in (
-            "round",
-            "exp",
-            "guard_expired",
-            "game_over",
-        ):
+        elif lines and event["type"] not in ("round", "exp", "guard_expired", "game_over"):
             # The HUD keeps the outcome of the action: what happens after it in the same turn
             # (EXP, a new round, an unused Guarded Strike expiring, the end) is only in the log.
             self.message = lines[-1]
 
     def note_landing(self, event):
-        """M6.4: one shell of the attack in the air has landed ("explosion" or "miss"). When no
-        shell is left flying, the attack is settled and becomes its team's last shot."""
+        """A shell has landed; once none is left flying, the attack becomes its team's last shot."""
         record = self.flying_record
         if record is None:  # (a test may show an explosion that no "fire" came before)
             return
@@ -2375,8 +2066,7 @@ class Game:
             self.last_shots[record.side] = record
 
     def shown_record(self):
-        """M6.4: the last shot of the team to move while a person of that team may aim, or None
-        (no shot yet, the controls are locked, or it is the computer's turn)."""
+        """The moving team's last shot while a person of that team may aim, else None."""
         if self.state != "battle" or self.controls_locked():
             return None
         side = self.battle.active_side
@@ -2393,10 +2083,8 @@ class Game:
         return None if record is None else record.mark()
 
     def above_marker(self):
-        """M6.4: (x, words) for the shells above the top of the window, or None if there are none.
-        x is the middle of those shells, so the marker moves with them; the words count them
-        ("Shell above view", "3 shells above"). A shell that leaves by the side is no longer in
-        Battle.projectiles (it is a miss), so it is never shown as still flying."""
+        """(x, words) for the shells above the window (x: their middle), or None. A shell that leaves
+        by a side is a miss and leaves Battle.projectiles, so it is never shown here."""
         if self.battle is None:
             return None
         above = [shell.x for shell in self.battle.projectiles if shell.y < 0]
@@ -2406,8 +2094,7 @@ class Game:
         return round(sum(above) / len(above)), words
 
     def above_marker_rect(self):
-        """Where the marker and its words are drawn: under the HUD at ABOVE_Y, moved in from the
-        edges so the words stay inside the window."""
+        """The marker and its words: under the HUD at ABOVE_Y, kept inside the window."""
         x, words = self.above_marker()
         width, height = self.small_font.size(words)
         half = width // 2 + 2
@@ -2415,9 +2102,8 @@ class Game:
         return pygame.Rect(x - half, ABOVE_Y, 2 * half, 16 + height)
 
     def play_event_sound(self, event):
-        """The sound for one battle event (M4.2-A). Each event is read once, so each sound plays
-        once. A Defend, and a Knight's Rally (the whole team defends), play the defend sound
-        (M5.2-A). A refused action is an "invalid" event and makes no sound; nor does Repair."""
+        """The sound for one battle event; each event is read once, so each sound plays once. Defend
+        and Rally share the defend sound; a refused action, Repair and Field Dressing make none."""
         kind = event["type"]
         if kind == "fire":
             self.sounds.play("fire")
@@ -2441,41 +2127,32 @@ class Game:
             if event["winner"] == "draw":
                 self.sounds.play("draw")
             elif self.ai is not None and event["winner"] == self.ai.side:
-                self.sounds.play(
-                    "defeat"
-                )  # against the computer, its win is your defeat
+                self.sounds.play("defeat")  # against the computer, its win is your defeat
             else:
                 self.sounds.play("victory")
 
     def is_rally(self, event):
-        """True if a "special" event is a Knight's Rally. M6.5: the character is found by its slot
-        and recognised by its class, so its name (a player may choose it) never matters."""
+        """True if a "special" event is a Knight's Rally (by class: players choose the names)."""
         return isinstance(self.battle.teams[event["side"]].characters[event["slot"]], Knight)
 
     def add_floater(self, side, index, text, color, below=False):
-        """A word or number floating up from above the character in slot `index` (M4.1): "-28",
-        "DEFEATED", "shielded"."""
+        """Add a floating word or number ("-28", "DEFEATED") above the character in slot `index`."""
         team = self.battle.teams[side]
         rect = pygame.Rect(team.character_rect(index))
         top = self.label_plate_rect(side, index).top - 10  # above its name plate
         floater = [rect.centerx, top + (18 if below else 0), text, color, 0]
-        # M4.2-A: move it up until it overlaps no other floating word (quick hits on one character).
+        # Move it up until it overlaps no other floating word (quick hits on one character).
         for _ in range(8):
             if not any(
-                self.floater_rect(floater).colliderect(self.floater_rect(other))
-                for other in self.floaters
+                self.floater_rect(floater).colliderect(self.floater_rect(other)) for other in self.floaters
             ):
                 break
             floater[1] -= 16
         self.floaters.append(floater)
 
     def floater_font(self, text):
-        """Damage ("-28") and heal ("+26", M6.3) numbers are bigger than the words."""
-        return (
-            self.small_font
-            if text.startswith("-") or text[1:].isdigit()
-            else self.tiny_font
-        )
+        """Damage ("-28") and heal ("+26") numbers are bigger than the words."""
+        return self.small_font if text.startswith("-") or text[1:].isdigit() else self.tiny_font
 
     def floater_rect(self, floater):
         """The area a floating word covers (its text plus the 1 px outline)."""
@@ -2506,12 +2183,8 @@ class Game:
             exp_text = "EXP max"
         else:
             exp_text = f"EXP {character.exp}/{character.exp_to_next_level()}"
-        blocked = character.special_blocked_reason(
-            team
-        )  # M6.2: also "nothing to repair", as the button
-        special_text = (
-            f"{character.SPECIAL_NAME}: ready" if blocked is None else blocked
-        )
+        blocked = character.special_blocked_reason(team)  # also "nothing to repair", as the button
+        special_text = f"{character.SPECIAL_NAME}: ready" if blocked is None else blocked
         if self.battle.is_over():
             status = "The game is over."
         elif character.is_defending:
@@ -2528,7 +2201,7 @@ class Game:
             f"HP {character.hp}/{character.max_hp}   ATK {character.atk}   "
             f"DEF {character.defense}   {exp_text}"
         )
-        who = display_name(character.name, character.role)  # M6.5: "Sir Bob (Knight)"
+        who = display_name(character.name, character.role)  # "Sir Bob (Knight)"
         return [
             f"{self.battle.active_side.upper()} TEAM: {who}   Level {character.level}",
             stats,
@@ -2537,16 +2210,13 @@ class Game:
         ]
 
     def action_hint_lines(self):
-        """The one line of help under the aim (M6.2): what is happening, or else what the action
-        button under the mouse would do (the chosen character's special if the mouse is elsewhere)."""
+        """The help line under the aim: what is happening, or what the hovered action would do."""
         if self.battle.is_over():
             return ["The game is over: choose Rematch or Change teams."]
         if self.cannon_run.is_busy() and self.battle.projectile is None:
             return [self.cannon_run_text()]
         if self.is_ai_turn():
-            return [
-                f"The computer ({self.ai.difficulty.capitalize()}) is choosing the RIGHT team's move..."
-            ]
+            return [f"The computer ({self.ai.difficulty.capitalize()}) is choosing the RIGHT team's move..."]
         if self.battle.projectile is not None:
             return ["The shot is in the air..."]
         return [self.action_help(self.focused_action(pygame.mouse.get_pos()))]
@@ -2559,8 +2229,7 @@ class Game:
         return "special"
 
     def action_help(self, action):
-        """What `action` does for the chosen character and what it costs (M6.2), or why it can't
-        be used now: Battle.why_not_allowed decides, exactly as it does for the buttons."""
+        """What `action` does for the chosen character, or why it can't (the same check as the buttons)."""
         character = self.selected_character()
         reason = self.battle.why_not_allowed(self.selected_index(), action)
         if reason is not None:
@@ -2572,13 +2241,11 @@ class Game:
                 if reflex
                 else "fires with the current angle and power"
             )
-            bonus = (
-                " Guarded Strike: ATK +25%." if character.guarded_strike_ready else ""
-            )
+            bonus = " Guarded Strike: ATK +25%." if character.guarded_strike_ready else ""
             return f"ATTACK (or {self.key_names()[2]}) {fire}.{bonus} Ends your turn."
         if action == "defend":
             if self.practice:
-                return PRACTICE_NO_DEFEND  # M6.4
+                return PRACTICE_NO_DEFEND
             return (
                 "DEFEND halves damage until your next turn; then your ATTACK gets +25% (Guarded Strike). "
                 "Ends your turn; not two turns in a row."
@@ -2588,14 +2255,12 @@ class Game:
             if reflex:
                 aim = "It locks the swinging angle once"  # however many shells it fires
             elif character.SPECIAL_SHELLS > 1:
-                aim = "The dots show the center shell"  # M6.3
+                aim = "The dots show the center shell"
             else:
                 aim = "It uses the current aim"
             return f"{name}: {character.SPECIAL_DESCRIPTION} {aim}; ends your turn."
-        if isinstance(character, Medic):  # M6.3: who and how much, before the click
-            target, amount = character.heal_target(
-                self.battle.teams[self.battle.active_side]
-            )
+        if isinstance(character, Medic):  # who and how much, before the click
+            target, amount = character.heal_target(self.battle.teams[self.battle.active_side])
             return f"Heal {self.battle.active_side.upper()} {target.name} · +{amount} HP · ends turn"
         if isinstance(character, Engineer):
             return (
@@ -2605,37 +2270,22 @@ class Game:
         return f"{name}: {character.SPECIAL_DESCRIPTION} At once; ends your turn."
 
     def action_note(self, action):
-        """A word or two under an action button (M6.2): why it can't be used now, or what it adds.
-        Nothing on the computer's turn or after the game."""
+        """A word or two under an action button: why it can't be used now, or what it adds."""
         if self.battle.is_over() or not self.is_human_side(self.battle.active_side):
             return ""
         if self.practice and action == "defend":
-            return "shots only"  # M6.4
+            return "shots only"
         locked = self.locked_shot
-        if (
-            locked is not None
-            and locked.side == self.battle.active_side
-            and locked.action == action
-        ):
+        if locked is not None and locked.side == self.battle.active_side and locked.action == action:
             return f"locked {locked.angle}°"
         if self.controls_locked():
             return "wait"
         character = self.selected_character()
         if self.battle.why_not_allowed(self.selected_index(), action) is None:
-            if (
-                action == "attack"
-            ):  # the bonus, or else the key that fires (M6.2 rework)
-                return (
-                    "+25% ATK"
-                    if character.guarded_strike_ready
-                    else f"key {self.key_names()[2]}"
-                )
-            if action == "special" and isinstance(
-                character, Medic
-            ):  # M6.3: who would gain what
-                target, amount = character.heal_target(
-                    self.battle.teams[self.battle.active_side]
-                )
+            if action == "attack":  # the bonus, or else the key that fires
+                return "+25% ATK" if character.guarded_strike_ready else f"key {self.key_names()[2]}"
+            if action == "special" and isinstance(character, Medic):  # who would gain what
+                target, amount = character.heal_target(self.battle.teams[self.battle.active_side])
                 return f"{target.name} +{amount}"
             return ""
         if action == "defend":
@@ -2643,11 +2293,11 @@ class Game:
         if character.special_cooldown > 0:
             return f"ready in {character.special_cooldown}"
         if isinstance(character, Medic):
-            return "all full HP"  # the Medic's other reason (M6.3)
+            return "all full HP"  # the Medic's other reason
         return "nothing to repair"  # the Engineer's other reason
 
     def aim_values(self):
-        """The active cannon's angle and power, the two biggest numbers in the panel (M6.2)."""
+        """The active cannon's angle and power, the two biggest numbers in the panel."""
         cannon = self.battle.cannons[self.battle.active_side]
         return f"{cannon.angle}°", f"{cannon.power}"
 
@@ -2658,28 +2308,18 @@ class Game:
         return angle, f"POWER · drag or {power_keys}"
 
     def hint_icon(self):
-        """3 or 5 when the help line explains a Triple Volley or an Airburst (M6.3): a small picture of
-        its shells goes before the line. Otherwise 0."""
-        if (
-            self.controls_locked()
-            or self.focused_action(pygame.mouse.get_pos()) != "special"
-        ):
+        """Shells (3 or 5) to draw before the help line for a Triple Volley or Airburst, else 0."""
+        if self.controls_locked() or self.focused_action(pygame.mouse.get_pos()) != "special":
             return 0
         shells = self.selected_character().SPECIAL_SHELLS
         return shells if shells > 1 else 0
 
     def button_font(self, button):
-        """The font for a panel button's label: the small one when a long name (FIELD DRESSING) would
-        not fit in the button (M6.3)."""
-        return (
-            self.font
-            if self.font.size(button.label)[0] <= button.rect.width - 10
-            else self.small_font
-        )
+        """The panel button font: the small one when a long label (FIELD DRESSING) would not fit."""
+        return self.font if self.font.size(button.label)[0] <= button.rect.width - 10 else self.small_font
 
     def path_label(self):
-        """ "center shell" beside Classic Aim's dots when the chosen character's special fires several
-        shells (M6.3): the dots follow the middle one, the shot of the current aim. Otherwise None."""
+        """ "center shell" beside Classic Aim's dots when the special fires several shells, else None."""
         if not self.path_points() or self.selected_character().SPECIAL_SHELLS < 2:
             return None
         return "center shell"
@@ -2694,24 +2334,20 @@ class Game:
         if self.battle.is_over():
             return "game over"
         if self.match_paused:
-            return "paused"  # M6.4
+            return "paused"
         if self.battle.projectile is not None:
             return "shot in the air"
         if self.cannon_run.is_busy():
             if self.cannon_run.shot.side != self.battle.active_side:
                 return "waiting"  # the last shooter is still running back
-            return (
-                "running to the cannon"
-                if self.cannon_run.state == RUN_TO_CANNON
-                else "running back"
-            )
+            return "running to the cannon" if self.cannon_run.state == RUN_TO_CANNON else "running back"
         if self.is_ai_turn():
             return "thinking..."
         return "time your shot" if self.aim_mode == "reflex" else "aim and act"
 
     def hud_turn_text(self):
         """The turn banner: the round, whose turn it is (and who plays it) and the phase."""
-        if self.practice:  # M6.4: no rounds and no turns in the practice range
+        if self.practice:  # no rounds and no turns in the practice range
             return f"PRACTICE RANGE: {self.phase_text()}"
         heading = f"Round {self.battle.round_number} / {ROUND_LIMIT}   "
         if self.battle.is_over():
@@ -2736,7 +2372,7 @@ class Game:
             sound = "no sound"
         else:
             sound = "M: sound off" if self.sounds.muted else "M: sound"
-        if self.practice:  # M6.4
+        if self.practice:
             return f"Practice range   (Backspace: back, R: reset, {sound})"
         return f"Combat log   (Esc: menu, R: rematch, {sound})"
 
@@ -2779,28 +2415,22 @@ class Game:
             self.draw_hud()
             self.draw_panel()
             if self.state == "battle" and not self.match_paused:
-                self.draw_status_card(pygame.mouse.get_pos())  # M6.5
+                self.draw_status_card(pygame.mouse.get_pos())
             if self.state == "result":
                 self.draw_result()
-            if self.match_paused:  # M6.4
+            if self.match_paused:
                 self.draw_pause_menu()
-        if self.intro_playing():  # M6.2: over everything, until it ends or is skipped
+        if self.intro_playing():  # over everything, until it ends or is skipped
             self.draw_intro()
 
     def aim_description(self):
-        """One sentence under "Aim style" (M6.2), always shown, for the mode chosen now (two players
-        have their own keys: M6.2 rework)."""
-        descriptions = (
-            AIM_DESCRIPTIONS if self.selection.vs_ai else TWO_PLAYER_AIM_DESCRIPTIONS
-        )
+        """The sentence under "Aim style" for the chosen aim style and mode."""
+        descriptions = AIM_DESCRIPTIONS if self.selection.vs_ai else TWO_PLAYER_AIM_DESCRIPTIONS
         return descriptions[self.selection.aim_mode]
 
     def aim_description_rect(self):
         rect = pygame.Rect((0, 0), self.small_font.size(self.aim_description()))
-        rect.center = (
-            self.aim_buttons["classic"].rect.left + 160,
-            172,
-        )  # under the two buttons
+        rect.center = (self.aim_buttons["classic"].rect.left + 160, 172)  # under the two buttons
         return rect
 
     def team_title(self, side):
@@ -2814,19 +2444,11 @@ class Game:
         return f"RIGHT TEAM   {len(self.selection.picks['right'])}/{size} chosen"
 
     def team_title_rect(self, side):
-        return pygame.Rect(
-            (88 if side == "left" else 688, 192), self.font.size(self.team_title(side))
-        )
+        return pygame.Rect((88 if side == "left" else 688, 192), self.font.size(self.team_title(side)))
 
     def draw_selection(self):
         self.screen.blit(self.menu_background, (0, 0))
-        draw_text(
-            self.screen,
-            "CASTLE SIEGE",
-            self.big_font,
-            BRASS,
-            center=(WINDOW_WIDTH // 2, 36),
-        )
+        draw_text(self.screen, "CASTLE SIEGE", self.big_font, BRASS, center=(WINDOW_WIDTH // 2, 36))
         for text, position in (
             ("Mode:", (280, 91)),
             ("Computer:", (790, 91)),
@@ -2861,20 +2483,13 @@ class Game:
         for (side, role), rect in self.card_rects.items():
             self.draw_card(side, role, rect)
         mouse = pygame.mouse.get_pos()
-        for side in (
-            "left",
-            "right",
-        ):  # M6.3: what the specials do, under each team's cards
+        for side in ("left", "right"):  # what the specials do, under each team's cards
             self.draw_roster_info(side, mouse)
         draw_text(
-            self.screen,
-            self.message,
-            self.small_font,
-            BRASS,
-            center=self.selection_message_rect().center,
+            self.screen, self.message, self.small_font, BRASS, center=self.selection_message_rect().center
         )
         self.start_button.draw(self.screen, self.font)
-        self.practice_button.draw(self.screen, self.font)  # M6.4
+        self.practice_button.draw(self.screen, self.font)
         draw_text(
             self.screen,
             "Slot 1 stands at the front, behind the cover. Both teams have the same size. "
@@ -2898,19 +2513,16 @@ class Game:
         return rect
 
     def roster_info_rect(self, side):
-        """The roster box under a team's six cards (M6.3), as wide as the cards."""
+        """The roster box under a team's six cards, as wide as the cards."""
         left, _ = CARD_GRID[side]
-        return pygame.Rect(
-            left, ROSTER_BOX_TOP, 2 * CARD_STEP[0] + CARD_SIZE[0], ROSTER_BOX_HEIGHT
-        )
+        return pygame.Rect(left, ROSTER_BOX_TOP, 2 * CARD_STEP[0] + CARD_SIZE[0], ROSTER_BOX_HEIGHT)
 
     def roster_info_lines(self, side, mouse):
-        """The roster box (M6.3): what the card under the mouse does, or else the team's picks in slot
-        order, each with its special explained (a card only names it)."""
+        """The roster box text: the hovered card's special, or the team's picks in slot order."""
         if side == "right" and self.selection.vs_ai:
             return [
                 f"The computer picks {self.selection.team_size} of the six roles when the battle starts.",
-                "Its characters are named AI and two digits, e.g. AI87.",  # M6.5
+                "Its characters are named AI and two digits, e.g. AI87.",
             ]
         hovered = self.hovered_card(side, mouse)
         if hovered is not None and not self.roster_lists_picks(side, mouse):
@@ -2924,7 +2536,7 @@ class Game:
                 "Click cards to add roles; the order is the slot order.",
                 "Point at a card to read what its special does.",
             ]
-        # M6.5: each row starts with the character's name ("Sir Bob (Knight)", or just the role).
+        # Each row starts with the character's name ("Sir Bob (Knight)", or just the role).
         width = self.roster_info_rect(side).width - 16
         lines = []
         for slot, role in enumerate(picks, start=1):
@@ -2950,20 +2562,15 @@ class Game:
         box = self.roster_info_rect(side)
         pygame.draw.rect(self.screen, PANEL_COLOR, box, border_radius=6)
         pygame.draw.rect(self.screen, PANEL_EDGE, box, 1, border_radius=6)
-        if self.roster_lists_picks(side, mouse):  # M6.5: the names look like fields to click
+        if self.roster_lists_picks(side, mouse):  # the names look like fields to click
             for slot in range(len(self.selection.picks[side])):
                 field = self.name_field_rect(side, slot)
                 editing = self.name_edit == (side, slot)
                 if editing:
                     pygame.draw.rect(self.screen, (32, 44, 60), field, border_radius=3)
                 pygame.draw.rect(self.screen, BRASS if editing else DIM_TEXT, field, 1, border_radius=3)
-        for line, rect in zip(
-            self.roster_info_lines(side, mouse),
-            self.roster_info_text_rects(side, mouse),
-        ):
-            draw_text(
-                self.screen, line, self.tiny_font, LIGHT_TEXT, topleft=rect.topleft
-            )
+        for line, rect in zip(self.roster_info_lines(side, mouse), self.roster_info_text_rects(side, mouse)):
+            draw_text(self.screen, line, self.tiny_font, LIGHT_TEXT, topleft=rect.topleft)
         if self.name_edit is not None and self.name_edit[0] == side:
             _, slot = self.name_edit
             field = self.name_field_rect(side, slot)
@@ -2980,34 +2587,21 @@ class Game:
         return pygame.Rect(rect.left + 6, rect.bottom - 24, rect.width - 12, 20)
 
     def card_items(self, role, rect):
-        """The words on a compact role card (M6.3), as (text, font, colour, topleft): the name on top,
-        HP / ATK / DEF beside the portrait, the special's name and cooldown under it."""
+        """The words on a role card as (text, font, colour, topleft); colour None means the team's."""
         name = pygame.Rect((0, 0), self.font.size(role.__name__))
         name.center = (rect.centerx, rect.top + 15)
         items = [(role.__name__, self.font, TEXT_COLOR, name.topleft)]
-        for i, stat in enumerate(
-            (f"HP {role.BASE_HP}", f"ATK {role.BASE_ATK}", f"DEF {role.BASE_DEF}")
-        ):
-            items.append(
-                (
-                    stat,
-                    self.tiny_font,
-                    TEXT_COLOR,
-                    (rect.left + 88, rect.top + 36 + 16 * i),
-                )
-            )
+        for i, stat in enumerate((f"HP {role.BASE_HP}", f"ATK {role.BASE_ATK}", f"DEF {role.BASE_DEF}")):
+            items.append((stat, self.tiny_font, TEXT_COLOR, (rect.left + 88, rect.top + 36 + 16 * i)))
         skill = f"{role.SPECIAL_NAME} · cooldown {role.SPECIAL_COOLDOWN}"
         line = pygame.Rect((0, 0), self.tiny_font.size(skill))
         line.center = (rect.centerx, rect.top + 96)
-        items.append(
-            (skill, self.tiny_font, None, line.topleft)
-        )  # None: the team's label colour
+        items.append((skill, self.tiny_font, None, line.topleft))  # None: the team's label colour
         return items
 
     def card_text_rects(self, role, rect):
         return [
-            pygame.Rect(topleft, font.size(text))
-            for text, font, _, topleft in self.card_items(role, rect)
+            pygame.Rect(topleft, font.size(text)) for text, font, _, topleft in self.card_items(role, rect)
         ]
 
     def card_text_bottom(self, role, rect):
@@ -3015,8 +2609,7 @@ class Game:
         return max(text_rect.bottom for text_rect in self.card_text_rects(role, rect))
 
     def card_state_text(self, side, role):
-        """The band at the bottom of a card: chosen (its slot), open, or the computer's. M6.5-R1:
-        a chosen card that has been given a name shows it with its slot ("1 · Sir Bob")."""
+        """The text on a card's band: its slot (with the name, if any), open, or the computer's."""
         if side == "right" and self.selection.vs_ai:
             return "THE COMPUTER PICKS"
         picks = self.selection.picks[side]
@@ -3028,8 +2621,7 @@ class Game:
         return "Click to add"
 
     def rename_rects(self):
-        """M6.5-R1: {(side, role): the Rename button on that chosen card}, for the teams people
-        name (both in two-player mode; LEFT against the computer)."""
+        """{(side, role): Rename button rect} for each chosen card of a team that people name."""
         rects = {}
         for (side, role), rect in self.card_rects.items():
             if self.can_name(side) and role in self.selection.picks[side]:
@@ -3039,7 +2631,7 @@ class Game:
         return rects
 
     def draw_rename_button(self, rect, editing):
-        """A gold Rename button with a small pencil (M6.5-R1); "Typing" while its name is typed."""
+        """A gold Rename button with a small pencil; "Typing" while its name is typed."""
         hovered = rect.collidepoint(pygame.mouse.get_pos())
         pygame.draw.rect(self.screen, (255, 226, 150) if hovered or editing else BRASS, rect,
                          border_radius=4)
@@ -3051,9 +2643,7 @@ class Game:
                   midleft=(rect.left + 17, rect.centery))
 
     def draw_card(self, side, role, rect):
-        """One role card on the selection screen (M6.2, made compact in M6.3): its name, a half-body
-        portrait on navy, its stats, the special's name, and a band that says chosen / open / the
-        computer's, by words and by shape (filled with the emblem, outlined, or grey)."""
+        """Draw one role card; its band says chosen / open / the computer's by words and by shape."""
         computer_team = side == "right" and self.selection.vs_ai
         chosen = role in self.selection.picks[side] and not computer_team
         hovered = not computer_team and rect.collidepoint(pygame.mouse.get_pos())
@@ -3064,38 +2654,24 @@ class Game:
         border = TEAM_COLORS[side] if chosen else BRASS if hovered else DIM_TEXT
         pygame.draw.rect(self.screen, border, rect, 4 if chosen else 2, border_radius=8)
         frame = pygame.Rect(
-            rect.left + 8,
-            rect.top + 30,
-            CARD_PORTRAIT_SIZE[0] + 4,
-            CARD_PORTRAIT_SIZE[1] + 4,
+            rect.left + 8, rect.top + 30, CARD_PORTRAIT_SIZE[0] + 4, CARD_PORTRAIT_SIZE[1] + 4
         )
         pygame.draw.rect(self.screen, PORTRAIT_BACK, frame, border_radius=5)
-        self.screen.blit(
-            card_portrait(role, direction(side)), (frame.left + 2, frame.top + 2)
-        )
+        self.screen.blit(card_portrait(role, direction(side)), (frame.left + 2, frame.top + 2))
         items = self.card_items(role, rect)
         for text, font, color, topleft in items:
-            draw_text(
-                self.screen, text, font, color or LABEL_COLORS[side], topleft=topleft
-            )
-        if (
-            role.SPECIAL_SHELLS > 1
-        ):  # a Triple Volley or Airburst: a picture of its shells
-            draw_spread_icon(
-                self.screen,
-                (rect.right - 22, rect.top + 52),
-                role.SPECIAL_SHELLS,
-                AIM_COLOR,
-            )
+            draw_text(self.screen, text, font, color or LABEL_COLORS[side], topleft=topleft)
+        if role.SPECIAL_SHELLS > 1:  # a Triple Volley or Airburst: a picture of its shells
+            draw_spread_icon(self.screen, (rect.right - 22, rect.top + 52), role.SPECIAL_SHELLS, AIM_COLOR)
         band = self.card_band_rect(rect)
         text = self.card_state_text(side, role)
-        if computer_team:  # M4.1: say plainly that these cards can't be clicked
+        if computer_team:  # say plainly that these cards can't be clicked
             pygame.draw.rect(self.screen, BUTTON_OFF, band, border_radius=4)
             draw_text(self.screen, text, self.tiny_font, LIGHT_TEXT, center=band.center)
         elif chosen:
             pygame.draw.rect(self.screen, TEAM_COLORS[side], band, border_radius=4)
             draw_emblem(self.screen, side, (band.left + 14, band.centery), 5)
-            # M6.5-R1: the slot (or the name) on the left, the Rename button on the right. "Slot 1 ·
+            # The slot (or the name) on the left, the Rename button on the right. "Slot 1 ·
             # front" doesn't fit beside the button, so the band says "Slot 1" (the help line under
             # the buttons says slot 1 is the front).
             room = band.width - 24 - RENAME_WIDTH - 6
@@ -3112,9 +2688,7 @@ class Game:
             self.draw_rename_button(self.rename_rects()[(side, role)], self.name_edit == (side, slot))
         else:
             pygame.draw.rect(self.screen, DIM_TEXT, band, 1, border_radius=4)
-            draw_text(
-                self.screen, text, self.tiny_font, (90, 96, 106), center=band.center
-            )
+            draw_text(self.screen, text, self.tiny_font, (90, 96, 106), center=band.center)
 
     # ----- drawing: cover placement ------------------------------------------------
 
@@ -3126,18 +2700,14 @@ class Game:
 
     def cover_text_plate_rect(self):
         """The light plate behind the placement screen's title, instructions and legend."""
-        return pygame.Rect(
-            140, 12, WINDOW_WIDTH - 280, self.cover_text_bottom() + 10 - 12
-        )
+        return pygame.Rect(140, 12, WINDOW_WIDTH - 280, self.cover_text_bottom() + 10 - 12)
 
     def cover_count_text(self):
         return f"Blocks: {len(self.setup.layouts[self.placing])} / {MAX_BLOCKS}"
 
     def budget_pip_rects(self):
-        """MAX_BLOCKS small squares right of "Blocks: n / 6", one per block of the budget (M4.1)."""
-        first_x = (
-            WINDOW_WIDTH // 2 + self.font.size(self.cover_count_text())[0] // 2 + 14
-        )
+        """MAX_BLOCKS small squares right of "Blocks: n / 6", one per block of the budget."""
+        first_x = WINDOW_WIDTH // 2 + self.font.size(self.cover_count_text())[0] // 2 + 14
         return [pygame.Rect(first_x + i * 19, 79, 14, 14) for i in range(MAX_BLOCKS)]
 
     def cover_help_lines(self):
@@ -3165,8 +2735,7 @@ class Game:
         return "Next: RIGHT places its cover, without seeing LEFT's."
 
     def cover_step_text(self):
-        """Where the placing team is in the setup (M6.2): "1/2 · Left cover" in two-player mode,
-        "1/1 · Left cover" against the computer (one step: the computer places its own)."""
+        """The setup step, e.g. "1/2 · Left cover" ("1/1" against the computer, which places its own)."""
         if self.selection.vs_ai:
             return f"1/1 · {self.placing.capitalize()} cover"
         return f"{1 if self.placing == 'left' else 2}/2 · {self.placing.capitalize()} cover"
@@ -3175,8 +2744,7 @@ class Game:
         return f"Aim: {self.selection.aim_mode.capitalize()}"
 
     def removal_preview(self, pos):
-        """The slots a click at `pos` would empty (M6.2): the block there and any raised block on
-        top of it. It only asks castle.remove_block() about a copy of the layout: nothing changes."""
+        """The slots a click at `pos` would empty (the block and any raised block on it); changes nothing."""
         layout = self.setup.layouts[self.placing]
         for slot in layout:
             if slot_rect(self.placing, slot).collidepoint(pos):
@@ -3190,10 +2758,9 @@ class Game:
         return None
 
     def draw_cover_screen(self):
-        """One team's side of the battlefield: its characters, its cannon and its 8 cover
-        slots, drawn exactly where they stand in the battle. The other team's cover stays hidden."""
+        """The placing team's side of the battlefield, as in battle; the other team's cover stays hidden."""
         side = self.placing
-        self.screen.blit(self.background, (0, 0))  # sky, scenery and ground (M4.2-A)
+        self.screen.blit(self.background, (0, 0))  # sky, scenery and ground
         plate = self.cover_text_plate_rect()
         draw_plate(self.screen, plate)  # the text stays readable on the sky
         draw_text(
@@ -3203,7 +2770,7 @@ class Game:
             self.cover_title_color(),
             center=(WINDOW_WIDTH // 2, 42),
         )
-        # M6.2: the step in one corner, the chosen Aim style in the other.
+        # The step in one corner, the chosen Aim style in the other.
         draw_text(
             self.screen,
             self.cover_step_text(),
@@ -3218,13 +2785,7 @@ class Game:
             TEXT_COLOR,
             topright=(plate.right - 16, plate.top + 12),
         )
-        draw_text(
-            self.screen,
-            self.cover_count_text(),
-            self.font,
-            TEXT_COLOR,
-            center=(WINDOW_WIDTH // 2, 86),
-        )
+        draw_text(self.screen, self.cover_count_text(), self.font, TEXT_COLOR, center=(WINDOW_WIDTH // 2, 86))
         used = len(self.setup.layouts[side])
         for i, pip in enumerate(self.budget_pip_rects()):
             if i < used:
@@ -3241,38 +2802,21 @@ class Game:
         self.draw_cover_legend(side)
         for index, role in enumerate(self.selection.picks[side]):
             center_x, top = SLOT_X[side][index], GROUND_Y - CHARACTER_HEIGHT
-            draw_figure(
-                self.screen,
-                role,
-                center_x,
-                top,
-                direction(side),
-                TEAM_COLORS[side],
-                side,
-            )
-            name = fit_text(self.selection.name_of(side, role), self.tiny_font, NAME_PLATE_TEXT)  # M6.5
+            draw_figure(self.screen, role, center_x, top, direction(side), TEAM_COLORS[side], side)
+            name = fit_text(self.selection.name_of(side, role), self.tiny_font, NAME_PLATE_TEXT)
             label = pygame.Rect(0, 0, self.tiny_font.size(name)[0] + 10, 18)
             label.center = (center_x, top - 14 - (18 if index == 1 else 0))
-            keep_off_cover(side, label)  # M6.3: a long name stays clear of the slots
+            keep_off_cover(side, label)  # a long name stays clear of the slots
             draw_plate(self.screen, label)
-            draw_text(
-                self.screen,
-                name,
-                self.tiny_font,
-                LABEL_COLORS[side],
-                center=label.center,
-            )
+            draw_text(self.screen, name, self.tiny_font, LABEL_COLORS[side], center=label.center)
         self.draw_cannon(Cannon(side), is_active=False)
         # A frame around the 8 slots, so the small area to click stands out on the big screen.
         frame = pygame.Rect(
-            min(COLUMN_X[side]) - 5,
-            GROUND_Y - 2 * BLOCK_SIZE - 6,
-            4 * BLOCK_SIZE + 10,
-            2 * BLOCK_SIZE + 6,
+            min(COLUMN_X[side]) - 5, GROUND_Y - 2 * BLOCK_SIZE - 6, 4 * BLOCK_SIZE + 10, 2 * BLOCK_SIZE + 6
         )
         pygame.draw.rect(self.screen, BRASS, frame, 2, border_radius=6)
         mouse = pygame.mouse.get_pos()
-        preview = self.removal_preview(mouse)  # M6.2: what a click here would remove
+        preview = self.removal_preview(mouse)  # what a click here would remove
         for slot in range(SLOT_COUNT):
             self.draw_slot(side, slot, self.setup.layouts[side], preview, mouse)
         draw_outlined_text(
@@ -3308,22 +2852,11 @@ class Game:
             TEXT_COLOR,
             center=(WINDOW_WIDTH // 4 * (3 if other == "right" else 1), 420),
         )
-        pygame.draw.rect(
-            self.screen,
-            PANEL_COLOR,
-            (0, PANEL_TOP, WINDOW_WIDTH, WINDOW_HEIGHT - PANEL_TOP),
-        )
+        pygame.draw.rect(self.screen, PANEL_COLOR, (0, PANEL_TOP, WINDOW_WIDTH, WINDOW_HEIGHT - PANEL_TOP))
         draw_text(
-            self.screen,
-            self.message,
-            self.small_font,
-            LIGHT_TEXT,
-            center=(WINDOW_WIDTH // 2, PANEL_TOP + 18),
+            self.screen, self.message, self.small_font, LIGHT_TEXT, center=(WINDOW_WIDTH // 2, PANEL_TOP + 18)
         )
-        for (
-            name,
-            button,
-        ) in self.preset_buttons.items():  # M6.2: two layouts to start from
+        for name, button in self.preset_buttons.items():  # two layouts to start from
             button.draw(self.screen, self.font)
             draw_text(
                 self.screen,
@@ -3363,24 +2896,18 @@ class Game:
                 pygame.draw.rect(self.screen, TEAM_COLORS[side], sample, 2)
             else:
                 self.draw_closed_slot(sample)
-            draw_text(
-                self.screen, text, self.small_font, TEXT_COLOR, midleft=(x + 30, y)
-            )
+            draw_text(self.screen, text, self.small_font, TEXT_COLOR, midleft=(x + 30, y))
             x += width + 50
 
     def draw_slot(self, side, slot, layout, preview=(), mouse=(-1, -1)):
-        """An occupied slot shows its block; a slot that can take a block is light with a "+";
-        a slot that can't take one right now (castle.place_block says why) is only outlined.
-        M6.2: the blocks a click would remove (`preview`) all get the same red outline."""
+        """Draw a cover slot: its block, open ("+") or closed; blocks in `preview` get a red outline."""
         rect = slot_rect(side, slot)
         if slot in layout:
             draw_block(self.screen, side, rect.x, rect.y, rect.width, 1, 1)
         elif place_block(layout, slot)[1] is None:
             pygame.draw.rect(self.screen, OPEN_SLOT_COLOR, rect)
             pygame.draw.rect(self.screen, TEAM_COLORS[side], rect, 2)
-            draw_text(
-                self.screen, "+", self.font, TEAM_COLORS[side], center=rect.center
-            )
+            draw_text(self.screen, "+", self.font, TEAM_COLORS[side], center=rect.center)
         else:
             self.draw_closed_slot(rect)
             return
@@ -3390,8 +2917,7 @@ class Game:
             pygame.draw.rect(self.screen, BRASS, rect, 3)
 
     def draw_closed_slot(self, rect):
-        """A slot that can't take a block right now: an outline with an "x" (M4.1: it was
-        only a faint outline)."""
+        """A slot that can't take a block right now: an outline with an "x"."""
         pygame.draw.rect(self.screen, DIM_TEXT, rect, 1)
         inset = rect.width // 4
         pygame.draw.line(
@@ -3412,41 +2938,23 @@ class Game:
     # ----- drawing: the battlefield --------------------------------------------------
 
     def draw_battlefield(self):
-        self.screen.blit(self.background, (0, 0))  # sky, scenery and ground (M4.2-A)
+        self.screen.blit(self.background, (0, 0))  # sky, scenery and ground
         for side, castle in self.battle.castles.items():
             for block in castle.blocks:
                 on_ground = block.y + block.size >= GROUND_Y
-                if block.is_destroyed():  # M4.1: show where cover used to be
-                    draw_rubble_outline(
-                        self.screen, block.x, block.y, block.size, on_ground
-                    )
+                if block.is_destroyed():  # show where cover used to be
+                    draw_rubble_outline(self.screen, block.x, block.y, block.size, on_ground)
                 else:
-                    if on_ground:  # M6.2: it stands on the ground
-                        draw_contact_shadow(
-                            self.screen,
-                            block.x + block.size / 2,
-                            GROUND_Y,
-                            block.size + 6,
-                        )
-                    draw_block(
-                        self.screen,
-                        side,
-                        block.x,
-                        block.y,
-                        block.size,
-                        block.hp,
-                        block.max_hp,
-                    )
+                    if on_ground:
+                        draw_contact_shadow(self.screen, block.x + block.size / 2, GROUND_Y, block.size + 6)
+                    draw_block(self.screen, side, block.x, block.y, block.size, block.hp, block.max_hp)
             # Asked from the Battle on every frame, so it can never be out of date.
             if self.battle.castle_guarded(side):
                 self.draw_castle_guard(side, castle)
         self.draw_characters()
         for side, cannon in self.battle.cannons.items():
             self.draw_cannon(
-                cannon,
-                is_active=(
-                    side == self.battle.active_side and not self.battle.is_over()
-                ),
+                cannon, is_active=(side == self.battle.active_side and not self.battle.is_over())
             )
         if self.cannon_run.state == FIRE:  # starts on the frame the shot is launched
             self.draw_muzzle_flash(self.battle.cannons[self.cannon_run.shot.side])
@@ -3455,8 +2963,8 @@ class Game:
             if not self.controls_locked():
                 self.draw_aim_arrow(cannon)
             points = self.path_points()
-            draw_path_dots(self.screen, points)  # M6.2: Classic Aim only
-            label = self.path_label()  # M6.3: "center shell" for a spread
+            draw_path_dots(self.screen, points)  # Classic Aim only
+            label = self.path_label()  # "center shell" for a spread
             if label is not None:
                 x, y = points[-1]
                 draw_outlined_text(
@@ -3474,10 +2982,10 @@ class Game:
                 READY_COLOR,
                 center=(cannon.x, GROUND_Y + 10),
             )
-        mark = self.last_shot_mark()  # M6.4: where this team's last center shell landed
+        mark = self.last_shot_mark()  # where this team's last center shell landed
         if mark is not None:
             self.draw_last_mark(mark)
-        gauge = self.swing_gauge()  # M6.2: Reflex Aim's gauge (or the lock mark)
+        gauge = self.swing_gauge()  # Reflex Aim's gauge (or the lock mark)
         if gauge is not None:
             side, angle, locked = gauge
             cannon = self.battle.cannons[side]
@@ -3492,12 +3000,7 @@ class Game:
                 locked,
             )
             if locked:
-                label = arc_point(
-                    (cannon.x, cannon.y),
-                    direction(side),
-                    SWING_HIGH,
-                    SWING_MARK_RADIUS + 22,
-                )
+                label = arc_point((cannon.x, cannon.y), direction(side), SWING_HIGH, SWING_MARK_RADIUS + 22)
                 draw_outlined_text(
                     self.screen,
                     f"LOCKED {angle}°",
@@ -3509,15 +3012,13 @@ class Game:
         for points in self.trails.values():  # dots where each shell has just been
             for x, y in points[:-1]:
                 pygame.draw.circle(self.screen, TRAIL_COLOR, (round(x), round(y)), 2)
-        for x, y, age in self.split_flashes:  # M6.3: where an Airburst shell split
-            draw_split_flash(
-                self.screen, (round(x), round(y)), age / SPLIT_FLASH_FRAMES
-            )
+        for x, y, age in self.split_flashes:  # where an Airburst shell split
+            draw_split_flash(self.screen, (round(x), round(y)), age / SPLIT_FLASH_FRAMES)
         for shell in self.battle.projectiles:
             self.draw_shell(shell)
         # An explosion is a circle that grows to its blast radius while fading from yellow to red.
-        # It is see-through (M4.1), so the character it hits can still be seen. M6.3: each shell's
-        # own radius (the small shells of a Triple Volley or Airburst have smaller blasts).
+        # It is see-through, so the character it hits can still be seen. Each shell has its own
+        # radius (the small shells of a Triple Volley or Airburst have smaller blasts).
         for x, y, age, blast in self.explosions:
             progress = age / EXPLOSION_FRAMES
             radius = int(8 + (blast - 8) * progress)
@@ -3525,29 +3026,18 @@ class Game:
             alpha = int(EXPLOSION_ALPHA * (1 - 0.5 * progress))
             circle = pygame.Surface((2 * radius + 2, 2 * radius + 2), pygame.SRCALPHA)
             pygame.draw.circle(
-                circle,
-                color + (alpha,),
-                (radius + 1, radius + 1),
-                radius,
-                0 if progress < 0.5 else 4,
+                circle, color + (alpha,), (radius + 1, radius + 1), radius, 0 if progress < 0.5 else 4
             )
             self.screen.blit(circle, (round(x) - radius - 1, round(y) - radius - 1))
-        for x, y, kind, age in self.impacts:  # M6.2: where the last shot landed
+        for x, y, kind, age in self.impacts:  # where the last shot landed
             self.draw_impact_mark(x, y, kind, age)
         for x, y, text, color, _ in self.floaters:  # "-28", "DEFEATED", "shielded"
             draw_outlined_text(
-                self.screen,
-                text,
-                self.floater_font(text),
-                color,
-                (255, 255, 255),
-                center=(x, round(y)),
+                self.screen, text, self.floater_font(text), color, (255, 255, 255), center=(x, round(y))
             )
 
     def draw_shell(self, shell):
-        """One flying shell: an Airburst shell before it splits is marked (M6.3); a Power Shot is bigger
-        and orange; any other shell is dark with a light rim (M6.2), smaller for a Triple Volley and
-        smallest after an Airburst split."""
+        """Draw one flying shell, sized and coloured by its attack; an unsplit Airburst shell is marked."""
         center = (round(shell.x), round(shell.y))
         if shell.split is not None:
             draw_marked_shell(self.screen, center)
@@ -3562,18 +3052,13 @@ class Game:
     def draw_castle_guard(self, side, castle):
         """Cover Guard is on: a blue outline on every standing block, and a GUARDED badge."""
         for block in castle.alive_blocks():
-            pygame.draw.rect(
-                self.screen, GUARD_COLOR, (block.x, block.y, block.size, block.size), 3
-            )
+            pygame.draw.rect(self.screen, GUARD_COLOR, (block.x, block.y, block.size, block.size), 3)
         badge = guard_badge_rect(side)
         pygame.draw.rect(self.screen, GUARD_COLOR, badge, border_radius=5)
-        draw_text(
-            self.screen, "GUARDED", self.tiny_font, (255, 255, 255), center=badge.center
-        )
+        draw_text(self.screen, "GUARDED", self.tiny_font, (255, 255, 255), center=badge.center)
 
     def draw_characters(self):
-        """Each character at its Team slot, with its name, HP bar and special cooldown. A
-        character running to or from the cannon is drawn where it runs instead (draw_runner)."""
+        """Draw each character at its slot with its plate and cooldown; a runner is drawn where it runs."""
         acting_side = self.battle.active_side
         chosen = self.selected_index() if self.state == "battle" else None
         for side, team in self.battle.teams.items():
@@ -3584,13 +3069,11 @@ class Game:
                 running = character.is_alive() and self.cannon_run.moves(side, index)
                 if character.is_alive():
                     shadow_x = self.cannon_run.actor_x() if running else rect.centerx
-                    draw_contact_shadow(self.screen, shadow_x, GROUND_Y, 30)  # M6.2
+                    draw_contact_shadow(self.screen, shadow_x, GROUND_Y, 30)
                     if character.is_defending:
                         bubble = pygame.Surface((64, 64), pygame.SRCALPHA)
                         pygame.draw.circle(bubble, DEFEND_COLOR + (90,), (32, 32), 31)
-                        pygame.draw.circle(
-                            bubble, DEFEND_COLOR + (220,), (32, 32), 31, 2
-                        )
+                        pygame.draw.circle(bubble, DEFEND_COLOR + (220,), (32, 32), 31, 2)
                         self.screen.blit(bubble, bubble.get_rect(center=rect.center))
                     if running:
                         self.draw_runner(type(character), side, rect.top)
@@ -3614,17 +3097,15 @@ class Game:
                         border_radius=4,
                     )
                     name_color = DEFEATED_COLOR
-                draw_plate(self.screen, plate)  # M4.2-A: readable on any scenery
+                draw_plate(self.screen, plate)  # readable on any scenery
                 if character.is_alive() and (
                     character.guarded_strike_pending or character.guarded_strike_ready
                 ):
                     draw_guard_mark(
-                        self.screen,
-                        self.guard_mark_rect(side, index),
-                        character.guarded_strike_ready,
+                        self.screen, self.guard_mark_rect(side, index), character.guarded_strike_ready
                     )
-                plate_x = plate.centerx  # M6.3: off the cover
-                # M6.5-R1: the name, and the role under it (an unnamed character's name is its role).
+                plate_x = plate.centerx  # the plate may have moved clear of the cover
+                # The name, and the role under it (an unnamed character's name is its role).
                 name, role = self.plate_lines(side, index)
                 draw_text(
                     self.screen,
@@ -3644,9 +3125,7 @@ class Game:
                     hp_bar_color(character),
                     (bar.left, bar.top, hp_bar_width(character, bar.width), bar.height),
                 )
-                pygame.draw.rect(
-                    self.screen, TEXT_COLOR, bar.inflate(2, 2), 1
-                )  # outline
+                pygame.draw.rect(self.screen, TEXT_COLOR, bar.inflate(2, 2), 1)
                 if character.is_alive():  # special cooldown, under the feet
                     if character.special_cooldown > 0:
                         draw_text(
@@ -3671,9 +3150,7 @@ class Game:
                     and not running
                     and not self.ai_thinking()
                 ):  # the computer hasn't chosen anyone yet
-                    pygame.draw.rect(
-                        self.screen, ACTIVE_RING_COLOR, rect.inflate(8, 8), 3
-                    )
+                    pygame.draw.rect(self.screen, ACTIVE_RING_COLOR, rect.inflate(8, 8), 3)
                     tip_y = plate.top - 2
                     pygame.draw.polygon(
                         self.screen,
@@ -3685,7 +3162,7 @@ class Game:
                         ],
                     )
 
-    # ----- M6.5: a status card for the character under the mouse ---------------------------
+    # ----- a status card for the character under the mouse ---------------------------------
 
     def inspected_character(self, mouse):
         """(side, slot) of the character whose figure or name plate is under the mouse, or None."""
@@ -3699,8 +3176,7 @@ class Game:
         return None
 
     def status_card_lines(self, side, index):
-        """Everything about one character (either team): name, role, level, EXP, HP, ATK, DEF and
-        its special's cooldown."""
+        """Everything about one character of either team, for its status card."""
         character = self.battle.teams[side].characters[index]
         if character.level == MAX_LEVEL:
             exp = "EXP max (top level)"
@@ -3744,30 +3220,17 @@ class Game:
                       topleft=(rect.left + 10, rect.top + 7 + 19 * i))
 
     def draw_runner(self, role, side, top):
-        """The attacking character on its way to the cannon, firing it, or on its way back.
-        Only the figure moves: its name, HP bar and cooldown stay over its slot, where the
-        Battle keeps the character (and where a shot could hit it)."""
+        """The attacking character running to the cannon, firing, or running back. Only the figure
+        moves: the Battle keeps the character in its slot (where a shot can hit it), with its plate."""
         run = self.cannon_run
         x = round(run.actor_x())
         if run.state == FIRE:
-            draw_firing_figure(
-                self.screen, role, x, top, run.facing(), TEAM_COLORS[side], side
-            )
+            draw_firing_figure(self.screen, role, x, top, run.facing(), TEAM_COLORS[side], side)
         else:
-            draw_running_figure(
-                self.screen,
-                role,
-                x,
-                top,
-                run.facing(),
-                TEAM_COLORS[side],
-                run.frame,
-                side,
-            )
+            draw_running_figure(self.screen, role, x, top, run.facing(), TEAM_COLORS[side], run.frame, side)
 
     def guard_mark_rect(self, side, index):
-        """Where a character's Guarded Strike mark goes (M4.2-B): beside its name plate, on the
-        side toward the middle of the field."""
+        """Where a character's Guarded Strike mark goes: beside its plate, toward the field's middle."""
         plate = self.label_plate_rect(side, index)
         mark = pygame.Rect(0, 0, 13, 13)
         mark.centery = plate.centery
@@ -3778,17 +3241,15 @@ class Game:
         return mark
 
     def plate_lines(self, side, index):
-        """M6.5-R1: (name, role) on a character's plate, e.g. ("AI87", "Knight"). The role is ""
-        when the name is the role's own (an unnamed character); a long name is cut short."""
+        """(name, role) for a character's plate; role is "" for an unnamed character; long names are cut."""
         character = self.battle.teams[side].characters[index]
         if character.name == character.role:
             return character.name, ""
         return fit_text(character.name, self.tiny_font, NAME_PLATE_TEXT), character.role
 
     def label_plate_rect(self, side, index):
-        """The light plate behind a character's name, role and HP bar (M4.2-A; M6.5-R1: the role
-        line made it taller). The middle slot's plate is one plate higher than its neighbours'.
-        M6.5-R1: slot 2's plate moves toward the screen edge if it would touch slot 0's."""
+        """The plate behind a character's name, role and HP bar. The middle slot's plate sits one plate
+        higher; slot 2's moves toward the screen edge if it would touch slot 0's."""
         team = self.battle.teams[side]
         rect = pygame.Rect(team.character_rect(index))
         name, role = self.plate_lines(side, index)
@@ -3807,19 +3268,16 @@ class Game:
         return plate
 
     def draw_muzzle_flash(self, cannon):
-        """A short flash at the barrel's tip while the shot leaves it, shrinking over FIRE_FRAMES.
-        The cannon itself never moves."""
+        """A flash at the barrel's tip, shrinking over FIRE_FRAMES; the cannon itself never moves."""
         radius = round(12 - 7 * self.cannon_run.frame / FIRE_FRAMES)
         if self.shot_style == "power":
-            radius = round(radius * 1.5)  # M4.1: a Power Shot gets a bigger flash
+            radius = round(radius * 1.5)  # a Power Shot gets a bigger flash
         center = muzzle_point(cannon)
         pygame.draw.circle(self.screen, FLASH_EDGE, center, radius)
         pygame.draw.circle(self.screen, FLASH_COLOR, center, max(2, radius // 2))
 
     def draw_last_mark(self, point):
-        """M6.4: a see-through hollow ring (light, with a thin dark edge so it shows on any
-        background) where the team's last center shell landed, and "last" beside it on the
-        shooter's side, clear of the name plates above the characters."""
+        """A faint hollow ring where the team's last center shell landed, "last" on the shooter's side."""
         x, y = round(point[0]), round(point[1])
         size = 2 * LAST_MARK_RADIUS + 6
         ring = pygame.Surface((size, size), pygame.SRCALPHA)
@@ -3837,9 +3295,7 @@ class Game:
         self.screen.blit(label, where)
 
     def draw_impact_mark(self, x, y, kind, age):
-        """M6.2: a ring that shrinks where a shot landed, in the colour of what it hit (a
-        character, cover, the ground), with three bits of debris flying up. It fades with the
-        floating numbers (FLOAT_FRAMES); only a picture."""
+        """A shrinking ring with debris where a shot landed, in the colour of what it hit."""
         progress = age / FLOAT_FRAMES
         radius = round(30 - 22 * progress)
         center = (round(x), round(y))
@@ -3851,13 +3307,10 @@ class Game:
             pygame.draw.line(self.screen, IMPACT_COLORS[kind], start, end, 2)
 
     def draw_cannon(self, cannon, is_active):
-        # A wheel on the ground under the pivot; the barrel points along the cannon's angle.
-        # M6.2: on a wooden carriage, with spokes; the pivot, barrel and muzzle are where they were.
+        # A spoked wheel on a wooden carriage under the pivot; the barrel points along the cannon's angle.
         facing = direction(cannon.side)
         wheel = (cannon.x, GROUND_Y - 8)
-        pygame.draw.ellipse(
-            self.screen, TEXT_COLOR, (cannon.x - 16, GROUND_Y - 4, 32, 6)
-        )
+        pygame.draw.ellipse(self.screen, TEXT_COLOR, (cannon.x - 16, GROUND_Y - 4, 32, 6))
         carriage = [
             (cannon.x - facing * 17, GROUND_Y - 2),
             (cannon.x + facing * 6, GROUND_Y - 2),
@@ -3869,10 +3322,7 @@ class Game:
         pygame.draw.circle(self.screen, TEXT_COLOR, wheel, 9)
         pygame.draw.circle(self.screen, WOOD, wheel, 7)
         for degrees in (0, 60, 120):  # spokes
-            a, b = (
-                arc_point(wheel, 1, degrees, 6),
-                arc_point(wheel, 1, degrees + 180, 6),
-            )
+            a, b = (arc_point(wheel, 1, degrees, 6), arc_point(wheel, 1, degrees + 180, 6))
             pygame.draw.line(self.screen, OUTLINE, a, b, 1)
         pygame.draw.circle(self.screen, BRASS, wheel, 2)
         radians = math.radians(cannon.angle)
@@ -3883,18 +3333,12 @@ class Game:
         pygame.draw.line(self.screen, TEXT_COLOR, (cannon.x, cannon.y), tip, 10)
         pygame.draw.line(self.screen, CANNON_COLOR, (cannon.x, cannon.y), tip, 7)
         pygame.draw.line(
-            self.screen,
-            (120, 124, 132),
-            (cannon.x, cannon.y - 2),
-            (tip[0], tip[1] - 2),
-            1,
+            self.screen, (120, 124, 132), (cannon.x, cannon.y - 2), (tip[0], tip[1] - 2), 1
         )  # metal shine
         pygame.draw.circle(self.screen, BRASS, (round(tip[0]), round(tip[1])), 4, 2)
         pygame.draw.circle(self.screen, CANNON_COLOR, (cannon.x, cannon.y), 9)
         if is_active:
-            pygame.draw.circle(
-                self.screen, ACTIVE_RING_COLOR, (cannon.x, cannon.y), 14, 3
-            )
+            pygame.draw.circle(self.screen, ACTIVE_RING_COLOR, (cannon.x, cannon.y), 14, 3)
 
     def draw_aim_arrow(self, cannon):
         """The current aim: angle sets direction and power sets arrow length."""
@@ -3913,9 +3357,9 @@ class Game:
             pygame.draw.lines(self.screen, color, False, head, width)
 
     def hud_team_line(self, side):
-        """'LEFT  2/3': living characters / team size, read first (M6.2: the cover went below)."""
+        """'LEFT  2/3': living characters / team size, read first (the cover is on the line below)."""
         team = self.battle.teams[side]
-        name = "TARGETS" if self.practice and side != PRACTICE_SIDE else side.upper()  # M6.4
+        name = "TARGETS" if self.practice and side != PRACTICE_SIDE else side.upper()
         return f"{name}  {len(team.alive_characters())}/{len(team.characters)}"
 
     def hud_detail_line(self, side):
@@ -3924,7 +3368,7 @@ class Game:
         return f"standing · cover {len(castle.alive_blocks())}/{len(castle.blocks)}"
 
     def draw_hud(self):
-        # Each team's line, after its badge (M4.2-A: the emblem tells the teams apart by shape).
+        # Each team's line, after its badge (the emblem tells the teams apart by shape).
         for side, centre in self.hud_emblem_centres().items():
             draw_badge(self.screen, side, centre, 11)
             draw_outlined_text(
@@ -3938,29 +3382,19 @@ class Game:
             draw_outlined_text(
                 self.screen,
                 self.hud_detail_line(side),
-                self.tiny_font,  # M6.2: smaller
+                self.tiny_font,
                 LIGHT_TEXT,
                 TEXT_COLOR,
                 **self.hud_side_position(side, 47),
             )
-        # The turn banner (M4.1): white text on the colour of the team whose turn it is, saying
+        # The turn banner: white text on the colour of the team whose turn it is, saying
         # what is happening ("aim and act", "shot in the air", "thinking..."); grey once it's over.
         banner = self.hud_banner_rect()
         if self.battle.is_over():
             pygame.draw.rect(self.screen, (70, 74, 82), banner, border_radius=12)
         else:
-            pygame.draw.rect(
-                self.screen,
-                TEAM_COLORS[self.battle.active_side],
-                banner,
-                border_radius=12,
-            )
-            draw_emblem(
-                self.screen,
-                self.battle.active_side,
-                (banner.left + 16, banner.centery),
-                5,
-            )
+            pygame.draw.rect(self.screen, TEAM_COLORS[self.battle.active_side], banner, border_radius=12)
+            draw_emblem(self.screen, self.battle.active_side, (banner.left + 16, banner.centery), 5)
         draw_text(
             self.screen,
             self.hud_turn_text(),
@@ -3969,19 +3403,13 @@ class Game:
             center=(banner.centerx + 9, banner.centery),
         )
         draw_outlined_text(
-            self.screen,
-            self.message,
-            self.small_font,
-            LIGHT_TEXT,
-            TEXT_COLOR,
-            center=(WINDOW_WIDTH // 2, 62),
+            self.screen, self.message, self.small_font, LIGHT_TEXT, TEXT_COLOR, center=(WINDOW_WIDTH // 2, 62)
         )
-        if self.above_marker() is not None:  # M6.4: shells above the window
+        if self.above_marker() is not None:  # shells above the window
             self.draw_above_marker()
 
     def draw_above_marker(self):
-        """M6.4: a gold triangle pointing up, over the shells' x, and the words under it (a
-        picture and words, so it reads the same with the sound off)."""
+        """A gold triangle over the shells' x, with the words under it."""
         rect = self.above_marker_rect()
         _, words = self.above_marker()
         x = rect.centerx
@@ -3989,12 +3417,7 @@ class Game:
         pygame.draw.polygon(self.screen, ABOVE_COLOR, triangle)
         pygame.draw.polygon(self.screen, OUTLINE, triangle, 2)
         draw_outlined_text(
-            self.screen,
-            words,
-            self.small_font,
-            LIGHT_TEXT,
-            TEXT_COLOR,
-            midtop=(x, ABOVE_Y + 15),
+            self.screen, words, self.small_font, LIGHT_TEXT, TEXT_COLOR, midtop=(x, ABOVE_Y + 15)
         )
 
     def hud_banner_rect(self):
@@ -4011,11 +3434,7 @@ class Game:
 
     @staticmethod
     def hud_side_position(side, y=27):
-        return (
-            {"midleft": (48, y)}
-            if side == "left"
-            else {"midright": (WINDOW_WIDTH - 48, y)}
-        )
+        return {"midleft": (48, y)} if side == "left" else {"midright": (WINDOW_WIDTH - 48, y)}
 
     def hud_side_rects(self):
         """The area of each team's HUD lines, badge included (the banner must stay clear of it)."""
@@ -4031,98 +3450,53 @@ class Game:
         return rects
 
     def panel_items(self):
-        """Every text in the panel (M6.2), as (group, text, font, colour, topleft), so draw_panel
-        and the layout test use the same list. The groups: who acts (left), what to do (middle:
-        the buttons are drawn apart, then ANGLE and POWER in the biggest font, then one help
-        line), and what happened (right: the last shot's result first, then the log)."""
+        """Every panel text as (group, text, font, colour, topleft), shared by draw_panel and the layout
+        tests. Groups: "actor", "controls" (buttons drawn apart), "log" (last result, then the log)."""
         items = []
         actor = PANEL_GROUPS["actor"]
         x, width = actor.left + 12, actor.width - 24
         lines = self.selected_info_lines()
-        title_font = (
-            self.font if self.font.size(lines[0])[0] <= width else self.small_font
-        )
-        title_color = tuple(
-            min(255, c + 70) for c in TEAM_COLORS[self.battle.active_side]
-        )
+        title_font = self.font if self.font.size(lines[0])[0] <= width else self.small_font
+        title_color = tuple(min(255, c + 70) for c in TEAM_COLORS[self.battle.active_side])
         items.append(("actor", lines[0], title_font, title_color, (x, actor.top + 8)))
-        items.append(
-            ("actor", lines[1], self.small_font, LIGHT_TEXT, (x, actor.top + 48))
-        )
+        items.append(("actor", lines[1], self.small_font, LIGHT_TEXT, (x, actor.top + 48)))
         y = actor.top + 70
         for text, color in ((lines[2], LIGHT_TEXT), (lines[3], DIM_TEXT)):
             for part in wrap_text(text, self.tiny_font, width):
                 items.append(("actor", part, self.tiny_font, color, (x, y)))
                 y += 14
-        last_shot = self.last_shot_line()  # M6.4: the team's last shot, in gold, last
+        last_shot = self.last_shot_line()  # the team's last shot, in gold, last
         if last_shot is not None:
             items.append(("actor", last_shot, self.tiny_font, BRASS, (x, y)))
         if not self.battle.is_over():
-            (angle_label, power_label), (angle, power) = (
-                self.aim_labels(),
-                self.aim_values(),
-            )
+            (angle_label, power_label), (angle, power) = (self.aim_labels(), self.aim_values())
             items += [
-                (
-                    "controls",
-                    angle_label,
-                    self.tiny_font,
-                    DIM_TEXT,
-                    (CONTROL_X, AIM_LABEL_Y),
-                ),
-                (
-                    "controls",
-                    angle,
-                    self.aim_font,
-                    LIGHT_TEXT,
-                    (CONTROL_X, AIM_VALUE_Y),
-                ),
-                (
-                    "controls",
-                    power_label,
-                    self.tiny_font,
-                    DIM_TEXT,
-                    (POWER_X, AIM_LABEL_Y),
-                ),
+                ("controls", angle_label, self.tiny_font, DIM_TEXT, (CONTROL_X, AIM_LABEL_Y)),
+                ("controls", angle, self.aim_font, LIGHT_TEXT, (CONTROL_X, AIM_VALUE_Y)),
+                ("controls", power_label, self.tiny_font, DIM_TEXT, (POWER_X, AIM_LABEL_Y)),
                 ("controls", power, self.aim_font, LIGHT_TEXT, (POWER_X, AIM_VALUE_Y)),
             ]
         y = HINT_Y
-        x = CONTROL_X + (
-            22 if self.hint_icon() else 0
-        )  # M6.3: room for the picture of the shells
-        for part in wrap_text(
-            self.action_hint_lines()[0], self.tiny_font, HINT_WIDTH - (x - CONTROL_X)
-        )[:2]:
+        x = CONTROL_X + (22 if self.hint_icon() else 0)  # room for the picture of the shells
+        for part in wrap_text(self.action_hint_lines()[0], self.tiny_font, HINT_WIDTH - (x - CONTROL_X))[:2]:
             items.append(("controls", part, self.tiny_font, LIGHT_TEXT, (x, y)))
             y += 14
         log = PANEL_GROUPS["log"]
         x, width = log.left + 12, log.width - 24
-        items.append(
-            ("log", self.log_header(), self.tiny_font, DIM_TEXT, (x, log.top + 8))
-        )
+        items.append(("log", self.log_header(), self.tiny_font, DIM_TEXT, (x, log.top + 8)))
         y = log.top + 26
         result = self.last_result or "No shot has landed yet."
         for part in wrap_text(result, self.small_font, width)[:2]:
-            items.append(
-                (
-                    "log",
-                    part,
-                    self.small_font,
-                    BRASS if self.last_result else DIM_TEXT,
-                    (x, y),
-                )
-            )
+            items.append(("log", part, self.small_font, BRASS if self.last_result else DIM_TEXT, (x, y)))
             y += 18
-        if self.practice:  # M6.4: the practice buttons take the log's place
+        if self.practice:  # the practice buttons take the log's place
             return items
         lines = []  # long lines (the AI's reasons) are wrapped
         for line in self.log[-LOG_LINES:]:
             lines.extend(wrap_text(line, self.tiny_font, width))
         room = max(0, (log.bottom - 4 - (y + 4)) // 15)
         shown = lines[-room:] if room else []
-        for i, line in enumerate(
-            shown
-        ):  # the newest line bright, the older ones dimmer
+        for i, line in enumerate(shown):  # the newest line bright, the older ones dimmer
             color = LIGHT_TEXT if i == len(shown) - 1 else DIM_TEXT
             items.append(("log", line, self.tiny_font, color, (x, y + 4 + 15 * i)))
         return items
@@ -4145,23 +3519,13 @@ class Game:
         return rects
 
     def draw_panel(self):
-        pygame.draw.rect(
-            self.screen,
-            PANEL_COLOR,
-            (0, PANEL_TOP, WINDOW_WIDTH, WINDOW_HEIGHT - PANEL_TOP),
-        )
-        pygame.draw.line(
-            self.screen, PANEL_EDGE, (0, PANEL_TOP), (WINDOW_WIDTH, PANEL_TOP), 2
-        )
-        for (
-            group
-        ) in PANEL_GROUPS.values():  # M6.2: three groups, told apart by the gaps
+        pygame.draw.rect(self.screen, PANEL_COLOR, (0, PANEL_TOP, WINDOW_WIDTH, WINDOW_HEIGHT - PANEL_TOP))
+        pygame.draw.line(self.screen, PANEL_EDGE, (0, PANEL_TOP), (WINDOW_WIDTH, PANEL_TOP), 2)
+        for group in PANEL_GROUPS.values():  # three groups, told apart by the gaps
             pygame.draw.rect(self.screen, GROUP_COLOR, group, border_radius=8)
         if not self.ai_thinking():  # the chosen character's HP, under its name
             character = self.selected_character()
-            bar = pygame.Rect(
-                PANEL_GROUPS["actor"].left + 12, PANEL_GROUPS["actor"].top + 34, 200, 8
-            )
+            bar = pygame.Rect(PANEL_GROUPS["actor"].left + 12, PANEL_GROUPS["actor"].top + 34, 200, 8)
             pygame.draw.rect(self.screen, (60, 60, 60), bar)
             pygame.draw.rect(
                 self.screen,
@@ -4171,7 +3535,7 @@ class Game:
             pygame.draw.rect(self.screen, OUTLINE, bar.inflate(2, 2), 1)
         for button in self.action_buttons.values():
             button.draw(self.screen, self.button_font(button), self.tiny_font)
-        if self.practice:  # M6.4
+        if self.practice:
             for button in self.practice_buttons.values():
                 button.draw(self.screen, self.small_font)
         icon = self.hint_icon()
@@ -4184,17 +3548,12 @@ class Game:
             filled = round(bar.width * (power - MIN_POWER) / (MAX_POWER - MIN_POWER))
             if filled:
                 pygame.draw.rect(
-                    self.screen,
-                    AIM_COLOR,
-                    (bar.left, bar.top, filled, bar.height),
-                    border_radius=5,
+                    self.screen, AIM_COLOR, (bar.left, bar.top, filled, bar.height), border_radius=5
                 )
             hover = bar.inflate(14, 16).collidepoint(pygame.mouse.get_pos())
             if not self.controls_locked():
                 color = BRASS if hover or self.dragging_power else LIGHT_TEXT
-                pygame.draw.circle(
-                    self.screen, color, (bar.left + filled, bar.centery), 6
-                )
+                pygame.draw.circle(self.screen, color, (bar.left + filled, bar.centery), 6)
         chip = self.panel_chip()
         if chip is not None:
             draw_chip(self.screen, chip[0], self.small_font, chip[1], chip[2])
@@ -4202,7 +3561,7 @@ class Game:
             draw_text(self.screen, text, font, color, topleft=topleft)
 
     def result_rows(self):
-        """The result panel's rows from top to bottom (M6.2): who won, why, the round, what next."""
+        """The result panel's rows from top to bottom: who won, why, the round, what next."""
         banner = result_banner_rect()
         return [
             ("title", banner.top),
@@ -4217,32 +3576,18 @@ class Game:
         return banner.left + 50, banner.top + 38
 
     def draw_result(self):
-        """M6.2: a solid panel over the battlefield. In order: the winner's badge and title on its
-        colour (a draw gets its own word, colour and neutral badge), then the reason in gold,
-        the round, and the next step (Rematch in the same warm gold as PLACE COVER)."""
+        """A solid result panel: badge and title on the winner's colour (or DRAW), reason, round, buttons."""
         banner = result_banner_rect()
         panel = pygame.Rect(banner.left, banner.top, banner.width, 270)
         pygame.draw.rect(self.screen, PANEL_COLOR, panel, border_radius=8)
         pygame.draw.rect(self.screen, PANEL_EDGE, panel, 2, border_radius=8)
-        # M4.1: the title band has the winner's colour, or DRAW_COLOR, so a win and a draw
+        # The title band has the winner's colour, or DRAW_COLOR, so a win and a draw
         # can't be mistaken for each other.
         winner = self.battle.winner
         fill = DRAW_COLOR if winner == "draw" else TEAM_COLORS[winner]
-        pygame.draw.rect(
-            self.screen,
-            fill,
-            banner,
-            border_top_left_radius=8,
-            border_top_right_radius=8,
-        )
+        pygame.draw.rect(self.screen, fill, banner, border_top_left_radius=8, border_top_right_radius=8)
         draw_badge(self.screen, winner, self.result_badge_center(), RESULT_BADGE_RADIUS)
-        pygame.draw.circle(
-            self.screen,
-            (255, 255, 255),
-            self.result_badge_center(),
-            RESULT_BADGE_RADIUS,
-            2,
-        )
+        pygame.draw.circle(self.screen, (255, 255, 255), self.result_badge_center(), RESULT_BADGE_RADIUS, 2)
         draw_text(
             self.screen,
             self.result_title(),
@@ -4282,7 +3627,6 @@ class Game:
             center=(WINDOW_WIDTH // 2, 368),
         )
 
-
     def draw_pause_menu(self):
         """Show the paused match under the three menu choices."""
         veil = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
@@ -4292,13 +3636,7 @@ class Game:
         pygame.draw.rect(self.screen, PANEL_COLOR, panel, border_radius=8)
         pygame.draw.rect(self.screen, PANEL_EDGE, panel, 2, border_radius=8)
         middle = panel.centerx
-        draw_text(
-            self.screen,
-            "Match paused",
-            self.title_font,
-            LIGHT_TEXT,
-            center=(middle, panel.top + 36),
-        )
+        draw_text(self.screen, "Match paused", self.title_font, LIGHT_TEXT, center=(middle, panel.top + 36))
         draw_text(
             self.screen,
             "Restart or Main Menu ends this match.",
@@ -4320,9 +3658,7 @@ class Game:
 
 def open_window():
     """Start Pygame, open the game window and set up the keyboard. Returns the screen."""
-    pygame.mixer.pre_init(
-        SAMPLE_RATE, -16, 1, BUFFER
-    )  # small buffer: sounds start without delay
+    pygame.mixer.pre_init(SAMPLE_RATE, -16, 1, BUFFER)  # small buffer: sounds start without delay
     pygame.init()  # a missing audio device is not an error here (see sound.py)
     screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
     pygame.display.set_caption("Castle Siege")
@@ -4339,7 +3675,7 @@ def open_window():
 def main():
     screen = open_window()
     clock = pygame.time.Clock()
-    # M6.2: the studio intro, once per launch. M6.5: each match is logged in logs/.
+    # The studio intro, once per launch; each match is logged in logs/.
     game = Game(screen, intro=True, log_folder=LOG_FOLDER)
     veil = pygame.Surface(screen.get_size())
     veil.fill(PANEL_COLOR)
@@ -4369,37 +3705,32 @@ if __name__ == "__main__":
     main()
 ```
 
-### B.2 `battle.py` (772 lines)
+### B.2 `battle.py` (688 lines)
 
 ```python
 """Cannons, projectiles, teams and the rules of a Castle Siege match.
 
-Each side has a Team of 1-3 characters, the cover blocks it placed (its Castle) and
-one shared cannon standing in front of the cover. On its turn a team picks one
-living character and one action ("attack", "defend" or "special") with
-perform_action(). Attack (and the Archer's Power Shot, the Gunner's Triple Volley and the
-Bombardier's Airburst) fire the team's cannon with the acting character's stats.
+Each side has a Team of 1-3 characters, its cover blocks (its Castle) and one shared cannon in
+front of the cover. On its turn a team picks one living character and one action ("attack",
+"defend" or "special") with perform_action(), the only way to act. Attack and the firing specials
+(Power Shot, Triple Volley, Airburst) fire the team's cannon with the actor's stats.
 
-Shots fly under gravity and explode on the first enemy block or enemy character
-they touch, or on the ground. The explosion damages the enemy blocks and characters
-within the blast radius, except that a standing block between the explosion and a
-character shields that character (cover). The only way to win is to defeat every
-enemy character. The LEFT side moves first unless the Battle is told otherwise
-(first_side). A match that reaches the end of ROUND_LIMIT complete rounds without
-an elimination is a draw.
+Shots fly under gravity and explode on the first enemy block or character they touch, or on the
+ground, damaging enemy blocks and characters within the blast radius. A standing block between the
+explosion and a character shields that character (cover). The only way to win is to defeat every
+enemy character. LEFT moves first unless first_side says otherwise; a match that reaches the end of
+ROUND_LIMIT complete rounds without an elimination is a draw.
 
-M4.2-B adds two rules about Defend (each can be switched off): Guarded Strike (a basic Defend
-makes the defender's normal Attack in its team's next turn use ATK x 1.25) and the anti-stall
-rule (a team can't Defend two turns in a row). Defend itself still halves damage.
+Defend halves damage. Two switchable rules concern it: Guarded Strike (a basic Defend makes the
+defender's normal Attack in its team's next turn use ATK x 1.25) and anti-stall (a team can't
+Defend two turns in a row).
 
-M6.3: one attack may fire several shells (the Gunner's Triple Volley fires three at once; the
-Bombardier's Airburst shell splits into five at the top of its arc). They all belong to the one
-attack: each shell explodes on its own, but the turn ends, the EXP is given and the winner is
-checked only once, after the last shell has landed. A normal attack is a list of one shell.
+One attack may fire several shells (Triple Volley fires three; an Airburst shell splits into five
+at the top of its arc). Each shell explodes on its own, but the turn ends, EXP is given and the
+winner is checked only once, after the last shell has landed. A normal attack is a list of one shell.
 
-Like castle.py and characters.py, this module uses only the standard library,
-so the rules can be tested without opening a window. main.py draws the battle
-and reads its events.
+Standard library only, so the rules can be tested without a window. main.py draws the battle and
+reads its events.
 """
 import copy
 import math
@@ -4436,7 +3767,7 @@ SLOT_X = {"left": (140, 95, 50), "right": (1140, 1185, 1230)}
 # two progression systems (characters.PROGRESSIONS):
 #   "classic" (the game's): the attacker gets EXP_FOR_HIT if any shell damaged a block or a
 #             character, + EXP_FOR_DEFEAT for each enemy character it defeated. Defenders get nothing.
-#   "spec" (M6.5, the newer specification's; evaluated and not adopted, kept as an experiment):
+#   "spec" (the newer specification's; evaluated and not adopted, kept as an experiment):
 #     attacker: 1 EXP per HP of effective character damage (HP really lost, so no EXP for overkill),
 #               summed over every shell, + EXP_FOR_DEFEAT for each enemy character it defeated.
 #     defender: each enemy character the attack really hit (not shielded) and that is still standing
@@ -4454,17 +3785,14 @@ DEFENDER_NO_DAMAGE_PERCENT = 150
 
 
 def attacker_exp(damage, defeats, hit=None, progression=None):
-    """EXP for the character whose attack did `damage` effective HP of damage to enemy characters
-    (all shells together) and defeated `defeats` of them. Classic: EXP_FOR_HIT if `hit` (any block
-    or character damaged) instead of the damage. progression None: the game's (PROGRESSION)."""
+    """The attacker's EXP for one whole attack (see the EXP rules above); None uses PROGRESSION."""
     if (PROGRESSION if progression is None else progression) == "classic":
         return (EXP_FOR_HIT if hit else 0) + EXP_FOR_DEFEAT * defeats
     return damage + EXP_FOR_DEFEAT * defeats
 
 
 def defender_exp(defense, damage):
-    """Spec: EXP for a standing character with DEF `defense` that one attack really hit for `damage`
-    HP in all (DEF x 100%, 120% over DEFENDER_BONUS_DAMAGE, 150% at 0 or less), rounded down."""
+    """Spec only: a defender's EXP for the HP it lost to one whole attack (see the EXP rules above)."""
     if damage <= 0:
         percent = DEFENDER_NO_DAMAGE_PERCENT
     elif damage > DEFENDER_BONUS_DAMAGE:
@@ -4472,7 +3800,7 @@ def defender_exp(defense, damage):
     else:
         percent = 100
     return defense * percent // 100
-# Cover Guard (M3.2, called Castle Guard until M3.4): while one of a team's characters is
+# Cover Guard (once called Castle Guard, hence the name below): while one of a team's characters is
 # defending (Defend or Rally), enemy shots do this much less damage to each of that team's
 # blocks, rounded down (50 -> 25, 60 -> 30, 75 -> 37). It ends with the Defend, at the
 # team's next turn.
@@ -4480,8 +3808,8 @@ CASTLE_GUARD_PERCENT = 50
 # Round limit (our safety rule, not a course requirement): a match that reaches the end of
 # this many COMPLETE rounds (both teams have acted) without an elimination is a draw.
 ROUND_LIMIT = 30
-# M4.2-B (approved after the design review in docs/M4.2-B_defend_design_review.md). Both are on
-# in the game; a Battle can switch either off (the balance comparison does).
+# The two Defend rules (see docs/M4.2-B_defend_design_review.md). Both are on in the game;
+# a Battle can switch either off (the balance comparison does).
 GUARDED_STRIKE = True         # a basic Defend gives Guarded Strike (characters.GUARDED_STRIKE_MULTIPLIER)
 ANTI_STALL = True             # a team can't Defend two turns in a row (Rally doesn't count)
 
@@ -4501,15 +3829,11 @@ def direction(side):
 
 
 def segment_entry(x0, y0, x1, y1, rect):
-    """How far along the straight move from (x0, y0) to (x1, y1) it first touches `rect`
-    (left, top, width, height): a fraction from 0 (the start) to 1 (the end), or None if
-    the move never touches the rectangle.
+    """Fraction (0-1) of the move (x0, y0) -> (x1, y1) at which it first touches `rect`, or None.
 
-    For x, work out the part of the move during which x is inside the rectangle's
-    left..right range; do the same for y. The move touches the rectangle exactly when
-    those two parts overlap, and it enters where the later of the two parts begins.
-    Because the whole move is checked, not only where it ends, a fast shot can't jump
-    over a thin target between two steps.
+    Swept test: find the part of the move during which x is inside the rect's range, and the same
+    for y; the move touches the rect where the two parts overlap, entering where the later begins.
+    The whole move is checked, so a fast shot can't jump over a thin target between two steps.
     """
     left, top, width, height = rect
     enter, leave = 0.0, 1.0
@@ -4538,19 +3862,14 @@ class Projectile:
         self.vy = -speed * math.sin(radians)     # negative = upward on screen
         self.side = side                         # the side that fired it
         self.steps = 0
-        self.split = None    # M6.3 (Airburst): the speed factors of the shells it splits into, or None
-        # M6.4: True for the shell that flies with the cannon's own aim (a plain shot's only shell,
+        self.split = None    # Airburst: the speed factors of the shells it splits into, or None
+        # True for the shell that flies with the cannon's own aim (a plain shot's only shell,
         # a Triple Volley's middle shell, the Airburst shell that keeps its speed). Its landing
         # event says so, and the screen marks where that aim landed. The rules never read it.
         self.center = True
 
     def step(self):
-        """Move forward by one time step DT.
-
-        Gravity first changes the vertical speed, then the position moves with
-        the new speed (the "semi-implicit Euler" method). The horizontal speed
-        never changes, because there is no wind or air resistance.
-        """
+        """Move one step DT: semi-implicit Euler (velocity, then position), no wind or drag."""
         self.vy += GRAVITY * DT
         self.x += self.vx * DT
         self.y += self.vy * DT
@@ -4581,18 +3900,14 @@ class Cannon:
         self._power = clamp(self._power + change, MIN_POWER, MAX_POWER)
 
     def fire(self, angle_change=0, power_change=0):
-        """Return a new projectile launched from the pivot with the current aim. M6.3: a Triple
-        Volley's side shells change the aim a little; the result is kept inside the legal limits."""
+        """Return a projectile fired with the current aim plus the changes, kept inside the limits."""
         angle = clamp(self._angle + angle_change, MIN_ANGLE, MAX_ANGLE)
         power = clamp(self._power + power_change, MIN_POWER, MAX_POWER)
         return Projectile(self.x, self.y, angle, power, self.side)
 
 
 class Team:
-    """One side's characters (1 to 3, all different roles) and its cover (castle).
-
-    A character's position in `characters` is its slot number on the battlefield.
-    """
+    """One side's 1-3 characters (different roles) and its cover; a character's index is its slot."""
 
     def __init__(self, side, characters, castle):
         if not 1 <= len(characters) <= MAX_TEAM_SIZE:
@@ -4603,7 +3918,7 @@ class Team:
         if any(character.side != side for character in characters):
             raise ValueError("every character must belong to the team's side")
         names = [character.name.casefold() for character in characters]
-        if len(set(names)) != len(names):         # M6.5: the log and the screen tell them apart by name
+        if len(set(names)) != len(names):         # the log and the screen tell them apart by name
             raise ValueError("two characters of a team can't have the same name")
         self.side = side
         self.characters = tuple(characters)
@@ -4613,7 +3928,7 @@ class Team:
         return [character for character in self.characters if character.is_alive()]
 
     def has_lost(self):
-        """True once every character is defeated (the only way to lose)."""
+        """True once every character is defeated."""
         return not self.alive_characters()
 
     def slot_center(self, index):
@@ -4636,39 +3951,23 @@ class Team:
         return near
 
     def is_covered(self, index, px, py):
-        """True if one of this team's standing blocks is on the straight line from an
-        explosion at (px, py) to the centre of the character in slot `index`."""
+        """True if a standing block of this team is between (px, py) and the centre of slot `index`."""
         center_x, center_y = self.slot_center(index)
         return any(segment_entry(px, py, center_x, center_y, block.rect()) is not None
                    for block in self.castle.alive_blocks())
 
 
 class Battle:
-    """The state and rules of one match: teams, their cover and cannons, whose turn
-    it is, the shells in flight and the result.
-
-    Things that happen (an action, a shot fired, an explosion, EXP, a new turn,
-    the end of the game, a refused action) are recorded as small dictionaries in
-    an event list. main.py collects them once per frame with take_events().
-    """
+    """One match's state and rules; what happens is recorded as event dicts (see take_events())."""
 
     def __init__(self, roster, layouts=None, first_side="left", guarded_strike=None, anti_stall=None,
                  names=None, progression=None):
-        """roster: {"left": [...], "right": [...]} with 1-3 character classes per side,
-        e.g. {"left": [Knight, Archer], "right": [Engineer]}.
+        """Check the settings and start the first match.
 
-        names (M6.5): {"left": [...], "right": [...]}, one name per roster entry, in the same order;
-        None (or a missing side) names every character after its role. A rematch keeps them.
-
-        progression (M6.5): "classic" or "spec", how EXP is earned and spent; None uses PROGRESSION.
-
-        layouts: {"left": slots, "right": slots}, the cover slots (0-7) each team placed
-        blocks on (see castle.layout_problem). None gives both teams DEFAULT_LAYOUT.
-
-        first_side: "left" or "right", the side that moves first in every round.
-
-        guarded_strike, anti_stall: switch the M4.2-B rules on or off for this battle (None
-        uses GUARDED_STRIKE / ANTI_STALL).
+        roster: {"left": [...], "right": [...]} with 1-3 character classes per side; names has the
+        same shape, one name per character (None or a missing side: role names). layouts: each
+        side's cover slots (see castle.layout_problem). For layouts, progression, guarded_strike
+        and anti_stall, None means the module default.
         """
         self.guarded_strike = GUARDED_STRIKE if guarded_strike is None else guarded_strike
         self.anti_stall = ANTI_STALL if anti_stall is None else anti_stall
@@ -4689,12 +3988,7 @@ class Battle:
         self.reset()
 
     def reset(self, first_side=None):
-        """Start a fresh match (also used for a rematch). Characters and cover are created
-        anew from the same roster and layouts, so HP, EXP, levels, cooldowns and every
-        block's HP start over.
-
-        first_side: who moves first in the new match; None keeps the current first side.
-        """
+        """Start a fresh match (or rematch): characters and cover are rebuilt from scratch."""
         if first_side is not None:
             self.first_side = first_side
         if self.first_side not in ("left", "right"):
@@ -4708,11 +4002,11 @@ class Battle:
             self.teams[side] = Team(side, characters, self.castles[side])
         self.round_number = 1
         self.active_side = self.first_side
-        self.projectiles = []           # M6.3: the shells of the attack in flight, in the order fired
+        self.projectiles = []           # the shells of the attack in flight, in the order fired
         self._shooter = None            # the character who fired them
         self._shot_damage = None        # the ShotDamage of the attack (every shell hits this hard)
         self._attack_hit = False        # did a shell of this attack damage a block or a character?
-        self._attack_damage = {}        # M6.5: slot -> effective HP each enemy hit lost to this attack
+        self._attack_damage = {}        # slot -> effective HP each enemy hit lost to this attack
         self._attack_defeats = 0        # enemy characters this attack has defeated
         self.winner = None              # None while playing, then "left", "right" or "draw"
         # Why the match ended: "elimination", "both_lost" or "timeout" (the round limit);
@@ -4726,8 +4020,7 @@ class Battle:
 
     @property
     def projectile(self):
-        """The first shell still flying, or None. Read-only: kept from before M6.3, when an attack
-        had exactly one shell, so "battle.projectile is None" still means "nothing is flying"."""
+        """The first shell in flight, or None; kept for the older "projectile is None" check."""
         return self.projectiles[0] if self.projectiles else None
 
     def can_fire(self):
@@ -4739,12 +4032,7 @@ class Battle:
     def perform_action(self, actor_index, action):
         """The active team's character in slot `actor_index` does `action`.
 
-        action is "attack", "defend" or "special". Attack (and a special that fires:
-        Power Shot, Triple Volley, Airburst) fires the active cannon with its current aim; the
-        turn ends when its last shell has landed. Defend, Rally, Repair and Field Dressing end
-        the turn at once.
-        Returns True if the action was carried out. If it isn't allowed, returns
-        False, records an "invalid" event with the reason, and changes nothing else.
+        Returns True if done; else records an "invalid" event, changes nothing else and returns False.
         """
         reason = self.why_not_allowed(actor_index, action)
         if reason is not None:
@@ -4763,7 +4051,7 @@ class Battle:
             self._launch(actor, shot)
         elif action == "defend":
             actor.defend()
-            if self.guarded_strike:                    # M4.2-B: a stronger Attack next turn
+            if self.guarded_strike:                    # a stronger Attack next turn
                 actor.grant_guarded_strike()
                 self._events.append({**self._who(actor_index), "type": "guard_granted"})
             self._finish_turn(actor, 0)
@@ -4778,10 +4066,10 @@ class Battle:
             self._events.append({**self._who(actor_index), "type": "special",
                                  "special": actor.SPECIAL_NAME, "message": message})
             for slot, (character, hp) in enumerate(zip(team.characters, hp_before)):
-                if character.hp > hp:                  # M6.3: who was healed, for main.py
+                if character.hp > hp:                  # who was healed, for main.py
                     self._events.append({**self._who(slot), "type": "heal", "amount": character.hp - hp,
                                          "hp": character.hp, "max_hp": character.max_hp})
-            if team.castle.total_hp() > cover_before:  # M6.5: a repair, for the match log
+            if team.castle.total_hp() > cover_before:  # a repair, for the match log
                 self._events.append({**self._who(actor_index), "type": "repair",
                                      "amount": team.castle.total_hp() - cover_before})
             if shot is not None:
@@ -4791,22 +4079,17 @@ class Battle:
         return True
 
     def _who(self, slot, side=None):
-        """M6.5: the keys every event about one character has. "slot" and "role" say who it is
-        (main.py finds the character by its slot); "name" is only for people to read."""
+        """Event keys for one character: main.py finds it by "slot"; "name" is only for display."""
         side = self.active_side if side is None else side
         character = self.teams[side].characters[slot]
         return {"side": side, "slot": slot, "name": character.name, "role": character.role}
 
     def castle_guarded(self, side):
-        """Cover Guard: True while one of `side`'s living characters is defending (Defend
-        or Rally). Enemy shots then do CASTLE_GUARD_PERCENT less damage to its blocks."""
+        """Cover Guard: True while a living `side` character defends (see CASTLE_GUARD_PERCENT)."""
         return any(character.is_defending for character in self.teams[side].alive_characters())
 
     def why_not_allowed(self, actor_index, action):
-        """None if the action may be performed now, otherwise the reason it can't.
-
-        Only asks: nothing changes. The interface uses it to grey out buttons.
-        """
+        """None if the action is allowed now, otherwise the reason why not. Changes nothing."""
         if not self.can_fire():
             return "wait: a shot is in the air or the game is over"
         team = self.teams[self.active_side]
@@ -4826,13 +4109,11 @@ class Battle:
     # ----- flight and explosions ------------------------------------------------
 
     def update(self):
-        """Advance every shell in flight by one physics step. main.py calls this once per frame.
+        """Advance every shell in flight one physics step (once per frame).
 
-        M6.3: the shells move one after another, in the order they were fired. A shell that
-        touches something explodes at once, so a later shell can already fly through a block an
-        earlier shell destroyed in this frame. A shell that touched nothing and has just started
-        to come down splits, if it is an Airburst shell. When the last shell has landed, the
-        attack is over (_end_attack).
+        Shells move in firing order and one that touches something explodes at once, so a later
+        shell can pass a block an earlier one destroyed this frame. An Airburst shell splits when it
+        starts to come down. After the last shell lands, the attack ends (_end_attack).
         """
         if not self.projectiles:
             return
@@ -4858,11 +4139,7 @@ class Battle:
         return events
 
     def check_winner(self):
-        """Set and return the winner if a team has been eliminated.
-
-        Both teams are checked together: if both have lost, the result is a draw
-        (docs/M0_design.md §2.4, rule 1).
-        """
+        """Set and return the winner if a team has been eliminated; both teams lost is a draw."""
         left_lost = self.teams["left"].has_lost()
         right_lost = self.teams["right"].has_lost()
         if left_lost and right_lost:
@@ -4872,18 +4149,13 @@ class Battle:
         return self.winner
 
     def _launch(self, shooter, shot_damage):
-        """Fire the active cannon for `shooter`, the character whose stats the shot uses.
-
-        M6.3: one shell for each entry of shot_damage.spread, all leaving the muzzle together,
-        each with the cannon's aim changed by that entry and kept inside the legal limits (so near
-        a limit two shells can share a path). A splitting shot's shell is marked with its split.
-        """
+        """Start `shooter`'s attack: the active cannon fires one shell per shot_damage.spread entry."""
         cannon = self.cannons[self.active_side]
         self.projectiles = []
         for angle_change, power_change in shot_damage.spread:
             shell = cannon.fire(angle_change, power_change)
             shell.split = shot_damage.split
-            shell.center = (angle_change, power_change) == (0, 0)     # M6.4: fired with the aim itself
+            shell.center = (angle_change, power_change) == (0, 0)     # fired with the aim itself
             self.projectiles.append(shell)
         self._shooter = shooter
         self._shot_damage = shot_damage
@@ -4891,18 +4163,16 @@ class Battle:
         self._attack_damage = {}
         self._attack_defeats = 0
         self._events.append({"type": "fire", "side": self.active_side, "shells": len(self.projectiles),
-                             "angle": cannon.angle, "power": cannon.power})   # M6.5: the aim, for the log
+                             "angle": cannon.angle, "power": cannon.power})   # the aim, for the log
 
     def _split(self, shell):
-        """Airburst (M6.3): `shell` becomes one small shell per speed factor in shell.split, at its
-        place and in its place in the list. Each keeps its vertical speed and its flight time and
-        multiplies its horizontal speed by the factor. The marked shell itself is gone."""
+        """Airburst: replace `shell` in place by one copy per shell.split factor, vx scaled by it."""
         small_shells = []
         for factor in shell.split:
             small = copy.copy(shell)                # the same position, speeds, side and steps
             small.vx = shell.vx * factor
             small.split = None                      # small shells never split again
-            small.center = shell.center and factor == 1     # M6.4: it keeps the aim's own path
+            small.center = shell.center and factor == 1     # it keeps the aim's own path
             small_shells.append(small)
         index = self.projectiles.index(shell)
         self.projectiles[index:index + 1] = small_shells
@@ -4910,13 +4180,9 @@ class Battle:
                              "shells": len(small_shells)})
 
     def _find_impact(self, shot, x0, y0):
-        """What the shot touched first while moving from (x0, y0) to where it is now:
-        (kind, x, y, slot), with kind "block", "character", "ground" or "offscreen" and
-        slot the character's slot for a character hit, or None if it touched nothing.
+        """(kind, x, y, slot) of what the shot first touched since (x0, y0), or None.
 
-        Only the ENEMY blocks and characters are checked, so a shot flies straight
-        through its own side (no friendly fire). (x, y) is the exact point where the
-        shot first touched the thing it hit; ties go to the earlier kind in that list.
+        Only enemy objects are checked (no friendly fire); slot is set only for a character hit.
         """
         touches = self._touches(other_side(shot.side), x0, y0, shot.x, shot.y)
         if not touches:
@@ -4926,10 +4192,10 @@ class Battle:
         return (kind, x, y, number if kind == "character" else None)
 
     def _touches(self, enemy_side, x0, y0, x1, y1):
-        """Everything of `enemy_side` that the straight move from (x0, y0) to (x1, y1)
-        touches, nearest first: (fraction of the move, order, kind, number), where number
-        is the block's index in castle.blocks or the character's slot. The ground and the
-        edge of the field are included too; order breaks ties (blocks first)."""
+        """Enemy blocks and characters, the ground and the field edge the move touches, nearest first.
+
+        Tuples (fraction, order, kind, number); ties go in that order. number: block index or slot.
+        """
         enemy = self.teams[enemy_side]
         touches = []
         for index, block in enumerate(enemy.castle.blocks):
@@ -4958,14 +4224,10 @@ class Battle:
         return x, y
 
     def path_contacts(self, side, angle, power):
-        """A planning aid for the computer player (ai.py); it changes nothing.
+        """Read-only: what a shot with this aim would touch if it could pass through everything.
 
-        Flies a shot from `side`'s cannon with this aim as if it could pass through
-        everything, and returns what its path touches, in order: (kind, number, x, y) for
-        each enemy block ("block", its index in castle.blocks) and living enemy character
-        ("character", its slot), ending with ("ground" or "offscreen", None, x, y) where
-        the path ends. The first entry is exactly what a real shot with this aim would hit
-        now; the later ones are what it would hit if the things before them were gone.
+        (kind, number, x, y) per enemy block and character in path order, then the end point
+        ("ground", "offscreen" or "timeout"). Uses the same step and collision code as a real shot.
         """
         cannon = self.cannons[side]
         shot = Projectile(cannon.x, cannon.y, clamp(angle, MIN_ANGLE, MAX_ANGLE),
@@ -4986,13 +4248,10 @@ class Battle:
         return contacts
 
     def preview_path(self, side, steps, every):
-        """Read-only (M6.2, Classic Aim's path dots): where a shot from `side`'s cannon, with its
-        current aim, would be after every `every` physics steps during its first `steps` steps.
+        """Read-only: Classic Aim's path dots, one every `every` steps of the first `steps`.
 
-        It moves a new Projectile with the same step() a real shot uses and checks each move with
-        the same _touches() a real shot uses, and it stops before the first move that touches
-        anything, so no point lies past an impact. Nothing is fired: no event is recorded and
-        the cannons, teams, cover and turn are not changed.
+        Same step and collision code as a real shot; it stops before the first move that touches
+        anything, so no dot lies past an impact.
         """
         shot = self.cannons[side].fire()            # a new Projectile; the Battle never sees it
         points = []
@@ -5006,13 +4265,10 @@ class Battle:
         return points
 
     def _explode(self, shell, impact):
-        """Apply one landed shell's explosion (or miss). The attack goes on until its last shell
-        has landed (_end_attack); this only notes whether the shell hit and what it defeated.
+        """Apply one landed shell's explosion (or miss); _end_attack settles the attack later.
 
-        Everything the explosion depends on is read once, at the moment of impact and
-        before anything is damaged: Cover Guard, which characters the blast reaches,
-        and which of them a standing block shields. So a block that this explosion
-        destroys still shields the characters behind it from this explosion.
+        Cover Guard, blast reach and shielding are read once, before any damage, so a block this
+        explosion destroys still shields the characters behind it.
         """
         kind, x, y, target_slot = impact
         shooter, shot_damage = self._shooter, self._shot_damage
@@ -5055,15 +4311,15 @@ class Battle:
             "blocks_hit": blocks_hit, "damage": damage, "guarded": guarded,
             "characters_hit": characters_hit,
             "covered": [team.characters[i].name for i in sorted(covered)],
-            "covered_slots": sorted(covered), "covered_roles": [team.characters[i].role for i in sorted(covered)]})
+            "covered_slots": sorted(covered),
+            "covered_roles": [team.characters[i].role for i in sorted(covered)]})
         if blocks_hit > 0 or characters_hit:
             self._attack_hit = True
         # A defeated character can't be hit again, so each defeat is counted once.
         self._attack_defeats += sum(1 for hit in characters_hit if hit["defeated"])
 
     def _end_attack(self):
-        """The last shell of the attack has landed: settle its EXP once for all its shells (see
-        attacker_exp and defender_exp, and the progression systems above), then end the turn."""
+        """The last shell has landed: give the attack's EXP once, for all shells, and end the turn."""
         shooter = self._shooter
         enemy = self.teams[other_side(shooter.side)]
         exp = attacker_exp(sum(self._attack_damage.values()), self._attack_defeats,
@@ -5080,8 +4336,7 @@ class Battle:
         self._finish_turn(shooter, exp, "attack", defenders)
 
     def _give_exp(self, character, slot, amount, source, damage=None):
-        """Give `amount` EXP to `character` (in `slot` of its team) and record it: "source" is
-        "attack", "defense" or "support"; a defense award also says the HP it lost (`damage`)."""
+        """Give `amount` EXP and record it; `damage` (HP lost) is set only for a defense award."""
         levels = character.gain_exp(amount)
         event = {**self._who(slot, character.side), "type": "exp", "amount": amount, "levels": levels,
                  "source": source, "level": character.level, "exp": character.exp,
@@ -5095,15 +4350,14 @@ class Battle:
     # ----- turns and rounds ------------------------------------------------------
 
     def _finish_turn(self, actor, exp, source="attack", defenders=()):
-        """After an action has fully resolved: give EXP (the actor's first, as `source`; then each
-        defender's: (slot, EXP, HP lost) of the enemy team), then end the game or pass the turn."""
+        """Give the actor's and `defenders`' EXP, then end the game or pass the turn."""
         if exp > 0 and actor.is_alive():
             self._give_exp(actor, self.teams[actor.side].characters.index(actor), exp, source)
         enemy = self.teams[other_side(actor.side)]
         for slot, amount, damage in defenders:
             if amount > 0 and enemy.characters[slot].is_alive():
                 self._give_exp(enemy.characters[slot], slot, amount, "defense", damage)
-        # The turn is over: a Guarded Strike offered in it and not used is dropped (M4.2-B).
+        # The turn is over: a Guarded Strike offered in it and not used is dropped.
         for slot, character in enumerate(self.teams[self.active_side].characters):
             if character.expire_guarded_strike() and character.is_alive():
                 self._events.append({**self._who(slot), "type": "guard_expired"})
@@ -5127,8 +4381,7 @@ class Battle:
         self._events.append({"type": "turn", "side": self.active_side})
 
     def _start_round(self):
-        """A new round (the first side is to move again): count it and tick every
-        character's cooldown once. So cooldowns count rounds, never single turns."""
+        """Count a new round and tick every cooldown once, so cooldowns count rounds, not turns."""
         self.round_number += 1
         for team in self.teams.values():
             for character in team.characters:
@@ -5136,60 +4389,48 @@ class Battle:
         self._events.append({"type": "round", "number": self.round_number})
 
     def _start_turn(self, side):
-        """The start of a team's turn: its Defend (and Rally) from last turn ends now, and
-        a Guarded Strike from that Defend becomes ready for this turn.
+        """Start `side`'s turn: its last Defend (or Rally) ends and its Guarded Strike becomes ready.
 
-        So a Defend protects against exactly one enemy action: the turn in between.
+        So a Defend protects against exactly one enemy action.
         """
         for character in self.teams[side].characters:
             character.clear_defend()
-            character.arm_guarded_strike()     # a Guarded Strike from last turn's Defend: usable now
+            character.arm_guarded_strike()
 ```
 
-### B.3 `characters.py` (474 lines)
+### B.3 `characters.py` (438 lines)
 
 ```python
-"""Characters for Castle Siege: the Character base class and its six roles, Knight, Archer,
-Engineer and (M6.3) Gunner, Bombardier and Medic.
+"""Characters for Castle Siege: the Character base class and its six roles (ARCHETYPES).
 
-The base class holds every rule the roles share: health, damage, healing, defending,
-the special-ability cooldown, EXP and levels. Each subclass only sets its own
-numbers and its own special ability. Characters never manage the whole battle:
-battle.py decides whose turn it is and fires the cannon. This module uses only
-the Python standard library (no Pygame), so it can be tested without a window.
+Inheritance: the base class holds every rule the roles share (health, damage, healing,
+defending, the special's cooldown, EXP and levels); each subclass only sets its own numbers
+and its own special. battle.py runs the turns and fires the cannon. Standard library only
+(no Pygame), so it can be tested without a window.
 """
 
 MAX_LEVEL = 5
-# M6.5: two progression systems (docs/M6.5_spec_alignment.md). The game plays "classic". "spec" is
-# the newer specification's system: it was evaluated and not adopted (PM decision), because the
-# seeded balance runs found it weakens the Medic and the Bombardier in 1v1. It stays built and
-# tested as an experiment.
+# Two progression systems (docs/M6.5_spec_alignment.md). The game plays "classic". "spec" is the
+# newer specification's system: it was evaluated and not adopted, because the seeded balance runs
+# found it weakens the Medic and the Bombardier in 1v1. It stays built and tested as an experiment.
 PROGRESSIONS = ("classic", "spec")
 EXP_PER_LEVEL = 30          # classic: the next level needs 30 x the current level (30, 60, 90, 120)
 PROMOTION_EXP = 100         # spec: every promotion needs 100 EXP, and those 100 are spent on it
 LEVEL_UP_HP = 10            # each level-up: +10 max HP and +10 HP
 LEVEL_UP_ATK = 3            #                +3 ATK
 LEVEL_UP_DEF = 1            #                +1 DEF
-# Guarded Strike (M4.2-B): a basic Defend makes the defender's normal Attack in its team's next
+# Guarded Strike: a basic Defend makes the defender's normal Attack in its team's next
 # turn use ATK x 1.25 (then DEF, as usual). Battle decides when it is granted, ready and dropped.
 GUARDED_STRIKE_MULTIPLIER = 1.25
 
 
 def calculate_damage(attack, defense, defending, multiplier=1.0, ignores_def=False):
-    """Damage one hit does to a character.
+    """Damage of one hit: attack x multiplier (rounded down) - defense unless ignores_def.
 
-        damage = attack x multiplier (rounded down), minus defense unless ignores_def
-        damage = at least 1
-        if the target is defending: damage = damage // 2, but still at least 1
-
-    A normal Attack uses multiplier 1.0, so it is simply ATK - DEF. Archer's Power
-    Shot uses multiplier 1.5 and ignores DEF. The minimum of 1 means a hit that
-    connects always hurts a little. Halving rounds down (21 -> 10).
-
-    The instructor's reference formula is ATK - DEF + a random number from -5 to 10.
-    We leave out the random part on purpose: the same hit always does the same
-    damage, so it can be tested with exact numbers. (On average the reference
-    formula does 2.5 more damage per hit.)
+    At least 1, so a hit always hurts a little; halved (rounding down, 21 -> 10) but still at
+    least 1 if the target is defending. The instructor's reference formula is ATK - DEF + a
+    random number from -5 to 10; we leave out the random part so the same hit always does the
+    same damage and can be tested exactly (the reference does 2.5 more per hit on average).
     """
     damage = int(attack * multiplier)
     if not ignores_def:
@@ -5201,13 +4442,10 @@ def calculate_damage(attack, defense, defending, multiplier=1.0, ignores_def=Fal
 
 
 class ShotDamage:
-    """How hard one cannon shot hits: damage to each cover block in the blast, and
-    how its damage to characters is worked out (see calculate_damage).
+    """How hard each shell of one cannon shot hits blocks and characters (see calculate_damage).
 
-    M6.3 adds how many shells one shot is (every shell hits this hard):
-      blast_radius  the blast of each shell in px; None = the normal blast (battle.BLAST_RADIUS)
-      spread        one (angle change, power change) per shell fired at once, from the
-                    cannon's aim; a normal shot is the one shell ((0, 0),)
+      blast_radius  each shell's blast in px; None = battle.BLAST_RADIUS
+      spread        one (angle change, power change) from the aim per shell fired at once
       split         None, or the horizontal speed factors of the small shells each shell
                     splits into when it starts to come down (Airburst)
     """
@@ -5223,11 +4461,7 @@ class ShotDamage:
 
 
 class Character:
-    """A fighter with HP, ATK, DEF, EXP and a level.
-
-    Create a Knight, Archer or Engineer rather than a plain Character: the
-    subclasses supply the starting numbers and the special ability.
-    """
+    """A fighter with HP, ATK, DEF, EXP and a level; create a role from ARCHETYPES, not this."""
 
     # Set by each subclass.
     BASE_HP = None
@@ -5236,16 +4470,16 @@ class Character:
     BLOCK_DAMAGE = None         # damage to each cover block hit by this character's Attack
     SPECIAL_NAME = None
     SPECIAL_COOLDOWN = 0        # rounds to wait after using the special
-    SPECIAL_SHELLS = 0          # M6.3: shells the special fires (0 = it fires nothing: it happens at once)
+    SPECIAL_SHELLS = 0          # shells the special fires (0 = it fires nothing: it happens at once)
 
     def __init__(self, name, side, progression="classic"):
-        # M6.5: the name is only what people call it (a player may choose it); what the character
-        # can do comes from its class, which `role` names. Nothing decides by the name.
+        # The name is only what people call it (a player may choose it); what the character can
+        # do comes from its class, which `role` names. Nothing decides by the name.
         if progression not in PROGRESSIONS:
             raise ValueError(f"progression must be one of {PROGRESSIONS}, not {progression!r}")
         self.name = name
         self.side = side                       # "left" or "right"
-        self.progression = progression         # M6.5: how much EXP a promotion needs (exp_to_next_level)
+        self.progression = progression         # "classic" or "spec": how much EXP a promotion needs
         # Private values (leading underscore). Other code reads them through the
         # read-only properties below and changes them only through methods, so
         # they can't be set to impossible values such as negative HP.
@@ -5257,8 +4491,8 @@ class Character:
         self._exp = 0
         self._is_defending = False
         self._special_cooldown = 0             # 0 means the special is ready
-        # Guarded Strike (M4.2-B): None, "pending" (it defended this turn) or "ready" (its
-        # team's turn after the Defend: this turn's Attack is stronger).
+        # Guarded Strike: None, "pending" (it defended this turn) or "ready" (its team's
+        # turn after the Defend: this turn's Attack is stronger).
         self._guarded_strike = None
 
     # ----- read-only properties ------------------------------------------------
@@ -5315,17 +4549,13 @@ class Character:
         return lost
 
     def take_hit(self, attacker, multiplier=1.0, ignores_def=False):
-        """Be hit by `attacker`: work out the damage with calculate_damage(), then take it.
-
-        The attacker's current ATK is used, so a level-up makes later hits stronger.
-        """
+        """Take calculate_damage() of a hit by `attacker` at its current ATK; returns the HP lost."""
         damage = calculate_damage(attacker.atk, self._defense, self._is_defending,
                                   multiplier, ignores_def)
         return self.take_damage(damage)
 
     def heal(self, amount):
-        """Regain up to `amount` HP, never above max HP (M6.3, Field Dressing). Returns the HP
-        actually regained. A defeated character regains nothing: healing never revives."""
+        """Regain up to `amount` HP, never above max HP; returns HP regained. Healing never revives."""
         if amount < 0:
             raise ValueError("healing cannot be negative")
         if not self.is_alive():
@@ -5335,13 +4565,12 @@ class Character:
         return gained
 
     def attack_shot(self):
-        """The cannon shot this character fires with a normal Attack: ATK x 1.25 while its
-        Guarded Strike is ready (M4.2-B). Block damage never changes."""
+        """The ShotDamage of a normal Attack, stronger while its Guarded Strike is ready."""
         if self.guarded_strike_ready:
             return ShotDamage(self.BLOCK_DAMAGE, GUARDED_STRIKE_MULTIPLIER)
         return ShotDamage(self.BLOCK_DAMAGE)
 
-    # ----- Guarded Strike (M4.2-B) -----------------------------------------------------
+    # ----- Guarded Strike --------------------------------------------------------------
 
     @property
     def guarded_strike_pending(self):
@@ -5367,8 +4596,7 @@ class Character:
         self._guarded_strike = None
 
     def expire_guarded_strike(self):
-        """The end of a turn: a ready bonus that wasn't used is dropped (returns True then).
-        One granted this turn waits for the next."""
+        """End of a turn: drop an unused ready bonus (returns True then); a pending one waits."""
         if self._guarded_strike == "ready":
             self._guarded_strike = None
             return True
@@ -5396,10 +4624,7 @@ class Character:
         self._special_cooldown = max(0, self._special_cooldown - 1)
 
     def special_blocked_reason(self, team):
-        """None if the special may be used now, otherwise a short reason why not.
-
-        Here only the cooldown matters; a subclass can add its own conditions.
-        """
+        """None if the special may be used now, else why not (here the cooldown; subclasses add more)."""
         if self._special_cooldown > 0:
             rounds = self._special_cooldown
             plural = "s" if rounds != 1 else ""
@@ -5411,10 +4636,9 @@ class Character:
         return self.special_blocked_reason(team) is None
 
     def use_special(self, team):
-        """Use this character's special ability for `team`. Every subclass replaces this.
+        """Use the special for `team`; every subclass replaces this (polymorphism).
 
-        Returns (message, shot): a sentence for the combat log, and a ShotDamage if
-        the battle should fire the cannon for this special (None if nothing is fired).
+        Returns (log message, ShotDamage for the battle to fire, or None if nothing is fired).
         The battle checks can_use_special() first and starts the cooldown.
         """
         raise NotImplementedError(f"{type(self).__name__} has no special ability")
@@ -5422,19 +4646,16 @@ class Character:
     # ----- EXP and levels ----------------------------------------------------------
 
     def exp_to_next_level(self):
-        """EXP needed to go from the current level to the next: 30, 60, 90, 120 (classic), or
-        always PROMOTION_EXP (spec, M6.5)."""
+        """EXP needed for the next level: 30, 60, 90, 120 (classic), or always PROMOTION_EXP (spec)."""
         if self.progression == "spec":
             return PROMOTION_EXP
         return EXP_PER_LEVEL * self._level
 
     def gain_exp(self, amount):
-        """Add EXP and level up as many times as it allows. Returns the number of levels gained.
+        """Add EXP and level up as many times as it allows; returns the number of levels gained.
 
-        Each promotion spends the EXP it needed and the rest carries over, so with the spec system
-        230 EXP at level 1 give two promotions and leave 30.
-        A defeated character gains nothing (and so is never revived by a level-up),
-        and a character at MAX_LEVEL has nothing left to earn.
+        Each promotion spends its EXP and the rest carries over. A defeated character gains nothing
+        (so a level-up never revives it), and one at MAX_LEVEL has nothing left to earn.
         """
         if amount < 0:
             raise ValueError("EXP cannot be negative")
@@ -5443,7 +4664,6 @@ class Character:
         self._exp += amount
         levels_gained = 0
         # One big award can be enough for several levels, so keep checking.
-        # Leftover EXP carries over to the next level.
         while self._level < MAX_LEVEL and self._exp >= self.exp_to_next_level():
             self._exp -= self.exp_to_next_level()
             self._level_up()
@@ -5518,17 +4738,15 @@ class Engineer(Character):
         return reason
 
     def use_special(self, team):
-        """Repair: up to REPAIR_POOL HP back for the team's damaged blocks (destroyed blocks
-        stay destroyed). Nothing is fired."""
+        """Repair: up to REPAIR_POOL HP back for damaged blocks; destroyed blocks stay destroyed."""
         restored = team.castle.repair(self.REPAIR_POOL)
         return f"{self.name} uses Repair: the cover regains {restored} HP.", None
 
 
-# ----- M6.3: three more roles (docs/M6.3_six_role_design.md, first-round numbers) ---------------
+# ----- Gunner, Bombardier, Medic (docs/M6.3_six_role_design.md, first-round numbers) -------------
 
 class Gunner(Character):
-    """Offensive role: Triple Volley fires three lighter shells at once in a fixed fan, a wider
-    chance to hit for less damage per shell."""
+    """Offensive role: Triple Volley fires three lighter shells in a fan, easier to land but weaker."""
     BASE_HP = 115
     BASE_ATK = 35
     BASE_DEF = 7
@@ -5550,8 +4768,7 @@ class Gunner(Character):
 
 
 class Bombardier(Character):
-    """Offensive role: Airburst fires one marked shell that splits into five small ones at the top
-    of its arc, so it can pass over a wall and then spread over the enemy."""
+    """Offensive role: Airburst splits into five shells at the top of its arc, so it passes walls."""
     BASE_HP = 100
     BASE_ATK = 32
     BASE_DEF = 6
@@ -5573,8 +4790,7 @@ class Bombardier(Character):
 
 
 class Medic(Character):
-    """Support role: Field Dressing heals the living teammate who gains the most HP. The Engineer
-    saves the cover; the Medic saves the people."""
+    """Support role: Field Dressing heals the living teammate who gains the most HP."""
     BASE_HP = 105
     BASE_ATK = 28
     BASE_DEF = 6
@@ -5593,9 +4809,10 @@ class Medic(Character):
         return min(limit, character.max_hp - character.hp)
 
     def heal_target(self, team):
-        """(character, HP it would regain) for the living teammate who would regain the most,
-        or None if nobody would regain anything. On a tie another teammate goes before the Medic
-        itself, then the earlier slot. The preview (main.py) and the heal use this same choice."""
+        """(teammate who would regain the most HP, that HP), or None if nobody would regain any.
+
+        On a tie another teammate goes before the Medic itself, then the earlier slot. The
+        preview (main.py) uses this same choice."""
         best, best_amount = None, 0
         for character in team.characters:              # slot order: on a tie the first one stays ...
             amount = self.heal_amount(character)
@@ -5611,8 +4828,7 @@ class Medic(Character):
         return reason
 
     def use_special(self, team):
-        """Field Dressing: heal heal_target() by its amount. Nothing is fired. (The battle never
-        calls it with nobody to heal, but like Repair it then simply does nothing.)"""
+        """Field Dressing: heal heal_target() by its amount (with nobody to heal, never in play, nothing)."""
         choice = self.heal_target(team)
         if choice is None:
             return f"{self.name} uses Field Dressing: nobody needs it.", None
@@ -5625,22 +4841,18 @@ class Medic(Character):
 ARCHETYPES = [Knight, Archer, Engineer, Gunner, Bombardier, Medic]
 ```
 
-### B.4 `castle.py` (213 lines)
+### B.4 `castle.py` (182 lines)
 
 ```python
 """Cover blocks for Castle Siege: Block, the cover slots and Castle.
 
-Each team builds its own cover (its "castle") before the battle: up to MAX_BLOCKS
-blocks on the SLOT_COUNT fixed slots in front of its characters. layout_problem() is
-the one place that decides whether a layout is legal; place_block() and remove_block()
-are the placement screen's clicks. Enemy shots hit
-the blocks, and a standing block between an explosion and a character shields
-that character (battle.py applies that rule). Blocks never decide who wins:
-only defeating every enemy character does.
+Before the battle each team places up to MAX_BLOCKS blocks on its SLOT_COUNT slots in front of
+its characters; layout_problem() alone decides whether a layout is legal. A standing block
+between an explosion and a character shields it (battle.py applies that rule), but blocks never
+decide who wins.
 
-This module uses only the Python standard library, so it can be tested without
-opening a Pygame window. Screen coordinates are used throughout: x grows to the
-right and y grows DOWN, so a smaller y means higher on the screen.
+Standard library only, so it can be tested without a window. Screen coordinates: y grows DOWN,
+so a smaller y is higher on the screen.
 """
 import math
 
@@ -5669,10 +4881,9 @@ def slot_position(side, slot):
 
 
 def layout_problem(layout):
-    """None if `layout` (the slot numbers that get a block) is legal, otherwise the reason.
+    """None if `layout` (the slots that get a block) is legal, otherwise the reason.
 
-    Legal: slots 0 to 7, each used once, at most MAX_BLOCKS blocks, and a raised
-    block only on top of a block (no block floats in the air when the battle starts).
+    Legal: slots 0-7, each used once, at most MAX_BLOCKS blocks, every raised block on a block.
     """
     slots = list(layout)
     if any(type(slot) is not int or not 0 <= slot < SLOT_COUNT for slot in slots):
@@ -5692,12 +4903,7 @@ def floating_blocks(slots):
 
 
 def place_block(layout, slot):
-    """A click on the empty slot `slot` of the placement screen (M3.4-B).
-
-    Returns (new layout, None) if the block may go there, or (the unchanged layout, the
-    reason) if layout_problem() refuses the result. Layouts are tuples in slot order, so
-    the caller's layout is never changed.
-    """
+    """Add a block on `slot`: (new layout, None), or (the old layout, reason) if that is illegal."""
     candidate = tuple(sorted(tuple(layout) + (slot,)))
     problem = layout_problem(candidate)
     if problem is not None:
@@ -5706,12 +4912,7 @@ def place_block(layout, slot):
 
 
 def remove_block(layout, slot):
-    """A click on the occupied slot `slot` of the placement screen (M3.4-B).
-
-    Removes that block, and then every block left floating (the raised block that was on
-    top of it), so a legal layout stays legal (layout_problem).
-    Returns (new layout, the slots removed). An empty slot changes nothing.
-    """
+    """Remove `slot`'s block and any block left floating on it: (new layout, removed slots)."""
     remaining = [s for s in layout if s != slot]
     if len(remaining) == len(tuple(layout)):
         return tuple(layout), ()
@@ -5759,10 +4960,7 @@ class Block:
         return dealt
 
     def restore(self, amount):
-        """Regain up to `amount` HP (never above max_hp). Returns the HP actually regained.
-
-        A destroyed block stays destroyed: repairs can't bring it back.
-        """
+        """Regain up to `amount` HP, at most max_hp, and return it. Destroyed blocks stay destroyed."""
         if self.is_destroyed():
             return 0
         gained = min(amount, self.max_hp - self._hp)
@@ -5771,12 +4969,7 @@ class Block:
 
 
 class Castle:
-    """One team's cover: a full block on each slot of its layout.
-
-    layout: the slot numbers (0-7) that get a block, e.g. (0, 1, 4); see layout_problem().
-    The blocks are kept in slot order. A rematch builds a new Castle from the same
-    layout, so every block starts at full HP again.
-    """
+    """One team's cover: a full-HP block on each slot of its layout, kept in slot order."""
 
     def __init__(self, side, layout=DEFAULT_LAYOUT):
         problem = layout_problem(layout)
@@ -5796,20 +4989,14 @@ class Castle:
         return [block for block in self._blocks if not block.is_destroyed()]
 
     def block_at(self, px, py):
-        """The surviving block that contains point (px, py), or None.
-
-        Destroyed blocks are ignored, so shots fly straight through the gaps they leave.
-        """
+        """The surviving block that contains point (px, py), or None."""
         for block in self.alive_blocks():
             if block.contains(px, py):
                 return block
         return None
 
     def apply_blast(self, px, py, radius, damage):
-        """Damage every surviving block whose centre is within `radius` of (px, py).
-
-        Returns (number of blocks hit, total damage dealt).
-        """
+        """Damage surviving blocks centred within `radius` of (px, py). Returns (hits, total damage)."""
         blocks_hit = 0
         total_damage = 0
         for block in self.alive_blocks():
@@ -5824,11 +5011,9 @@ class Castle:
         return any(block.hp < block.max_hp for block in self.alive_blocks())
 
     def repair(self, pool):
-        """Share out up to `pool` HP among damaged surviving blocks. Returns the HP restored.
+        """Share up to `pool` HP among surviving blocks, lowest HP first; returns the HP restored.
 
-        The most damaged block (lowest HP) is repaired first; for equal HP the lower
-        slot number goes first (sorted() keeps the slot order for ties), so the two
-        sides are repaired alike. HP that no block needs is lost.
+        Ties go to the lower slot (sorted() is stable), so both sides are repaired alike.
         """
         restored = 0
         for block in sorted(self.alive_blocks(), key=lambda b: b.hp):
@@ -5843,52 +5028,35 @@ class Castle:
         return sum(block.hp for block in self._blocks)
 ```
 
-### B.5 `ai.py` (647 lines)
+### B.5 `ai.py` (551 lines)
 
 ```python
-"""The computer opponent for Player vs AI (Milestone 3.1; cover-aware since M3.4-B).
+"""The computer opponent for Player vs AI.
 
 Before a battle, an AIController places its team's cover (choose_layout). On its turn it:
-1. decides whether to Defend. A character below half HP makes that more likely
-   (a course requirement), but it never defends two turns in a row, so it keeps
-   making progress;
-2. otherwise "imagines" shots: it tries aims on a COPY of the battle
-   (copy.deepcopy) and looks at what the explosion does there. The copy runs the
-   real rules, so this file repeats none of them, and the real battle is not touched;
-3. rates every aim it tried (see shot_value):
-   - damage: how much closer the shot brings it to winning (enemy HP removed, defeats);
-   - cover: how much of the cover that stands between its cannon and a living enemy
-     the shot breaks. To find that cover it traces the whole path of each aim that
-     ends on a block (Battle.path_contacts): if a living enemy stands behind the
-     blocks, those blocks are "in the way" of a shot at that enemy (a route). A block
-     that is in nobody's way is worth nothing to break;
-   and because it knows its own aiming error, it rates an aim by the average of the
-   aims around it that it might really fire (a narrow gap over the cover is worth
-   less than a wide one, so a protected enemy makes breaking the cover attractive);
-4. picks one of the best aims (Easy picks less carefully), adds its aiming error, and
-   carries the plan out with Battle.perform_action(), the method the ATTACK / DEFEND /
-   SPECIAL buttons call. So it has to follow every rule a human follows.
+1. may Defend: more likely when a character is below half HP (a course requirement), but
+   never two turns in a row, so it keeps making progress;
+2. otherwise imagines shots: it tries aims on a copy.deepcopy of the battle. The copy runs
+   the real rules, so this file repeats none of them and the real battle is untouched;
+3. scores each aim (shot_value): progress (share of enemy HP removed, defeats, a win) plus
+   COVER_WEIGHT x the cover it breaks in the way of a route (a shot at a living enemy), found
+   by tracing the path of each aim that ends on a block (Battle.path_contacts). An aim is
+   rated by its average over the AI's own aiming error, so a narrow gap is worth less;
+4. picks among the top_choices best aims, adds its aiming error and acts only through
+   Battle.perform_action() (what the buttons call), so it follows every rule a human does.
 
-M6.3: a special that fires (Power Shot, and now Triple Volley and Airburst: the role's
-SPECIAL_SHELLS) is imagined on the copy like an Attack, so the real rules decide how much its
-shells are worth. When a Triple Volley or Airburst could be fired, every shooter is also tried at
-the aims of the next EXTRA_AIMS best targets, and every option is rated by its average over the
-AI's own power error (as expected_score does for targets): a spread of shells is worth having
-because a slightly wrong aim still hits. A Medic's Field Dressing is chosen instead when the HP it
-restores is worth more than the shot (heal_plan); with nobody hurt it is never chosen.
+A special that fires is imagined like an Attack. When a Triple Volley or Airburst is ready,
+each shooter is also tried at EXTRA_AIMS more aims, every option averaged over the power error.
+A Medic's Field Dressing is chosen when the heal is worth more than the shot (heal_plan).
 
-M6.4: the rules have no chance in them, so an imagined shot always ends the same way. Within one
-decision the AIController remembers every shot it has imagined (AIController.imagine), so none is
-imagined twice. And thinking_ahead() imagines, one shot per step, the shots the next decision will
-ask for: main.py runs a few steps in each frame of the computer's pause, so the decision itself
-finds them in the memory and the window keeps answering. Neither rolls dice or changes a score, so
-every decision is exactly the one the AI made before.
+The rules have no chance in them, so a remembered imagined shot ends the same way as a new one:
+an AIController remembers the shots imagined for one decision (AIController.imagine), and
+thinking_ahead() imagines the next decision's shots ahead, a few per frame, so the window keeps
+answering. Neither changes the decision.
 
-The difficulty (DIFFICULTY_SETTINGS) changes only these choices and the aiming error,
-never the damage, the cooldowns, the cover budget or which actions are allowed. The AI
-sees only what a player sees: the battlefield, the HP bars and its own aiming skill.
-
-Only the Python standard library is used: no Pygame and no machine learning.
+The difficulty (DIFFICULTY_SETTINGS) changes only these choices and the aiming error, never
+the rules. The AI sees only what a player sees. Standard library only: no Pygame, no machine
+learning.
 """
 import copy
 import random
@@ -5900,10 +5068,10 @@ from characters import ARCHETYPES, Engineer, Knight, Medic, calculate_damage
 # How each difficulty plays. All of them follow exactly the same game rules.
 #   angle_error, power_error  the most the final aim can be off (degrees, power points)
 #   top_choices               choose at random among this many of the best options (1 = always the best)
-#   special_chance            chance per turn that Rally, Power Shot and Repair are considered at all
+#   special_chance            chance per turn that the specials (any of the six) are considered at all
 #   defend_chance             chance to Defend when every character has at least half its HP
 #   hurt_defend_chance        chance to Defend when a character is below half its HP
-# Easy aimed with 6 / 8 / 5 until M3.4-B.1. With cover that error was wider than the gap in
+# Easy once aimed with 6 / 8 / 5. With cover that error was wider than the gap in
 # which a shot can reach a character, so even Easy's best aim damaged one only about 4 times in
 # 10, and most Easy-vs-Easy 3v3 matches ran out of rounds. 4 / 5 / 4 still misses far more than
 # Normal (docs/M0_design.md, "M3.4-B.1 notes").
@@ -5925,7 +5093,7 @@ WIN_BONUS = 10                   # an option that wins the game beats everything
 # opening a shot at an enemy counts half as much as hitting that enemy now.
 COVER_WEIGHT = 0.5
 TOWER = (0, 4)                   # the AI's cover always starts with these two slots (see choose_layout)
-# M6.3: when a Triple Volley or Airburst could be fired, every shooter is also tried at the aims of this
+# When a Triple Volley or Airburst could be fired, every shooter is also tried at the aims of this
 # many more of the best targets (a spread of shells may do best at another aim than one shell).
 EXTRA_AIMS = 2
 
@@ -5943,7 +5111,7 @@ class Plan:
         self.reason = reason            # a short sentence for the combat log
         self.defensive = defensive      # Defend or Rally
         # What the action is for: "damage" (hit a character), "cover" (break cover in
-        # front of one), "defend", "repair", "heal" (M6.3), or None (the fallback aim).
+        # front of one), "defend", "repair", "heal", or None (the fallback aim).
         self.goal = goal
 
     def fires_a_shot(self):
@@ -5959,11 +5127,7 @@ def aim_cannon(cannon, angle, power):
 
 
 def imagine(battle, actor_index, action, angle=None, power=None):
-    """Try an action on a copy of the battle and let any shot land.
-
-    Returns (the copy afterwards, the events the action produced). The real battle
-    is not changed.
-    """
+    """Try an action on a deep copy of the battle and let any shot land; returns (copy, events)."""
     trial = copy.deepcopy(battle)
     if angle is not None:
         aim_cannon(trial.cannons[trial.active_side], angle, power)
@@ -5983,9 +5147,7 @@ def team_hp(team):
 def progress(before, after, side):
     """How much closer `side` is to winning in `after` than in `before` (0 = no progress).
 
-      elimination:  enemy HP removed / enemy HP that was left (+ a bonus per defeat)
-      Repair:       our block HP restored / our cover's full HP (more cover protects us)
-    """
+    It counts the enemy HP share removed, defeats, a win, and our own cover repaired."""
     enemy = other_side(side)
     score = 0.0
     enemy_hp = team_hp(before.teams[enemy])
@@ -6002,10 +5164,7 @@ def progress(before, after, side):
 
 
 def heal_value(battle, side, gained):
-    """What restoring `gained` HP to one of `side`'s characters is worth (M6.3, Field Dressing), on
-    the same scale as progress(): the HP restored / our team's HP left. It is the mirror of the
-    damage part of progress() (enemy HP removed / enemy HP left), so the less HP the team has left,
-    the more a heal is worth."""
+    """A heal of `gained` HP on progress()'s scale: HP restored / our team's HP left."""
     return gained / max(1, team_hp(battle.teams[side]))
 
 
@@ -6027,20 +5186,15 @@ def landed_on_own_half(events, side):
 
 
 def scan_aims(battle, scout_index, imagine_shot=None):
-    """Imagine an Attack by the active team's character in `scout_index` at every scan aim.
-
-    Returns [(angle, power, the copy afterwards, its events), ...]. Strong shots come
-    first; once a shot comes down on our own half of the field, every weaker shot at
-    that angle lands even shorter, so the scan of that angle stops there.
-    imagine_shot: the function that imagines one shot (None: imagine). M6.4: an AIController
-    passes its own, which remembers the shots of one decision (AIController.imagine).
-    """
+    """Imagine an Attack by slot `scout_index` at every scan aim: [(angle, power, copy, events), ...]."""
     return list(scanning(battle, scout_index, imagine_shot))
 
 
 def scanning(battle, scout_index, imagine_shot=None):
-    """scan_aims(), one aim at a time (M6.4): a generator that gives each scanned aim as soon as it
-    is imagined, so the work can be spread over several frames (AIController.thinking_ahead)."""
+    """scan_aims() as a generator, one aim at a time, so the work can be spread over frames.
+
+    Strong shots come first: once a shot lands on our own half, every weaker shot at that
+    angle lands even shorter, so the scan of that angle stops."""
     imagine_shot = imagine_shot or imagine
     side = battle.active_side
     for angle in SCAN_ANGLES:
@@ -6054,10 +5208,9 @@ def scanning(battle, scout_index, imagine_shot=None):
 # ----- cover: which enemy blocks are in the way of a shot at a living enemy ------------
 
 def hit_value(battle, side, target_slot):
-    """What one direct hit on the enemy in `target_slot` would be worth to `side`, on the
-    same scale as progress(): its HP removed / the enemy HP left, plus DEFEAT_BONUS if
-    the hit would defeat it. The shooter is `side`'s first living character, and the
-    target's Defend is ignored, because it ends before the next turn."""
+    """What one direct hit on the enemy in `target_slot` is worth to `side`, on progress()'s scale.
+
+    The target's Defend is ignored because it ends before the next turn."""
     shooter = battle.teams[side].alive_characters()[0]
     enemy_team = battle.teams[other_side(side)]
     target = enemy_team.characters[target_slot]
@@ -6069,15 +5222,7 @@ def hit_value(battle, side, target_slot):
 
 
 def find_routes(battle, side, scan):
-    """The shots at living enemies that enemy cover is blocking right now.
-
-    For every scanned aim whose shot comes down on an enemy block, the whole path is
-    traced (Battle.path_contacts, the same flight and collision code as a real shot).
-    If the path reaches a living enemy character behind the blocks, that is a route:
-    those blocks are in the way of a shot at that character. Returns
-    [(the character's slot, (indices of the blocks in the way, in castle.blocks), the
-    route's value = hit_value of that character), ...], one entry per different route.
-    """
+    """The routes (see module docstring): [(enemy slot, indices of blocks in the way, hit_value)]."""
     routes = {}
     for angle, power, _, events in scan:
         explosion = first_explosion(events)
@@ -6095,14 +5240,7 @@ def find_routes(battle, side, scan):
 
 
 def cover_value(battle, trial, side, routes):
-    """What an imagined shot does to the cover in the way of the routes.
-
-    For each route, the shot removes a share of the HP of the blocks in its way (1 when
-    they are all destroyed); that share times the route's value is how far the shot
-    opens that route. Returns (the best of those, the target's slot, True if that
-    route is now fully open), or (0.0, None, False) if the shot opens nothing.
-    A block that stands in no route is worth nothing, however much it is damaged.
-    """
+    """Best route a shot opens: (value x share of blocking HP removed, slot, True if fully open)."""
     enemy = other_side(side)
     before, after = battle.castles[enemy].blocks, trial.castles[enemy].blocks
     best = (0.0, None, False)
@@ -6115,15 +5253,12 @@ def cover_value(battle, trial, side, routes):
 
 
 def shot_value(battle, trial, side, routes):
-    """The score of an imagined shot: progress() (character damage, defeats, a win) plus
-    COVER_WEIGHT x cover_value() (how far it opens a shot at a living enemy)."""
+    """The score of an imagined shot: progress() + COVER_WEIGHT x cover_value()."""
     return progress(battle, trial, side) + COVER_WEIGHT * cover_value(battle, trial, side, routes)[0]
 
 
 def describe_shot(battle, trial, events, side, routes):
-    """(goal, description) of an imagined shot, for the plan and the combat log:
-    ("damage", "the RIGHT Knight"), ("cover", "the cover in front of the RIGHT Knight"),
-    or (None, "") for a shot that helps with neither."""
+    """(goal, description) of an imagined shot for the combat log; goal is "damage", "cover" or None."""
     enemy = other_side(side)
     explosion = first_explosion(events)
     if explosion is not None and explosion["characters_hit"]:
@@ -6131,17 +5266,15 @@ def describe_shot(battle, trial, events, side, routes):
         return "damage", f"the {enemy.upper()} {names}"
     value, target, _ = cover_value(battle, trial, side, routes)
     if value > 0:
-        return "cover", f"the cover in front of the {enemy.upper()} {battle.teams[enemy].characters[target].name}"
+        return "cover", (f"the cover in front of the {enemy.upper()} "
+                         f"{battle.teams[enemy].characters[target].name}")
     return None, ""
 
 
 # ----- the controller ------------------------------------------------------------------
 
 class AIController:
-    """Plays one team ("right" in Player vs AI) at one difficulty.
-
-    seed: give a number to make its random choices repeatable (the tests do this).
-    """
+    """Plays one team at one difficulty; a `seed` makes its random choices repeatable (for tests)."""
 
     def __init__(self, side="right", difficulty="normal", seed=None):
         if difficulty not in DIFFICULTY_SETTINGS:
@@ -6151,7 +5284,7 @@ class AIController:
         self.settings = DIFFICULTY_SETTINGS[difficulty]
         self.rng = random.Random(seed)
         self.defended_last_turn = False
-        # M6.4: the shots imagined for the decision being made, and the battle they belong to
+        # The shots imagined for the decision being made, and the battle they belong to
         # (see imagine): {(slot, action, angle, power): (the copy afterwards, its events)}.
         self.memory = {}
         self.memory_battle = None
@@ -6161,19 +5294,17 @@ class AIController:
         self.defended_last_turn = False
         self.forget()
 
-    # ----- M6.4: a memory of imagined shots, and thinking ahead ---------------------------
+    # ----- a memory of imagined shots, and thinking ahead ---------------------------------
 
     def forget(self):
-        """Empty the memory of imagined shots: after each decision, and when a match starts again."""
+        """Empty the memory of imagined shots."""
         self.memory = {}
         self.memory_battle = None
 
     def imagine(self, battle, actor_index, action, angle=None, power=None):
-        """imagine(), remembered for one decision. The rules have no chance in them, so the same
-        action with the same aim on the same battle always ends the same way: it is imagined once,
-        and when it is asked for again the result comes from the memory. The aim is first kept
-        inside the cannon's limits (as aim_cannon does), so power 104 and power 100 are one shot.
-        Shots imagined on another Battle object are never used."""
+        """imagine(), remembered for one decision (the memory is emptied for another Battle).
+
+        The aim is first clamped, as aim_cannon would, so power 104 and power 100 are one shot."""
         if battle is not self.memory_battle:
             self.forget()
             self.memory_battle = battle
@@ -6186,18 +5317,10 @@ class AIController:
         return self.memory[key]
 
     def thinking_ahead(self, battle):
-        """Imagine now, one shot per step, the shots the next decision on `battle` will ask for, so
-        they are in the memory when choose() asks. A generator: main.py runs a few steps in each
-        frame of the computer's pause, so the decision itself takes only a moment and the window
-        keeps answering. It rolls no dice and changes nothing else, so the decision is exactly the
-        one choose() would make without it.
+        """Generator: imagine, one shot per step, every shot the next choose() on `battle` may ask for.
 
-        The steps: the scan (an attack plan always starts with it); then every option the attack
-        plan could rate: the aims of the best targets it may choose from (and FALLBACK_AIM if there
-        are none), each living shooter, Attack and a special that fires, at the aim's power and, if
-        a Triple Volley or Airburst is ready, at both ends of the power error; then a Repair. The
-        dice decide which of these the decision really uses; the others cost only time in which
-        the computer was waiting anyway."""
+        It rolls no dice and changes nothing else, so the decision is exactly the same. main.py runs
+        a few steps per frame of the computer's pause; shots left unused cost only waiting time."""
         team = battle.teams[self.side]
         living = [i for i, c in enumerate(team.characters) if c.is_alive()]
         if battle.active_side != self.side or not battle.can_fire() or not living:
@@ -6231,8 +5354,7 @@ class AIController:
                    for i in living)
 
     def firing_actions(self, battle, index, use_specials):
-        """The actions that fire which slot `index` may choose: Attack, and its special if it fires
-        shells, specials are considered this turn and the special is ready."""
+        """The firing actions slot `index` may choose: Attack, plus its shell-firing special if usable."""
         actions = ["attack"]
         character = battle.teams[self.side].characters[index]
         if use_specials and character.SPECIAL_SHELLS > 0 and battle.why_not_allowed(index, "special") is None:
@@ -6244,12 +5366,10 @@ class AIController:
         return self.rng.sample(ARCHETYPES, size)
 
     def choose_layout(self):
-        """This AI's cover for a new battle (M3.4-B): a legal layout of MAX_BLOCKS blocks.
+        """A legal layout of MAX_BLOCKS blocks: the TOWER first, then random allowed slots.
 
-        It always builds a two-block tower on the slots next to its characters (TOWER),
-        where enemy shots come down on its front character, then puts each remaining
-        block on a random slot where a block is allowed (place_block asks layout_problem,
-        the same check as a player's click). It never looks at the enemy's cover.
+        The tower stands next to its characters, where enemy shots come down on its front
+        character. It never looks at the enemy's cover.
         """
         layout = ()
         for slot in TOWER:
@@ -6264,21 +5384,14 @@ class AIController:
     # ----- one turn ------------------------------------------------------------------
 
     def take_turn(self, battle):
-        """Choose and carry out this turn's action at once. Returns the Plan, or None if the
-        AI may not act now (not its turn, a shot in the air, or the game is over).
-
-        The tests and benchmarks use this. The game (main.py) calls choose() and carry_out()
-        separately instead: since M3.4-C it first shows the character running to the cannon,
-        and carries out a firing plan only when the character gets there."""
+        """choose() and carry_out() at once; returns the Plan, or None if the AI may not act now."""
         plan = self.choose(battle)
         if plan is None:
             return None
         return self.carry_out(battle, plan)
 
     def carry_out(self, battle, plan):
-        """Carry out a Plan from choose(): aim the cannon if the plan fires, then call
-        Battle.perform_action(), the method the ATTACK / DEFEND / SPECIAL buttons call.
-        Returns the plan, or None if the plan is no longer allowed (then nothing changes)."""
+        """Aim if the plan fires, then Battle.perform_action(); returns the plan, or None if refused."""
         if battle.why_not_allowed(plan.actor_index, plan.action) is not None:
             return None                          # not in play: choose() checked the plan
         if plan.fires_a_shot():
@@ -6296,24 +5409,21 @@ class AIController:
         if self.wants_to_defend(team):
             plan = self.defensive_plan(battle, use_specials)
             if battle.why_not_allowed(plan.actor_index, plan.action) is not None:
-                # M4.2-B: Defend is refused right after the team's own Defend (anti-stall).
+                # Defend is refused right after the team's own Defend (anti-stall).
                 # The AI never plans that itself; a new controller mid-match might.
                 plan = self.attack_plan(battle, use_specials)
         else:
             plan = self.attack_plan(battle, use_specials)
         if battle.why_not_allowed(plan.actor_index, plan.action) is not None:
             plan = self.safety_plan(battle)          # it should never be needed
-        self.forget()                                # M6.4: the memory served this decision only
+        self.forget()                                # the memory served this decision only
         return plan
 
     def safety_plan(self, battle):
-        """A plan the Battle is sure to accept, for when the chosen one was refused.
+        """A plan the Battle is sure to accept: Defend if allowed, else Attack at FALLBACK_AIM.
 
-        Defend by the first living character if Defend is allowed; otherwise (since M4.2-B the
-        anti-stall rule forbids a Defend right after the team's own Defend) a normal Attack
-        with FALLBACK_AIM by the first living character. Both are checked with
-        Battle.why_not_allowed; on our turn a living character may always Attack, so this
-        always finds a plan and the turn can't get stuck."""
+        On our turn a living character may always Attack, so a plan is always found and the
+        turn can't get stuck."""
         for index, character in enumerate(battle.teams[self.side].characters):
             if not character.is_alive():
                 continue
@@ -6328,11 +5438,7 @@ class AIController:
         return None                                   # not our turn after all (choose() checked)
 
     def wants_to_defend(self, team):
-        """Roll the dice for a defensive turn.
-
-        A character below half its HP makes defending more likely. Never two
-        defensive turns in a row, so the AI can't stall the game.
-        """
+        """Roll for a defensive turn: likelier when hurt, never two in a row (so it can't stall)."""
         if self.defended_last_turn:
             return False
         hurt = any(character.hp * 2 < character.max_hp for character in team.alive_characters())
@@ -6355,14 +5461,7 @@ class AIController:
         return Plan(weakest_index, "defend", reason=reason, defensive=True, goal="defend")
 
     def attack_plan(self, battle, use_specials):
-        """Pick a target (a character, or the cover in front of one), the character (and
-        Attack or a special that fires) to fire at it, then add the aiming error. A Repair or
-        (M6.3) a Field Dressing is chosen instead if it would be worth more.
-
-        M6.3: if a Triple Volley or Airburst could be fired this turn, every shooter is also tried
-        at the aims of up to EXTRA_AIMS more of the best targets, every option is rated by its
-        average over this AI's power error (option_value), and the best (shooter, action, aim) is
-        chosen. Otherwise only the chosen target's aim is tried, exactly as before."""
+        """A firing plan with aiming error added, or a Repair / Field Dressing if worth more."""
         team = battle.teams[self.side]
         living = [i for i, c in enumerate(team.characters) if c.is_alive()]
         scan = scan_aims(battle, living[0], self.imagine)
@@ -6376,7 +5475,7 @@ class AIController:
 
         aims = [(angle, power, description, goal)]
         spread_ready = self.spread_ready(battle, living)
-        if use_specials and spread_ready:                 # M6.3: a few more aims for the shells to try
+        if use_specials and spread_ready:                 # a few more aims for the shells to try
             for _, other_angle, other_power, other_description, other_goal in targets:
                 if len(aims) > EXTRA_AIMS:
                     break
@@ -6407,12 +5506,9 @@ class AIController:
         return self.with_aiming_error(plan)
 
     def option_value(self, battle, routes, index, action, angle, power, averaged):
-        """shot_value() of `action` by slot `index` fired at (angle, power), imagined on a copy.
+        """shot_value() of `action` by slot `index` at (angle, power); if `averaged`, over the power error.
 
-        averaged (M6.3, only when a Triple Volley or Airburst could be fired): the average at the
-        power itself and at the two ends of this AI's power error (the most its real shot can be
-        off), so an option that still does well when the aim is a little off is rated higher.
-        Three tries, not every power in between, keep the extra thinking time small."""
+        Averaging tries only the aim and the two ends of the error, to keep thinking time small."""
         if not averaged:
             trial, _ = self.imagine(battle, index, action, angle, power)
             return shot_value(battle, trial, self.side, routes)
@@ -6429,13 +5525,7 @@ class AIController:
         return self.rank_targets(battle, scan, find_routes(battle, battle.active_side, scan))
 
     def rank_targets(self, battle, scan, routes):
-        """Turn a scan into a list of targets, best first.
-
-        Returns [(expected score, angle, power, description, goal), ...] with one entry
-        for each different target: a character (or several) a shot hits, or the cover
-        in front of a character. Shots that help with neither are left out. For each
-        target the aim with the best expected score is kept (see expected_score).
-        """
+        """One (expected score, angle, power, description, goal) per target in the scan, best first."""
         side = battle.active_side
         scores, labels = {}, {}
         for angle, power, trial, events in scan:
@@ -6452,11 +5542,10 @@ class AIController:
         return sorted(best.values(), key=lambda target: target[0], reverse=True)
 
     def expected_score(self, scores, angle, power):
-        """The average score of the scanned aims this AI may really fire when it aims at
-        (angle, power): the same angle, with every scanned power within its power error
-        (clamped to the cannon's limits, like the error itself). Aims that weren't scanned
-        land on our own half and score 0. So a wide gap scores higher than a narrow one,
-        and the less accurate the AI, the more it values wide targets such as cover."""
+        """The average score of the scanned powers within this AI's power error of (angle, power).
+
+        Unscanned aims landed on our own half and score 0. So a wide gap beats a narrow one, and
+        the less accurate the AI, the more it values wide targets such as cover."""
         steps = self.settings["power_error"] // SCAN_POWER_STEP
         values = [scores.get((angle, clamp(power + k * SCAN_POWER_STEP, MIN_POWER, MAX_POWER)), 0.0)
                   for k in range(-steps, steps + 1)]
@@ -6475,9 +5564,9 @@ class AIController:
         return None
 
     def heal_plan(self, battle):
-        """A Field Dressing by a living Medic whose special is ready (M6.3), or None. Its score is
-        heal_value() of the HP it would really restore, to the same target the heal will choose
-        (Medic.heal_target). With nobody hurt the special is refused, so this is None."""
+        """A Field Dressing by a ready Medic, scored by heal_value() of its real heal, or None.
+
+        With nobody hurt the special is refused, so heal_target() never returns None here."""
         team = battle.teams[self.side]
         for index, character in enumerate(team.characters):
             if isinstance(character, Medic) and battle.why_not_allowed(index, "special") is None:
@@ -6495,28 +5584,24 @@ class AIController:
         return plan
 ```
 
-### B.6 `animation.py` (130 lines)
+### B.6 `animation.py` (113 lines)
 
 ```python
-"""The run to the cannon (M3.4-C): an attacking character runs to its team's cannon, fires
-it and runs back. This is a visual effect only.
+"""The run to the cannon: an attacking character runs to its team's cannon, fires and runs back.
 
-Each team has one shared cannon. When a character attacks (ATTACK, or a special that fires:
-Power Shot, Triple Volley, Airburst), main.py does not fire straight away. A CannonRun goes through four states:
+A visual effect only. For an attack (ATTACK, or a special that fires) main.py doesn't fire at
+once; a CannonRun goes through four states:
 
     IDLE -> RUN_TO_CANNON -> FIRE -> RETURN_TO_SLOT -> IDLE
 
-step() advances the run one frame and returns True on exactly one frame: the one on which
-the character reaches the cannon. main.py fires the real shot then, with Battle.perform_action(),
-so the shot is fired once, at the moment it is drawn leaving the cannon.
+step() returns True on exactly one frame, when the character reaches the cannon; main.py fires
+the real shot then (Battle.perform_action()), so it is fired once, as it is drawn leaving the cannon.
 
-A CannonRun never touches the Battle. The Battle keeps every character in its slot, so hit
-boxes, collisions, damage and turns never depend on where the runner is drawn. The Battle
-also still decides when the turn ends: when the shot lands. While a run is going, main.py
-ignores combat input and the computer waits.
+A CannonRun never touches the Battle: every character stays in its slot there, so hit boxes,
+damage and turns never depend on where the runner is drawn, and the turn still ends when the shot
+lands. While a run is going, main.py ignores combat input and the computer waits.
 
-Like the rule modules, this file uses only the Python standard library (no Pygame), so it
-can be tested without opening a window.
+Standard library only (no Pygame), so it can be tested without a window.
 """
 from battle import CANNON_PIVOT, direction
 
@@ -6540,16 +5625,12 @@ def firing_x(side):
 
 
 def fires_the_cannon(character, action):
-    """True if `action` by `character` fires the team's cannon: every Attack, and a special that
-    fires shells (M6.3: the role's SPECIAL_SHELLS, so Power Shot, Triple Volley and Airburst).
-    Defend, Rally, Repair and Field Dressing fire nothing, so they happen at once."""
+    """True if `action` fires the cannon: every Attack, and a special with SPECIAL_SHELLS > 0."""
     return action == "attack" or (action == "special" and character.SPECIAL_SHELLS > 0)
 
 
 class PendingShot:
-    """An attack waiting for its character to reach the cannon. It is kept exactly as it was
-    asked for: the side and slot of the character, "attack" or "special", the aim at that
-    moment, and the computer's Plan if the computer chose it (None for a person)."""
+    """An attack waiting for its character to reach the cannon, with the aim chosen at that moment."""
 
     def __init__(self, side, actor_index, action, angle, power, plan=None):
         self.side = side
@@ -6561,17 +5642,13 @@ class PendingShot:
 
 
 class CannonRun:
-    """Where the attacking character is drawn while it runs to the cannon and back.
-
-    It only counts frames: the state, the frames spent in it, and the pending shot.
-    """
+    """Where the attacking character is drawn during its run; it only counts frames."""
 
     def __init__(self):
         self.cancel()
 
     def cancel(self):
-        """Stop at once and forget the shot (a rematch, new teams, the game closing).
-        Nothing is fired: a shot that was already fired belongs to the Battle."""
+        """Stop at once and drop the pending shot; a shot already fired stays with the Battle."""
         self.state = IDLE
         self.shot = None
         self.frame = 0           # frames spent in the current state
@@ -6582,8 +5659,7 @@ class CannonRun:
         return self.state != IDLE
 
     def start(self, shot, slot_x):
-        """Send the character of `shot` (a PendingShot) from its slot, centre x `slot_x`,
-        toward its cannon. main.py checks is_busy() first, so only one run goes at a time."""
+        """Start the run of `shot`'s character (a PendingShot) from its slot at centre x `slot_x`."""
         if self.is_busy():
             raise RuntimeError("a character is already running to the cannon")
         self.state = RUN_TO_CANNON
@@ -6593,8 +5669,7 @@ class CannonRun:
         self.cannon_x = firing_x(shot.side)
 
     def step(self):
-        """Advance one frame. Returns True only on the frame the character reaches the
-        cannon: main.py fires the shot on that frame, while the FIRE pose starts."""
+        """Advance one frame. Returns True only on the frame the character reaches the cannon."""
         if self.state == IDLE:
             return False
         self.frame += 1
@@ -6608,13 +5683,11 @@ class CannonRun:
         return False
 
     def moves(self, side, index):
-        """True if the character in slot `index` of `side` is the runner, so it is drawn at
-        actor_x() instead of in its slot."""
+        """True if the character in slot `index` of `side` is the runner (drawn at actor_x())."""
         return self.is_busy() and (self.shot.side, self.shot.actor_index) == (side, index)
 
     def actor_x(self):
-        """Centre x at which to draw the runner now: a straight line between its slot and
-        the firing spot, covered at an even speed."""
+        """The runner's centre x now: an even-speed line between its slot and the firing spot."""
         if self.state == RUN_TO_CANNON:
             return self.slot_x + (self.cannon_x - self.slot_x) * self.frame / RUN_FRAMES
         if self.state == FIRE:
@@ -6624,25 +5697,20 @@ class CannonRun:
         return self.slot_x
 
     def facing(self):
-        """+1 to look right, -1 to look left: toward the cannon while running there and
-        firing (which is also toward the enemy), toward its slot on the way back."""
+        """+1 to face right, -1 left: toward the cannon, and back toward the slot while returning."""
         toward_cannon = direction(self.shot.side)
         return -toward_cannon if self.state == RETURN_TO_SLOT else toward_cannon
 ```
 
-### B.7 `battle_feedback.py` (309 lines)
+### B.7 `battle_feedback.py` (273 lines)
 
 ```python
-"""Convert Battle events into battle-log text and the previous-shot display."""
+"""Convert Battle events into log text (screen and match log), shot summaries and the last-shot line."""
 from battle import other_side
 
 
-# M6.2: the result of a shot, by where it landed (the "kind" of Battle's explosion event).
-IMPACT_TITLES = {
-    "character": "DIRECT HIT",
-    "block": "COVER HIT",
-    "ground": "GROUND IMPACT",
-}
+# The result of a shot, by where it landed (the "kind" of Battle's explosion event).
+IMPACT_TITLES = {"character": "DIRECT HIT", "block": "COVER HIT", "ground": "GROUND IMPACT"}
 
 LANDING_WORDS = (
     ("character", "direct"),
@@ -6653,13 +5721,12 @@ LANDING_WORDS = (
 
 
 def person(name, role=None):
-    """M6.5-R1: a character in the screen's log: "AI87 (Knight)", or just "Knight" for an unnamed one."""
+    """A character in the screen's log: "AI87 (Knight)", or just the name if unnamed or role is None."""
     return name if role is None or name == role else f"{name} ({role})"
 
 
 def describe_event(event):
-    """Turn one battle event into combat-log lines (an empty list if it isn't worth logging).
-    M6.5-R1: a named character is shown with its role, e.g. "RIGHT AI87 (Knight) attacks."."""
+    """The screen's combat-log lines for one battle event (an empty list if it isn't worth logging)."""
     kind = event["type"]
     who_ = person(event["name"], event.get("role")) if "name" in event else None
     if kind == "action" and event["action"] != "special":
@@ -6667,7 +5734,8 @@ def describe_event(event):
         return [f"{event['side'].upper()} {who_} {verb}."]
     if kind == "special":
         message = event["message"]
-        if "role" in event and message.startswith(event["name"]):   # "AI19 uses ..." -> "AI19 (Archer) uses ..."
+        # "AI19 uses ..." -> "AI19 (Archer) uses ..."
+        if "role" in event and message.startswith(event["name"]):
             message = person(event["name"], event["role"]) + message[len(event["name"]):]
         return [f"{event['side'].upper()} {message}"]
     if kind == "explosion":
@@ -6703,17 +5771,11 @@ def describe_event(event):
     if kind == "invalid":
         return [f"Not allowed: {event['reason']}."]
     if kind == "guard_granted":
-        return [
-            f"{event['side'].upper()} {who_}: Guarded Strike next turn (+25% ATK)."
-        ]
+        return [f"{event['side'].upper()} {who_}: Guarded Strike next turn (+25% ATK)."]
     if kind == "guard_used":
-        return [
-            f"{event['side'].upper()} {who_} uses Guarded Strike: ATK x1.25."
-        ]
+        return [f"{event['side'].upper()} {who_} uses Guarded Strike: ATK x1.25."]
     if kind == "guard_expired":
-        return [
-            f"{event['side'].upper()} {who_}'s Guarded Strike expired unused."
-        ]
+        return [f"{event['side'].upper()} {who_}'s Guarded Strike expired unused."]
     if kind == "game_over":
         lines = []
         if event["reason"] == "timeout":
@@ -6721,11 +5783,11 @@ def describe_event(event):
         if event["winner"] == "draw":
             return lines + ["It's a draw!"]
         return lines + [f"{event['winner'].upper()} wins!"]
-    return []  # "fire" and "turn" are shown by the HUD instead
+    return []  # the HUD shows "fire" and "turn"; the "special" line covers "heal" and "repair"
 
 
 def display_name(name, role):
-    """M6.5: a character as people see it: "Sir Bob (Knight)", or just "Knight" for an unnamed one."""
+    """A character as people see it: "Sir Bob (Knight)", or just "Knight" for an unnamed one."""
     return name if name == role else f"{name} ({role})"
 
 
@@ -6743,9 +5805,7 @@ def character_line(slot, character):
 
 
 def match_header_lines(battle, mode, players, aim_mode, rematch=False):
-    """M6.5: the first lines of a match log: the mode and difficulty (`mode`, e.g. "Player vs AI,
-    computer Normal"), who plays each side (`players`: side -> "player", "computer"...), the aim
-    style, each team's characters with their names, roles and starting numbers, and its cover."""
+    """The match log's first lines: mode, players, aim style, and each team's characters and cover."""
     size = len(battle.teams["left"].characters)
     lines = ["Castle Siege match log",
              f"Match: {'rematch with the same teams and cover' if rematch else 'new teams'}",
@@ -6763,9 +5823,7 @@ def match_header_lines(battle, mode, players, aim_mode, rematch=False):
 
 
 def log_lines(event):
-    """M6.5: the match-log lines for one battle event (more detail than describe_event, which the
-    screen's short log uses): the aim of each shot, who was hit and the HP left, every EXP award
-    and promotion, healing, repairs, turns and the result."""
+    """The match-log lines for one battle event, with more detail than the screen's describe_event."""
     kind = event["type"]
     if kind == "action":
         if event["action"] == "special":
@@ -6830,10 +5888,9 @@ def log_lines(event):
 
 
 def impact_summary(event, destroyed=0):
-    """One short line on what a shot did (M6.2), from its "explosion" or "miss" event: where it
-    landed (DIRECT HIT, COVER HIT, GROUND IMPACT or OUT OF FIELD), then what that did. Several hurt
-    characters are only counted here; the log names them. `destroyed`: blocks the shot destroyed
-    (the event only counts the blocks it reached), so "block destroyed, Archer shielded" can be said."""
+    """One short line on what a shot did, from its "explosion" or "miss" event.
+
+    `destroyed` is given separately, because the event counts only the blocks the shot reached."""
     if event["type"] == "miss":
         return "OUT OF FIELD · no damage"
     parts = []
@@ -6842,10 +5899,7 @@ def impact_summary(event, destroyed=0):
     hits = event["characters_hit"]
     if len(hits) == 1:
         hit = hits[0]
-        parts.append(
-            f"{hit['name']} -{hit['damage']} HP"
-            + (", defeated" if hit["defeated"] else "")
-        )
+        parts.append(f"{hit['name']} -{hit['damage']} HP" + (", defeated" if hit["defeated"] else ""))
     elif hits:
         defeated = sum(1 for hit in hits if hit["defeated"])
         parts.append(
@@ -6854,25 +5908,19 @@ def impact_summary(event, destroyed=0):
         )
     covered = event["covered"]
     if covered:
-        parts.append(
-            f"{covered[0]} shielded"
-            if len(covered) == 1
-            else f"{len(covered)} shielded"
-        )
+        parts.append(f"{covered[0]} shielded" if len(covered) == 1 else f"{len(covered)} shielded")
     if not parts and event["blocks_hit"]:  # only cover was hit: how much in all
         blocks = event["blocks_hit"]
-        parts.append(
-            f"{blocks} block{'s' if blocks > 1 else ''}, -{event['damage']} HP"
-        )
+        parts.append(f"{blocks} block{'s' if blocks > 1 else ''}, -{event['damage']} HP")
     return f"{IMPACT_TITLES[event['kind']]} · {', '.join(parts) or 'no damage'}"
 
 
 def attack_summary(events, destroyed=0, name=None):
-    """The short result of a whole attack (M6.3), from the "explosion" and "miss" events of its shells.
-    A one-shell attack (name None) reads as before (impact_summary). For a Triple Volley or Airburst
-    (name: "TRIPLE VOLLEY" or "AIRBURST"): where its shells landed, then what they did together: each
-    hurt character's total, who was shielded and never hit, and the blocks destroyed (or else the
-    damage to the cover). `destroyed`: the blocks the whole attack destroyed."""
+    """The short result of a whole attack, from its shells' "explosion" and "miss" events.
+
+    One shell (name None) reads like impact_summary. A multi-shell special gives where the shells
+    landed, each hurt character's total, who was shielded and never hit, and the blocks destroyed;
+    if none of that applies, the total damage to the cover."""
     if name is None:
         return impact_summary(events[-1], destroyed)
     places = landing_places(events)
@@ -6882,13 +5930,8 @@ def attack_summary(events, destroyed=0, name=None):
             damage[hit["name"]] = damage.get(hit["name"], 0) + hit["damage"]
             if hit["defeated"]:
                 defeated.add(hit["name"])
-    parts = [
-        f"{who} -{hp} HP" + (", defeated" if who in defeated else "")
-        for who, hp in damage.items()
-    ]
-    shielded = [
-        who for event in events for who in event.get("covered", ()) if who not in damage
-    ]
+    parts = [f"{who} -{hp} HP" + (", defeated" if who in defeated else "") for who, hp in damage.items()]
+    shielded = [who for event in events for who in event.get("covered", ()) if who not in damage]
     if shielded:
         parts.append(f"{', '.join(dict.fromkeys(shielded))} shielded")
     if destroyed:
@@ -6900,20 +5943,15 @@ def attack_summary(events, destroyed=0, name=None):
 
 
 def landing_places(events):
-    """Where the shells of one attack landed, counted (M6.3), from their "explosion" and "miss"
-    events: "2 direct, 1 out". (M6.4: the last-shot line uses it too.)"""
+    """Where an attack's shells landed, counted, e.g. "2 direct, 1 out"."""
     landed = ["out" if event["type"] == "miss" else event["kind"] for event in events]
-    return ", ".join(
-        f"{landed.count(kind)} {word}" for kind, word in LANDING_WORDS if kind in landed
-    )
+    return ", ".join(f"{landed.count(kind)} {word}" for kind, word in LANDING_WORDS if kind in landed)
 
 
 class ShotRecord:
-    """M6.4: one team's last shot that has landed, so that team can see it on its next turn.
+    """One team's last landed shot, shown to that team on its next turn.
 
-    It keeps the aim the shot was fired with (the cannon's own aim: for a Triple Volley or an
-    Airburst, the aim of the center shell) and the "explosion" and "miss" events of its shells.
-    It is only read: nothing is aimed or fired from it.
+    It keeps the cannon's aim (for a multi-shell special, the center shell's) and where each shell landed.
     """
 
     def __init__(self, side, angle, power):
@@ -6923,8 +5961,7 @@ class ShotRecord:
         self.landings = []  # the "explosion" and "miss" events of its shells, in landing order
 
     def text(self):
-        """The panel line, e.g. "Last shot · 45° / 83 · COVER HIT". With several shells: where
-        they landed, counted ("2 direct, 1 ground")."""
+        """The panel line, e.g. "Last shot · 45° / 83 · COVER HIT"."""
         if len(self.landings) == 1:
             landing = self.landings[0]
             if landing["type"] == "miss":
@@ -6936,15 +5973,14 @@ class ShotRecord:
         return f"Last shot · {self.angle}° / {self.power} · {result}"
 
     def mark(self):
-        """Where the center shell landed (Battle marks that shell's event), or None: that shell
-        left the field (words only), or no landing is known to be the center shell's."""
+        """(x, y) where the center shell landed, or None if it left the field or isn't known."""
         for landing in self.landings:
             if landing.get("center") and landing["type"] == "explosion":
                 return landing["x"], landing["y"]
         return None
 ```
 
-### B.8 `setup_choices.py` (169 lines)
+### B.8 `setup_choices.py` (148 lines)
 
 ```python
 """Keep the roster and cover choices made before a Castle Siege match."""
@@ -6952,16 +5988,15 @@ from battle import MAX_TEAM_SIZE
 from castle import DEFAULT_LAYOUT, layout_problem, place_block, remove_block
 from characters import ARCHETYPES
 
-DEFAULT_TEAM_SIZE = 3  # M6.5: 3 v 3 unless the players choose 1 v 1 or 2 v 2
-# M6.5: a character's name. Letters, digits, spaces and the printable ASCII signs only: the game's
+DEFAULT_TEAM_SIZE = 3  # 3 v 3 unless the players choose 1 v 1 or 2 v 2
+# A character's name. Letters, digits, spaces and the printable ASCII signs only: the game's
 # font has no other characters (so a name typed with a Chinese input method is not taken).
 MAX_NAME_LENGTH = 12
 ROLE_NAMES = {role.__name__.casefold() for role in ARCHETYPES}
 
 
 def clean_name(text):
-    """`text` as a name: printable ASCII only, spaces at the ends removed, runs of spaces made
-    one, at most MAX_NAME_LENGTH characters. May return "" (then the role's name is used)."""
+    """`text` cleaned into a name: printable ASCII, single spaces, at most MAX_NAME_LENGTH (may be "")."""
     kept = "".join(c for c in text if " " <= c <= "~")
     return " ".join(kept.split())[:MAX_NAME_LENGTH].strip()
 
@@ -6971,25 +6006,18 @@ def ai_names(count, rng):
     return [f"AI{number:02d}" for number in rng.sample(range(100), count)]
 
 
-AIM_MODES = (
-    "classic",
-    "reflex",
-)  # M6.1: how a person aims (Reflex Aim is experimental)
+AIM_MODES = ("classic", "reflex")  # how a person aims (Reflex Aim is experimental)
 
-# M6.2: two cover layouts to start from. Both are legal, both use 6 blocks, both stay editable.
+# Two cover layouts to start from. Both are legal, both use 6 blocks, both stay editable.
 COVER_PRESETS = {"Inner Wall": (0, 1, 2, 3, 4, 5), "Outer Wall": (0, 1, 2, 3, 6, 7)}
-PRESET_NOTES = {
-    "Inner Wall": "High wall near the team",
-    "Outer Wall": "High wall near the cannon",
-}
+PRESET_NOTES = {"Inner Wall": "High wall near the team", "Outer Wall": "High wall near the cannon"}
 
 
 class TeamSelection:
-    """The choices made on the team-selection screen. (No drawing happens here.)
+    """The choices made on the team-selection screen.
 
-    Each team picks `team_size` different roles. The order of the picks is the
-    slot order: the first pick stands at the front, behind the team's cover. Against the
-    computer (vs_ai) only the LEFT team is picked here; the AI builds its own.
+    Pick order is slot order (the first pick stands at the front). Against the computer (vs_ai)
+    only LEFT is picked here; the AI picks its own team.
     """
 
     def __init__(self):
@@ -6997,19 +6025,15 @@ class TeamSelection:
         self.difficulty = "normal"
         self.team_size = DEFAULT_TEAM_SIZE
         self.picks = {"left": [], "right": []}
-        self.names = {"left": {}, "right": {}}  # M6.5: role -> the name a player gave it
-        self.aim_mode = (
-            "classic"  # M6.1: "classic" (arrow keys) or "reflex" (the barrel swings)
-        )
+        self.names = {"left": {}, "right": {}}  # role -> the name a player gave it
+        self.aim_mode = "classic"  # "classic" (arrow keys) or "reflex" (the barrel swings)
 
     def set_mode(self, vs_ai):
         self.vs_ai = vs_ai
 
     def set_aim_mode(self, aim_mode):
         if aim_mode not in AIM_MODES:
-            raise ValueError(
-                f"the aim mode must be one of {AIM_MODES}, not {aim_mode!r}"
-            )
+            raise ValueError(f"the aim mode must be one of {AIM_MODES}, not {aim_mode!r}")
         self.aim_mode = aim_mode
 
     def set_team_size(self, size):
@@ -7030,10 +6054,10 @@ class TeamSelection:
         return [self.name_of(side, role) for role in self.picks[side]]
 
     def set_name(self, side, role, text):
-        """Name `side`'s picked `role` (M6.5). Returns None, or why the name is refused.
+        """Name `side`'s picked `role`. Returns None, or why the name is refused.
 
-        The text is cleaned (clean_name); an empty name gives the role's own name back. A name
-        can't be another role's name (a Knight called "Archer" would mislead), nor a teammate's."""
+        An empty name means the role's own name. Another role's name (a Knight called "Archer"
+        would mislead) or a teammate's is refused."""
         name = clean_name(text)
         if not name or name.casefold() == role.__name__.casefold():
             self.names[side].pop(role, None)
@@ -7047,17 +6071,13 @@ class TeamSelection:
         return None
 
     def toggle(self, side, role):
-        """Add `role` to the team, or remove it if it is already there.
-
-        Returns None, or a message if the pick is refused (the team is full, or it
-        is the computer's team). A role can't be picked twice, so there are never duplicates.
-        """
+        """Add or remove `role` from `side`'s picks; returns None, or why the pick is refused."""
         if side == "right" and self.vs_ai:
             return "The computer picks the RIGHT team when the battle starts."
         picks = self.picks[side]
         if role in picks:
             picks.remove(role)
-            self.names[side].pop(role, None)  # M6.5: picked again, it starts with its role's name
+            self.names[side].pop(role, None)  # picked again, it starts with its role's name
             return None
         if len(picks) >= self.team_size:
             return (
@@ -7078,21 +6098,17 @@ class TeamSelection:
 
 
 class CoverSetup:
-    """The cover layouts chosen on the placement screens (no drawing happens here).
+    """The cover layouts chosen on the placement screens; castle's functions keep them legal.
 
-    Each side keeps its own layout: a tuple of slot numbers, so the two sides can never
-    share one list. Both start as DEFAULT_LAYOUT. Clicks go through castle.place_block()
-    and castle.remove_block(), which check with castle.layout_problem(), so a layout
-    stays legal and no rule is repeated here. Cover slots never depend on the team size
-    or roles (no character stands on one), so the layouts are kept when teams change.
+    Layouts are tuples, so the two sides never share a list. No character stands on a cover slot,
+    so the layouts are kept when the teams change.
     """
 
     def __init__(self):
         self.layouts = {"left": DEFAULT_LAYOUT, "right": DEFAULT_LAYOUT}
 
     def click_slot(self, side, slot):
-        """A click on cover slot `slot` of `side`: place a block on an empty slot, or remove
-        the block on an occupied one. Returns a short message for the status line."""
+        """Place a block on an empty slot or remove the one there; returns a status-line message."""
         layout = self.layouts[side]
         if slot in layout:
             self.layouts[side], removed = remove_block(layout, slot)
@@ -7108,8 +6124,7 @@ class CoverSetup:
         return "Block placed."
 
     def apply_preset(self, side, name):
-        """Give `side` one of the COVER_PRESETS (M6.2). It is checked with layout_problem() like
-        any layout, and it stays editable slot by slot. Returns a short message."""
+        """Give `side` a cover preset (checked like any layout, then editable); returns a message."""
         layout = COVER_PRESETS[name]
         problem = layout_problem(layout)
         if problem is not None:  # both presets are legal; this is a safety net
@@ -7118,16 +6133,13 @@ class CoverSetup:
         return f"{name} ({PRESET_NOTES[name]}). Click blocks to change it."
 ```
 
-### B.9 `match_log.py` (89 lines)
+### B.9 `match_log.py` (81 lines)
 
 ```python
-"""M6.5: a plain-text log file for each real match, with a time stamp on every line.
+"""A plain-text log file for each real match, with a time stamp on every line.
 
-Only main.py's Game uses this, with the events of the match being played: the rules (battle.py)
-never touch files, and the computer's imagined shots (ai.py, on copies of the Battle) never reach
-a log. The files go in LOG_FOLDER, the "logs" folder next to this file, whatever folder the game
-is started from. A file that can't be written never stops the game: the log just ends, and
-`problem` says why.
+Only main.py's Game writes logs: the rules and the AI's imagined shots never reach a file.
+A file error never stops the game: the log just ends and `problem` says why.
 """
 import datetime
 from pathlib import Path
@@ -7137,11 +6149,7 @@ STAMP = "%Y-%m-%d %H:%M:%S"
 
 
 class MatchLog:
-    """One match's log file. start() creates it; write() adds lines; close() ends it.
-
-    folder: where the file goes (created if missing). clock: gives the time of each line (the
-    tests pass a fixed one).
-    """
+    """One match's log file: start() creates it, write() adds lines, close() ends it."""
 
     def __init__(self, folder=LOG_FOLDER, clock=datetime.datetime.now):
         self.folder = Path(folder)
@@ -7156,8 +6164,7 @@ class MatchLog:
         return self._file is not None
 
     def start(self, lines):
-        """Create a new file named after the time, e.g. match_2026-11-28_15-07-42.txt (with _2, _3
-        if a match already started in that second), and write `lines`. Returns True if it worked."""
+        """Create a file named after the time (_2, _3... if taken) and write `lines`; True if it worked."""
         try:
             self.folder.mkdir(parents=True, exist_ok=True)
             base = self.clock().strftime("match_%Y-%m-%d_%H-%M-%S")
@@ -7212,27 +6219,23 @@ class MatchLog:
         self._file = None
 ```
 
-### B.10 `reflex_aim.py` (62 lines)
+### B.10 `reflex_aim.py` (56 lines)
 
 ```python
-"""Reflex Aim (M6.1, an experimental prototype): the cannon's angle swings by itself.
+"""Reflex Aim (an experimental prototype): the cannon's angle swings by itself.
 
-In Classic Aim a person sets the angle with the arrow keys. In Reflex Aim the barrel swings
-up and down between two limits, and the person times the shot: ATTACK or SPACE locks the
-angle shown at that moment. Power is still set with the arrow keys. The computer opponent
-never uses this: it keeps its own aim search (ai.py).
+Instead of setting the angle with the arrow keys, the person times the shot: the barrel swings
+between two limits and ATTACK or SPACE locks the angle shown. Power still uses the arrow keys.
+The computer never uses this; it keeps its own aim search (ai.py).
 
-An AimSwing only counts frames. The angle on each frame follows a cosine, so the barrel
-slows down into each limit, turns round and speeds up again, like a pendulum: there is no
-jump and no sudden change of speed at either end. The motion is the same every time (no
-randomness), one frame per step at 60 FPS, like the shot's flight in battle.py.
+The angle follows a cosine, so the barrel slows into each limit and turns like a pendulum, with
+no jump or sudden change of speed. It is deterministic, one frame per step at 60 FPS.
 
-main.py steps the active team's swing once per frame while that team may act, and turns
-the real cannon to angle() with the cannon's own methods. While the controls are locked
-(a run to the cannon, a shot in the air, the computer's turn, the game over), main.py does
-not step it, so the barrel stays at the locked angle until that team's next turn.
+main.py steps the active team's swing once per frame while that team may act. While the controls
+are locked (a run to the cannon, a shot in the air, the computer's turn, game over) it is not
+stepped, so the barrel stays at the locked angle until that team's next turn.
 
-Like the rule modules, this file uses only the Python standard library (no Pygame).
+Standard library only (no Pygame).
 """
 import math
 
@@ -7244,11 +6247,9 @@ SWING_PERIOD_FRAMES = 180    # one full swing, up and back down: 3 s at 60 FPS
 
 
 class AimSwing:
-    """The swinging angle of one team's cannon.
+    """The swinging angle of one team's cannon (limits in degrees, period in frames).
 
-    low, high: the limits in degrees (inside the cannon's own MIN_ANGLE..MAX_ANGLE).
-    period: frames for one full swing, low -> high -> low. It must be even, so the swing
-    is exactly at `high` on one frame (half way).
+    The period must be even, so the swing is exactly at `high` on one frame (half way).
     """
 
     def __init__(self, low=SWING_LOW, high=SWING_HIGH, period=SWING_PERIOD_FRAMES):
@@ -7262,7 +6263,7 @@ class AimSwing:
         self.reset()
 
     def reset(self):
-        """Back to the start of a swing: at `low`, about to rise (a new match or a rematch)."""
+        """Back to the start of a swing: at `low`, about to rise."""
         self.frame = 0
 
     def step(self):
@@ -7279,19 +6280,13 @@ class AimSwing:
         return round(self.exact_angle())
 ```
 
-### B.11 `drawing.py` (713 lines)
+### B.11 `drawing.py` (686 lines)
 
 ```python
 """Shared look of the Castle Siege screens: colours, text, character figures and buttons.
 
-Moved out of main.py unchanged in M3.4-B, so main.py can stay focused on the screens and
-their input. M3.4-C added the running and firing poses; M4.1 the cracked and destroyed
-blocks, HP-bar colours, outlined text and button hover. M6.2 added the Reflex swing gauge, the
-path dots, the studio seal, the role portraits, contact shadows, chipped blocks and button
-notes. M6.3 added the Gunner, Bombardier and Medic figures and portraits, the small card
-portraits, the three-line / five-line special icons, the marked Airburst shell and its split
-flash. Everything here only draws: nothing changes a rule. Uses Pygame, so (like main.py) it is
-not imported by the game-rule modules.
+Kept out of main.py. It only draws and changes no rule; it uses Pygame, so the game-rule
+modules don't import it.
 """
 import math
 from pathlib import Path
@@ -7301,7 +6296,7 @@ import pygame
 from characters import Archer, Bombardier, Engineer, Gunner, Knight, Medic
 
 SKY_COLOR = (160, 205, 235)
-GROUND_COLOR = (66, 58, 44)           # M6.2: dark soil under the grass line (was green)
+GROUND_COLOR = (66, 58, 44)           # dark soil under the grass line
 MENU_COLOR = (225, 232, 240)
 PANEL_COLOR = (21, 30, 39)
 PANEL_EDGE = (67, 86, 99)
@@ -7324,16 +6319,15 @@ HOOD = (60, 130, 60)
 DEFEATED_COLOR = (120, 120, 120)
 DEFEND_COLOR = (90, 170, 255)
 GUARD_COLOR = (30, 110, 235)       # Cover Guard: outline on the blocks and the GUARDED badge
-COOLDOWN_COLOR = (255, 225, 120)  # these two are drawn on the green ground strip
+COOLDOWN_COLOR = (255, 225, 120)  # these two are drawn on the dark ground strip
 READY_COLOR = (235, 240, 235)
 BUTTON_COLOR = (70, 95, 130)
 BUTTON_CHOSEN = (225, 170, 40)
 BUTTON_OFF = (95, 98, 105)
 OPEN_SLOT_COLOR = (226, 240, 252)   # an empty cover slot that can take a block
-FLASH_COLOR = (255, 236, 120)       # the muzzle flash (M3.4-C): a yellow centre ...
+FLASH_COLOR = (255, 236, 120)       # the muzzle flash: a yellow centre ...
 FLASH_EDGE = (255, 150, 40)         # ... with an orange edge
 RUN_LIFT = 6                        # a running figure is drawn this much higher, so its legs show
-# M4.1 (cosmetic only).
 LABEL_COLORS = {"left": (30, 60, 150), "right": (150, 40, 30)}   # names on the sky: darker, easier to read
 HP_GOOD, HP_HURT, HP_LOW = (60, 190, 70), (230, 150, 40), (215, 50, 40)   # HP bar: > 1/2, > 1/4, the rest
 BUTTON_HOVER = (95, 125, 170)       # a button under the mouse is a little lighter
@@ -7347,21 +6341,19 @@ DAMAGE_COLOR = (200, 30, 30)        # floating damage numbers
 DRAW_COLOR = (150, 120, 50)         # the result banner of a draw (a win uses the winner's colour)
 # Crack lines inside a 32 px block: the first appears below 80 % HP, the second below 40 %.
 CRACKS = (((8, 4), (15, 14), (11, 24)), ((24, 6), (19, 17), (26, 28)))
-# M4.2-A (drawing only). The battlefield background: a sky that lightens toward the horizon,
-# pale far hills with two distant castles, nearer green hills, the ground and each team's flag.
+# The battlefield background (see make_background).
 SKY_TOP, SKY_HORIZON = (112, 164, 218), (196, 225, 242)
 CLOUD_COLOR = (255, 255, 255, 70)     # see-through
 HILL_FAR, CASTLE_FAR = (172, 198, 216), (158, 184, 206)   # pale: far away, not part of the battle
 HILL_NEAR = (118, 152, 112)
 GRASS_EDGE = (128, 176, 92)           # the lighter top line of the ground
-# Team emblems, so the teams differ by shape as well as colour: LEFT a circle, RIGHT a diamond.
+# Team emblems (see draw_emblem).
 EMBLEM_COLOR = (255, 255, 255)
 EMBLEM_Y = 19                          # the emblem's centre, from the top of a figure's 28 x 44 box
 PLATE_COLOR = (255, 255, 255, 224)    # the see-through plate behind each name and HP bar
 VALLEY_ART = Path(__file__).resolve().parent / "assets" / "siege-valley.jpg"
-GUARD_STRIKE_COLOR = (235, 170, 20)   # M4.2-B: the Guarded Strike mark and its "+25%"
+GUARD_STRIKE_COLOR = (235, 170, 20)   # the Guarded Strike mark and its "+25%"
 EXPIRED_COLOR = (105, 112, 124)       # the "expired" word when an unused Guarded Strike is lost
-# M6.2 (drawing only).
 OUTLINE = TEXT_COLOR                  # the one dark outline every foreground object uses
 STONE_LAYER = (98, 90, 74)            # the narrow stony band just under the ground line
 DEPTH_SHADE = (16, 24, 34)            # darkens the scenery behind the characters and the cover
@@ -7373,7 +6365,6 @@ CLOTH = (86, 98, 116)                 # a portrait's neutral clothes (the team s
 SEAL_EDGE = (170, 124, 52)            # the darker rim of the studio's gold seal
 INTRO_COLOR = (12, 22, 40)            # the studio intro's deep blue
 PATH_DOT = (250, 250, 245)            # Classic Aim's path dots
-# M6.3 (drawing only): the three new roles, the Airburst shell and the heal number.
 GUNNER_CAP = (70, 78, 52)             # the Gunner's flat cap
 LEATHER = (120, 78, 44)               # the Bombardier's leather cap
 BOMB_COLOR = (44, 44, 52)             # the split bomb on the Bombardier's back (and the Airburst shell)
@@ -7384,10 +6375,7 @@ CARD_PORTRAIT_SIZE = (66, 55)         # the small portrait on a selection card
 
 
 def block_color(side, hp, max_hp):
-    """A block gets darker as it loses HP, so every hit is visible.
-
-    Full health keeps 100 % of the colour; a block with almost no HP left keeps 40 %.
-    """
+    """A block's stone colour, darker as it loses HP (down to 40 %), so every hit shows."""
     shade = 0.4 + 0.6 * hp / max_hp
     return tuple(int(channel * shade) for channel in STONE_COLORS[side])
 
@@ -7416,9 +6404,7 @@ def block_cracks(hp, max_hp):
 
 
 def block_outline(x, y, size, cracks):
-    """The corners of a block (M6.2): a square, with a corner chipped off for each crack, so a
-    damaged block also has a different shape (it still reads in grey). Only the picture changes:
-    the block's hit box is always the full square."""
+    """Corners of a block, chipped once per crack so damage shows even in grey; the hit box stays square."""
     chip = size // 5
     top_left = [(x, y)] if cracks < 2 else [(x, y + chip), (x + chip, y)]
     top_right = [(x + size - 1, y)] if cracks < 1 else [(x + size - 1 - chip, y), (x + size - 1, y + chip)]
@@ -7426,8 +6412,7 @@ def block_outline(x, y, size, cracks):
 
 
 def draw_block(screen, side, x, y, size, hp, max_hp):
-    """A standing cover block: darker as it loses HP (block_color), with stone joints, cracks
-    (block_cracks) and, once damaged, chipped corners (block_outline)."""
+    """A standing cover block, shaded by its HP, with stone joints, cracks and chipped corners."""
     base = block_color(side, hp, max_hp)
     cracks = block_cracks(hp, max_hp)
     outline = block_outline(x, y, size, cracks)
@@ -7448,8 +6433,7 @@ def draw_block(screen, side, x, y, size, hp, max_hp):
 
 
 def draw_rubble_outline(screen, x, y, size, on_ground=False):
-    """A dashed outline where a block was destroyed, and (M6.2) a low heap of broken stone if it
-    stood on the ground. Only a picture: it stops no shot."""
+    """A dashed outline where a block was destroyed, plus a rubble heap if it stood on the ground."""
     last = size - 1
     for start in range(0, size, 10):
         end = min(start + 6, last)
@@ -7481,7 +6465,7 @@ def draw_outlined_text(screen, text, font, color, outline, **position):
 
 
 def fit_text(text, font, max_width):
-    """M6.5: `text` if it fits in max_width pixels, else as much of it as fits, ending in "..."."""
+    """`text` if it fits in max_width pixels, else as much of it as fits, ending in "..."."""
     if font.size(text)[0] <= max_width:
         return text
     while text and font.size(text + "...")[0] > max_width:
@@ -7503,28 +6487,27 @@ def wrap_text(text, font, max_width):
 
 
 def draw_emblem(screen, side, center, size):
-    """The team emblem at `center`: a circle for LEFT, a diamond for RIGHT (M4.2-A), so a
-    player who can't tell red from blue can still tell the teams apart."""
+    """Team emblem: a circle for LEFT, a diamond for RIGHT, so colour-blind players can tell them apart."""
     x, y = center
     if side == "left":
         pygame.draw.circle(screen, EMBLEM_COLOR, center, size)
     else:
         reach = size + 1                   # a diamond looks smaller than a circle of the same size
-        pygame.draw.polygon(screen, EMBLEM_COLOR, [(x, y - reach), (x + reach, y), (x, y + reach), (x - reach, y)])
+        pygame.draw.polygon(screen, EMBLEM_COLOR,
+                            [(x, y - reach), (x + reach, y), (x, y + reach), (x - reach, y)])
 
 
 def draw_guard_mark(screen, rect, ready):
-    """The Guarded Strike mark (M4.2-B): a four-pointed star, hollow while it waits for the
-    team's next turn, filled when this turn's Attack is stronger."""
+    """The Guarded Strike star: hollow while it waits, filled when this turn's Attack is stronger."""
     x, y = rect.center
     left, top, right, bottom = rect.left, rect.top, rect.right - 1, rect.bottom - 1
-    points = [(x, top), (x + 2, y - 2), (right, y), (x + 2, y + 2), (x, bottom), (x - 2, y + 2), (left, y), (x - 2, y - 2)]
+    points = [(x, top), (x + 2, y - 2), (right, y), (x + 2, y + 2),
+              (x, bottom), (x - 2, y + 2), (left, y), (x - 2, y - 2)]
     pygame.draw.polygon(screen, GUARD_STRIKE_COLOR, points, 0 if ready else 1)
 
 
 def draw_badge(screen, side, center, radius):
-    """The team emblem on a disc of the team's colour, for light backgrounds (HUD, flags).
-    side "draw" (M6.2, the result of a draw) gives a neutral disc with an equals sign."""
+    """The team emblem on a team-coloured disc; side "draw" gives a neutral disc with an equals sign."""
     if side == "draw":
         pygame.draw.circle(screen, DRAW_COLOR, center, radius)
         x, y = center
@@ -7549,20 +6532,17 @@ def draw_plate(screen, rect):
 
 
 def opaque_surface(size):
-    """A surface with no alpha channel on every computer, for a picture that fills the screen.
+    """A 32-bit surface with no alpha channel, for a picture that fills the screen.
 
-    pygame.Surface(size) copies the window's pixel format. On macOS the window has an alpha
-    channel, so the surface got one too, and blending a see-through layer onto it (the menu
-    tint, the clouds, the depth shade) set that alpha to 0. Text drawn over such a picture then
-    filled its whole box with the text colour. Asking for 32 bits gives red, green and blue
-    with no alpha, the same format as on Windows."""
+    On macOS a plain Surface(size) copies the window's alpha channel; blending see-through layers
+    onto it clears that alpha, so text drawn over the picture shows as solid bars."""
     return pygame.Surface(size, 0, 32)
 
 
 def make_background(width, height, ground_y, art=None):
-    """The battlefield behind everything (M4.2-A), drawn once when the game starts: a sky
-    gradient, a few clouds, far hills with two small castles, near hills, the ground and a
-    flag for each team. Only a picture: nothing in it stops a shot or moves anything."""
+    """The battlefield behind everything, made once and then only copied, as it is slow to draw.
+
+    `art`, the valley picture, if given, covers the drawn sky and hills (not the ground or flags)."""
     surface = opaque_surface((width, height))
     for y in range(ground_y):
         t = y / (ground_y - 1)
@@ -7573,7 +6553,8 @@ def make_background(width, height, ground_y, art=None):
                        (1080, 190, 170, 34)):
         pygame.draw.ellipse(clouds, CLOUD_COLOR, (x - w // 2, y - h // 2, w, h))
     surface.blit(clouds, (0, 0))
-    far = [(x, ground_y - 78 - 22 * math.sin(x / 160) - 12 * math.sin(x / 57 + 1.3)) for x in range(0, width + 8, 8)]
+    far = [(x, ground_y - 78 - 22 * math.sin(x / 160) - 12 * math.sin(x / 57 + 1.3))
+           for x in range(0, width + 8, 8)]
     pygame.draw.polygon(surface, HILL_FAR, [(0, ground_y)] + far + [(width, ground_y)])
     for center_x in (520, 770):           # two distant castles on the far hills, in the open middle
         base = ground_y - 70
@@ -7581,7 +6562,8 @@ def make_background(width, height, ground_y, art=None):
             pygame.draw.rect(surface, CASTLE_FAR, (center_x + dx, base - h, w, h + 40))
             for notch in range(0, w, 6):  # battlements
                 pygame.draw.rect(surface, CASTLE_FAR, (center_x + dx + notch, base - h - 4, 3, 4))
-    near = [(x, ground_y - 34 - 14 * math.sin(x / 110 + 2.0) - 6 * math.sin(x / 37)) for x in range(0, width + 8, 8)]
+    near = [(x, ground_y - 34 - 14 * math.sin(x / 110 + 2.0) - 6 * math.sin(x / 37))
+            for x in range(0, width + 8, 8)]
     pygame.draw.polygon(surface, HILL_NEAR, [(0, ground_y)] + near + [(width, ground_y)])
     if art is not None:
         surface.blit(art, (0, 0), (0, 0, width, ground_y))
@@ -7597,8 +6579,7 @@ def make_background(width, height, ground_y, art=None):
 
 
 def shade_depth(surface, width, ground_y, top=440, strongest=150):
-    """M6.2: darken the scenery from y `top` down to the ground, where the characters, cover and
-    cannons stand, so the busy trees behind them fade back and the units stand out."""
+    """Darken the scenery from y `top` to the ground, so the units stand out from the busy trees."""
     band = pygame.Surface((width, ground_y - top), pygame.SRCALPHA)
     for row in range(ground_y - top):
         alpha = round(strongest * (row / (ground_y - top - 1)) ** 1.4)
@@ -7607,8 +6588,7 @@ def shade_depth(surface, width, ground_y, top=440, strongest=150):
 
 
 def draw_ground(surface, width, height, ground_y):
-    """M6.2: the ground the shots hit (y = ground_y and below): a grass line with gaps, a narrow
-    stony band under it, then dark soil. The line is exactly where the rules put the ground."""
+    """The ground from y = ground_y down (exactly where the rules put it): grass, a stony band, soil."""
     pygame.draw.rect(surface, GROUND_COLOR, (0, ground_y, width, height - ground_y))
     pygame.draw.rect(surface, STONE_LAYER, (0, ground_y + 2, width, 4))
     for x in range(5, width, 29):                  # pebbles along the stony band
@@ -7623,7 +6603,7 @@ _shadows = {}
 
 
 def draw_contact_shadow(screen, center_x, ground_y, width):
-    """M6.2: a short dark oval where something stands on the ground (a character, a block)."""
+    """A short dark oval where something stands on the ground (a character, a block)."""
     if width not in _shadows:                      # made once per width, then only copied
         oval = pygame.Surface((width, 6), pygame.SRCALPHA)
         pygame.draw.ellipse(oval, SHADOW, oval.get_rect())
@@ -7651,13 +6631,9 @@ def make_menu_background(width, height, art, fallback):
 
 
 def draw_figure(screen, role, center_x, top, facing, body_color, team=None):
-    """A simple figure for a character role, standing in the 28 x 44 box whose top is `top`.
-
-    `facing` is +1 (looking right) or -1 (looking left); the shield, bow or hammer
-    is held on that side. `team` ("left" / "right") adds the team emblem on the chest.
-    """
+    """A role's figure in the 28 x 44 box at `top`, its kit on the `facing` side (+1 right, -1 left)."""
     front = center_x + facing * 11
-    if role is Bombardier:                       # M6.3: the split bomb on its back, behind the body
+    if role is Bombardier:                       # the split bomb on its back, behind the body
         bomb = (center_x - facing * 10, top + 23)
         spark = (bomb[0] - facing * 3, top + 11)
         pygame.draw.line(screen, OUTLINE, (bomb[0], bomb[1] - 6), spark, 2)            # the fuse
@@ -7673,7 +6649,7 @@ def draw_figure(screen, role, center_x, top, facing, body_color, team=None):
         pygame.draw.line(screen, TEXT_COLOR, (center_x + dx - 2, top + 43),
                          (center_x + dx + 2, top + 43), 3)
     pygame.draw.circle(screen, SKIN, (center_x, top + 8), 7)
-    pygame.draw.circle(screen, OUTLINE, (center_x, top + 8), 7, 1)                      # M6.2: outlined
+    pygame.draw.circle(screen, OUTLINE, (center_x, top + 8), 7, 1)
     if role is Knight:
         pygame.draw.rect(screen, STEEL, (center_x - 7, top, 14, 7),
                          border_top_left_radius=6, border_top_right_radius=6)           # helmet
@@ -7696,10 +6672,11 @@ def draw_figure(screen, role, center_x, top, facing, body_color, team=None):
         pygame.draw.line(screen, WOOD, (front, top + 20), (front, top + 40), 3)          # hammer
         pygame.draw.rect(screen, STEEL, (front - 5, top + 16, 10, 6))
         pygame.draw.line(screen, WOOD, (center_x - 8, top + 6), (center_x + 8, top + 6), 2)
-    elif role is Gunner:                         # M6.3: flat cap, double shoulder guards, three-shell badge
+    elif role is Gunner:                         # flat cap, double shoulder guards, three-shell badge
         pygame.draw.rect(screen, GUNNER_CAP, (center_x - 7, top, 14, 5),
                          border_top_left_radius=4, border_top_right_radius=4)
-        pygame.draw.line(screen, GUNNER_CAP, (center_x, top + 4), (center_x + facing * 10, top + 5), 2)   # brim
+        # brim
+        pygame.draw.line(screen, GUNNER_CAP, (center_x, top + 4), (center_x + facing * 10, top + 5), 2)
         for dx in (-12, 6):
             for dy in (14, 19):
                 pygame.draw.rect(screen, STEEL, (center_x + dx, top + dy, 6, 5), border_radius=2)
@@ -7715,20 +6692,21 @@ def draw_figure(screen, role, center_x, top, facing, body_color, team=None):
                          border_top_left_radius=5, border_top_right_radius=5)
         pygame.draw.line(screen, MEDIC_CROSS, (center_x - 2, top + 2), (center_x + 2, top + 2), 1)
         pygame.draw.line(screen, MEDIC_CROSS, (center_x, top), (center_x, top + 4), 1)
-        pygame.draw.line(screen, BANDAGE, (center_x - facing * 8, top + 16), (front - facing * 2, top + 31), 3)
+        pygame.draw.line(screen, BANDAGE, (center_x - facing * 8, top + 16),
+                         (front - facing * 2, top + 31), 3)
         bag = pygame.Rect(front - 5, top + 29, 10, 9)
         pygame.draw.rect(screen, BANDAGE, bag, border_radius=2)
         pygame.draw.rect(screen, OUTLINE, bag, 1, border_radius=2)
-        pygame.draw.line(screen, MEDIC_CROSS, (bag.centerx - 3, bag.centery), (bag.centerx + 3, bag.centery), 2)
-        pygame.draw.line(screen, MEDIC_CROSS, (bag.centerx, bag.centery - 3), (bag.centerx, bag.centery + 3), 2)
+        pygame.draw.line(screen, MEDIC_CROSS, (bag.centerx - 3, bag.centery),
+                         (bag.centerx + 3, bag.centery), 2)
+        pygame.draw.line(screen, MEDIC_CROSS, (bag.centerx, bag.centery - 3),
+                         (bag.centerx, bag.centery + 3), 2)
     if team is not None:
         draw_emblem(screen, team, (center_x, top + EMBLEM_Y), 3)
 
 
 def draw_running_figure(screen, role, center_x, top, facing, body_color, frame, team=None):
-    """A figure running to or from the cannon (M3.4-C). `top` is where the standing figure's
-    top would be. The body is lifted a little so two legs show under it; every 5 frames the
-    legs swap and the body bobs up or down 2 px."""
+    """A running figure, `top` as for a standing one; its legs swap and it bobs every 5 frames."""
     phase = (frame // 5) % 2
     stride = 5 if phase else -5
     ground = top + 44
@@ -7738,12 +6716,12 @@ def draw_running_figure(screen, role, center_x, top, facing, body_color, frame, 
 
 
 def draw_firing_figure(screen, role, center_x, top, facing, body_color, team=None):
-    """A figure firing the cannon (M3.4-C): standing, one arm stretched out to the cannon."""
+    """A figure firing the cannon: standing, one arm stretched out to the cannon."""
     draw_figure(screen, role, center_x, top, facing, body_color, team)
     pygame.draw.line(screen, SKIN, (center_x + facing * 6, top + 19), (center_x + facing * 17, top + 26), 3)
 
 
-# ----- M6.2: aiming aids, the studio seal and the role portraits ----------------------------
+# ----- Aiming aids, the studio seal and the role portraits ----------------------------------
 
 def arc_point(pivot, facing, degrees, radius):
     """The point `radius` px from `pivot` at `degrees` above the horizon, on the `facing` side."""
@@ -7752,10 +6730,9 @@ def arc_point(pivot, facing, degrees, radius):
 
 
 def draw_swing_gauge(screen, pivot, facing, low, high, angle, radius, locked):
-    """Reflex Aim's gauge around a cannon: an arc from the swing's low to its high limit with a
-    short tick at each end, and a pointer at `angle`. Everything has a dark outline, so it reads
-    on the sky and on the trees. A locked pointer is gold and sits in a notch across the arc."""
-    arc = [arc_point(pivot, facing, a, radius) for a in range(low, high, 2)] + [arc_point(pivot, facing, high, radius)]
+    """Reflex Aim's gauge: an arc from `low` to `high` and a pointer at `angle`, gold once locked."""
+    arc = ([arc_point(pivot, facing, a, radius) for a in range(low, high, 2)]
+           + [arc_point(pivot, facing, high, radius)])
     pygame.draw.lines(screen, OUTLINE, False, arc, 7)
     pygame.draw.lines(screen, AIM_COLOR, False, arc, 3)
     for end in (low, high):
@@ -7788,8 +6765,7 @@ def chip_rect(text, font, topleft):
 
 
 def draw_chip(screen, text, font, topleft, filled):
-    """A short status in a rounded box (the Reflex status, THINKING, the path switch). A filled
-    chip (gold, dark text) means "settled"; an outlined one (light text) means "going on"."""
+    """A status word in a rounded box: filled gold means "settled", outlined means "going on"."""
     rect = chip_rect(text, font, topleft)
     if filled:
         pygame.draw.rect(screen, BRASS, rect, border_radius=7)
@@ -7799,8 +6775,7 @@ def draw_chip(screen, text, font, topleft, filled):
 
 
 def draw_six_seal(screen, center, size):
-    """The studio's seal: a warm gold square with rounded corners and six dark pips, like the
-    six on a die (two of them: Double Six)."""
+    """The studio's seal (Double Six): a gold rounded square with six pips, like the six on a die."""
     rect = pygame.Rect(0, 0, size, size)
     rect.center = center
     pygame.draw.rect(screen, BRASS, rect, border_radius=size // 6)
@@ -7816,12 +6791,9 @@ _portraits = {}
 
 
 def portrait(role, facing):
-    """A half-body portrait of a role, 120 x 100 px, drawn once in code and then reused (flipped
-    for the RIGHT team). The shapes say the role: the Knight's broad shoulder plates and shield,
-    the Archer's pointed hood and slanted bow, the Engineer's low hard hat and short hammer, and
-    (M6.3) the Gunner's double shoulder guards and three-shell badge, the Bombardier's split bomb
-    on its back, the Medic's bag on a strap across the body. The clothes are neutral, so one
-    portrait serves both teams; the card shows the team."""
+    """A role's 120 x 100 half-body portrait, made once and then reused, as drawing it is slow.
+
+    The clothes are neutral, so one portrait (flipped to face left) serves both teams."""
     key = (role, facing)
     if key not in _portraits:
         image = pygame.Surface(PORTRAIT_SIZE, pygame.SRCALPHA)
@@ -7831,7 +6803,7 @@ def portrait(role, facing):
 
 
 def card_portrait(role, facing):
-    """The portrait made smaller for a selection card (M6.3: six cards per team), made once."""
+    """The portrait made smaller for a selection card (six cards per team), made once."""
     key = (role, facing, "card")
     if key not in _portraits:
         _portraits[key] = pygame.transform.smoothscale(portrait(role, facing), CARD_PORTRAIT_SIZE)
@@ -7853,7 +6825,8 @@ def draw_bust(surface, role):
     pygame.draw.circle(surface, OUTLINE, (60, 38), 16, 2)
     pygame.draw.circle(surface, OUTLINE, (67, 37), 2)                              # an eye, looking ahead
     if role is Knight:
-        shape(surface, STEEL, [(42, 38), (44, 24), (54, 18), (66, 18), (76, 24), (78, 38), (78, 44), (42, 44)])
+        shape(surface, STEEL, [(42, 38), (44, 24), (54, 18), (66, 18), (76, 24), (78, 38),
+                               (78, 44), (42, 44)])
         pygame.draw.line(surface, OUTLINE, (56, 36), (78, 36), 3)                  # the visor slit
         for box in ((10, 60, 38, 22), (72, 60, 38, 22)):                         # broad shoulder plates
             pygame.draw.ellipse(surface, STEEL, box)
@@ -7879,11 +6852,12 @@ def draw_bust(surface, role):
         pygame.draw.line(surface, OUTLINE, (80, 99), (98, 64), 7)
         pygame.draw.line(surface, WOOD, (80, 99), (98, 64), 4)                    # a short hammer
         shape(surface, STEEL, [(86, 58), (108, 68), (104, 76), (82, 66)])
-    elif role is Gunner:                                                          # M6.3
+    elif role is Gunner:
         for box in ((8, 58, 38, 18), (12, 70, 34, 16), (74, 58, 38, 18), (74, 70, 34, 16)):
             pygame.draw.ellipse(surface, STEEL, box)                              # double shoulder guards
             pygame.draw.ellipse(surface, OUTLINE, box, 2)
-        shape(surface, GUNNER_CAP, [(43, 31), (45, 22), (56, 17), (70, 18), (78, 24), (79, 31)])   # flat cap ...
+        # flat cap ...
+        shape(surface, GUNNER_CAP, [(43, 31), (45, 22), (56, 17), (70, 18), (78, 24), (79, 31)])
         shape(surface, GUNNER_CAP, [(76, 28), (94, 30), (94, 35), (76, 34)])     # ... with its brim forward
         pygame.draw.circle(surface, BRASS, (60, 86), 10)                          # the three-shell badge
         pygame.draw.circle(surface, OUTLINE, (60, 86), 10, 2)
@@ -7911,28 +6885,28 @@ def draw_bust(surface, role):
         bag = pygame.Rect(76, 76, 34, 24)
         pygame.draw.rect(surface, BANDAGE, bag, border_radius=4)                  # the bag, with a red cross
         pygame.draw.rect(surface, OUTLINE, bag, 2, border_radius=4)
-        pygame.draw.line(surface, MEDIC_CROSS, (bag.centerx - 7, bag.centery), (bag.centerx + 7, bag.centery), 4)
-        pygame.draw.line(surface, MEDIC_CROSS, (bag.centerx, bag.centery - 7), (bag.centerx, bag.centery + 7), 4)
+        pygame.draw.line(surface, MEDIC_CROSS, (bag.centerx - 7, bag.centery),
+                         (bag.centerx + 7, bag.centery), 4)
+        pygame.draw.line(surface, MEDIC_CROSS, (bag.centerx, bag.centery - 7),
+                         (bag.centerx, bag.centery + 7), 4)
 
 
 def draw_spread_icon(screen, center, shells, color):
-    """A small picture of a special's shells (M6.3), about 16 px: three straight lines in a fan for
-    the Triple Volley (shells=3), or one line rising to a point and five short lines falling from it
-    for the Airburst (shells=5). Drawn with the dark outline under it, so it reads on any colour."""
+    """Icon of a special: three shells in a fan (Triple Volley) or one splitting into five (Airburst)."""
     x, y = center
     if shells == 3:
         lines = [((x - 8, y + 7), arc_point((x - 8, y + 7), 1, degrees, 17)) for degrees in (20, 42, 64)]
     else:
         top = (x - 1, y - 6)
-        lines = [((x - 8, y + 7), top)] + [(top, arc_point(top, 1, degrees, 11)) for degrees in (-10, -35, -60, -85, -110)]
+        lines = [((x - 8, y + 7), top)] + [(top, arc_point(top, 1, degrees, 11))
+                                           for degrees in (-10, -35, -60, -85, -110)]
     for width, line_color in ((4, OUTLINE), (2, color)):
         for start, end in lines:
             pygame.draw.line(screen, line_color, start, end, width)
 
 
 def draw_marked_shell(screen, center):
-    """The Airburst shell before it splits (M6.3): bigger and darker, with a gold ring and five
-    notches round it, one for each small shell it will become."""
+    """The Airburst shell before it splits: a gold ring, one notch per small shell it will become."""
     pygame.draw.circle(screen, SHOT_RIM_LIGHT, center, 9)
     pygame.draw.circle(screen, BOMB_COLOR, center, 7)
     pygame.draw.circle(screen, BRASS, center, 7, 2)
@@ -7942,8 +6916,7 @@ def draw_marked_shell(screen, center):
 
 
 def draw_split_flash(screen, center, progress):
-    """Where the Airburst shell split (M6.3): a gold ring that grows and five rays that fade,
-    `progress` going from 0 (the moment of the split) to 1."""
+    """Where the Airburst shell split: a growing ring and five fading rays, `progress` from 0 to 1."""
     radius = round(6 + 18 * progress)
     width = max(1, round(4 * (1 - progress)))
     pygame.draw.circle(screen, OUTLINE, center, radius + 1, width + 2)
@@ -7955,11 +6928,10 @@ def draw_split_flash(screen, center, progress):
 
 
 class Button:
-    """A clickable rectangle with a label. A disabled button is greyed out and ignores clicks.
+    """A clickable labelled rectangle; a `primary` one (a screen's main step) is gold.
 
-    M6.2: a `primary` button (the main step of a screen: PLACE COVER, ATTACK, Rematch) is warm
-    gold. A `note` (a few words, e.g. "ready in 2") is written small under the label, and a
-    disabled button is also striped, so "can't use it now" is a shape as well as a colour.
+    A disabled button ignores clicks and is grey and striped, so "can't use it now" is a shape
+    as well as a colour.
     """
 
     def __init__(self, x, y, width, height, label, primary=False):
@@ -7974,7 +6946,7 @@ class Button:
         return self.enabled and self.rect.collidepoint(pos)
 
     def draw(self, screen, font, note_font=None):
-        hovered = self.enabled and self.rect.collidepoint(pygame.mouse.get_pos())   # M4.1
+        hovered = self.enabled and self.rect.collidepoint(pygame.mouse.get_pos())
         if not self.enabled:
             fill, text_color = BUTTON_OFF, DIM_TEXT
         elif self.chosen:
@@ -7987,29 +6959,25 @@ class Button:
         if not self.enabled:                       # diagonal stripes, kept inside the button
             screen.set_clip(self.rect)
             for x in range(self.rect.left - self.rect.height, self.rect.right, 10):
-                pygame.draw.line(screen, HATCH_COLOR, (x, self.rect.bottom), (x + self.rect.height, self.rect.top), 3)
+                pygame.draw.line(screen, HATCH_COLOR, (x, self.rect.bottom),
+                                 (x + self.rect.height, self.rect.top), 3)
             screen.set_clip(None)
         pygame.draw.rect(screen, TEXT_COLOR, self.rect, 2, border_radius=6)
         if self.note and note_font is not None:
             draw_text(screen, self.label, font, text_color, center=(self.rect.centerx, self.rect.centery - 6))
-            draw_text(screen, self.note, note_font, text_color, center=(self.rect.centerx, self.rect.bottom - 9))
+            draw_text(screen, self.note, note_font, text_color,
+                      center=(self.rect.centerx, self.rect.bottom - 9))
         else:
             draw_text(screen, self.label, font, text_color, center=self.rect.center)
 ```
 
-### B.12 `sound.py` (164 lines)
+### B.12 `sound.py` (152 lines)
 
 ```python
-"""Sound effects for Castle Siege (M4.2-A), made in code: there are no sound files.
+"""Sound effects for Castle Siege, made in code: there are no sound files.
 
-Each effect is a list of numbers between -1 and 1 (the samples), built from sine waves
-(tones) and random noise (bangs), shaped by envelopes that fade them out. SoundBoard turns
-them into pygame.mixer.Sound objects once, when the game starts.
-
-The game never depends on sound: if the computer has no audio device, or the mixer can't
-be started, SoundBoard is simply silent (available is False) and play() does nothing.
-main.py plays a sound when it reads a Battle event (a shot fired, an explosion, a Defend or
-Rally, a level-up, the end of the game); nothing here changes a rule.
+Each effect is samples from -1 to 1, built from sine tones and noise with fading envelopes.
+With no audio device, or a mixer format we can't fill, SoundBoard is silent and the game goes on.
 """
 import array
 import functools
@@ -8028,10 +6996,7 @@ FADE_OUT = 0.01                # the last 10 ms fade to silence, so no effect en
 
 
 def _bang(rate, seconds, noise_decay, noise_smooth, tone_start, tone_end, tone_decay, tone_level, rng):
-    """Noise that dies away (the bang), on top of a falling low tone (the thump).
-
-    noise_smooth (0-1): the noise is smoothed by a one-pole low-pass filter; smaller is deeper.
-    """
+    """Shots and hits: fading noise (low-passed; smaller noise_smooth is deeper) over a falling thump."""
     samples, smoothed, phase = [], 0.0, 0.0
     count = int(rate * seconds)
     for i in range(count):
@@ -8059,8 +7024,7 @@ def _crumble(rate, rng):
 
 
 def _clang(rate, rng):
-    """Defend (M5.2-A): a shield is raised. A short scrape of noise, then a metallic ring: two
-    tones that are not whole multiples of each other, which is what makes it sound like metal."""
+    """Defend or Rally: a scrape, then a metallic ring of two tones that aren't whole multiples."""
     samples, smoothed = [], 0.0
     for i in range(int(rate * 0.4)):
         t = i / rate
@@ -8086,9 +7050,9 @@ def _melody(rate, notes, harmonics, decay):
 
 @functools.lru_cache(maxsize=None)
 def synthesize(name, rate):
-    """The samples of the effect `name` at `rate` samples per second, as a tuple of numbers
-    from -1 to 1. Always the same for the same name (the noise has a fixed seed). Made once
-    per run (cached), because it is pure Python arithmetic."""
+    """The samples (a tuple, from -1 to 1) of effect `name` at `rate` samples per second.
+
+    The same every time (the noise is seeded with the name); cached, as pure Python is slow."""
     rng = random.Random(name)
     if name == "fire":                    # the cannon: a sharp bang with a short low thump
         samples = _bang(rate, 0.32, 25, 0.35, 95, 45, 11, 0.9, rng)
@@ -8119,9 +7083,7 @@ def synthesize(name, rate):
 
 
 def to_bytes(samples, size, channels):
-    """Samples as the raw bytes pygame.mixer.Sound(buffer=...) expects for the mixer's format:
-    size -16 (signed 16-bit) or 32 (32-bit float), repeated for each channel. Other formats
-    raise ValueError (then the game is silent)."""
+    """Samples as raw mixer bytes; another sample size raises ValueError, so the game stays silent."""
     if size == -16:
         data = array.array("h", (round(s * 32767) for s in samples for _ in range(channels)))
     elif size == 32:
@@ -8155,7 +7117,7 @@ class SoundBoard:
             self.sounds[name].play()
 
     def stop(self):
-        """Stop every sound now (a rematch, new teams, quitting), so nothing old keeps playing."""
+        """Stop every sound now, so nothing old keeps playing."""
         if self.available:
             pygame.mixer.stop()
 
@@ -8168,7 +7130,7 @@ class SoundBoard:
 
 ## Appendix C — Supporting experiment code
 
-Supporting experiment code, 225 lines, copied and checked the same way from commit `bc75e51`. It is not part of the game: it plays seeded computer-versus-computer matches with the real rules to compare the two EXP progressions (section 6.4).
+Supporting experiment code, 225 lines, copied and checked the same way from commit `2e019dd`. It is not part of the game: it plays seeded computer-versus-computer matches with the real rules to compare the two EXP progressions (section 6.4).
 
 | | File | Lines | SHA-256 of the file | Contents |
 |---|---|---|---|---|

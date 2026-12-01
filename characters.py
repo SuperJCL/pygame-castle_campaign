@@ -1,44 +1,33 @@
-"""Characters for Castle Siege: the Character base class and its six roles, Knight, Archer,
-Engineer and (M6.3) Gunner, Bombardier and Medic.
+"""Characters for Castle Siege: the Character base class and its six roles (ARCHETYPES).
 
-The base class holds every rule the roles share: health, damage, healing, defending,
-the special-ability cooldown, EXP and levels. Each subclass only sets its own
-numbers and its own special ability. Characters never manage the whole battle:
-battle.py decides whose turn it is and fires the cannon. This module uses only
-the Python standard library (no Pygame), so it can be tested without a window.
+Inheritance: the base class holds every rule the roles share (health, damage, healing,
+defending, the special's cooldown, EXP and levels); each subclass only sets its own numbers
+and its own special. battle.py runs the turns and fires the cannon. Standard library only
+(no Pygame), so it can be tested without a window.
 """
 
 MAX_LEVEL = 5
-# M6.5: two progression systems (docs/M6.5_spec_alignment.md). The game plays "classic". "spec" is
-# the newer specification's system: it was evaluated and not adopted (PM decision), because the
-# seeded balance runs found it weakens the Medic and the Bombardier in 1v1. It stays built and
-# tested as an experiment.
+# Two progression systems (docs/M6.5_spec_alignment.md). The game plays "classic". "spec" is the
+# newer specification's system: it was evaluated and not adopted, because the seeded balance runs
+# found it weakens the Medic and the Bombardier in 1v1. It stays built and tested as an experiment.
 PROGRESSIONS = ("classic", "spec")
 EXP_PER_LEVEL = 30          # classic: the next level needs 30 x the current level (30, 60, 90, 120)
 PROMOTION_EXP = 100         # spec: every promotion needs 100 EXP, and those 100 are spent on it
 LEVEL_UP_HP = 10            # each level-up: +10 max HP and +10 HP
 LEVEL_UP_ATK = 3            #                +3 ATK
 LEVEL_UP_DEF = 1            #                +1 DEF
-# Guarded Strike (M4.2-B): a basic Defend makes the defender's normal Attack in its team's next
+# Guarded Strike: a basic Defend makes the defender's normal Attack in its team's next
 # turn use ATK x 1.25 (then DEF, as usual). Battle decides when it is granted, ready and dropped.
 GUARDED_STRIKE_MULTIPLIER = 1.25
 
 
 def calculate_damage(attack, defense, defending, multiplier=1.0, ignores_def=False):
-    """Damage one hit does to a character.
+    """Damage of one hit: attack x multiplier (rounded down) - defense unless ignores_def.
 
-        damage = attack x multiplier (rounded down), minus defense unless ignores_def
-        damage = at least 1
-        if the target is defending: damage = damage // 2, but still at least 1
-
-    A normal Attack uses multiplier 1.0, so it is simply ATK - DEF. Archer's Power
-    Shot uses multiplier 1.5 and ignores DEF. The minimum of 1 means a hit that
-    connects always hurts a little. Halving rounds down (21 -> 10).
-
-    The instructor's reference formula is ATK - DEF + a random number from -5 to 10.
-    We leave out the random part on purpose: the same hit always does the same
-    damage, so it can be tested with exact numbers. (On average the reference
-    formula does 2.5 more damage per hit.)
+    At least 1, so a hit always hurts a little; halved (rounding down, 21 -> 10) but still at
+    least 1 if the target is defending. The instructor's reference formula is ATK - DEF + a
+    random number from -5 to 10; we leave out the random part so the same hit always does the
+    same damage and can be tested exactly (the reference does 2.5 more per hit on average).
     """
     damage = int(attack * multiplier)
     if not ignores_def:
@@ -50,13 +39,10 @@ def calculate_damage(attack, defense, defending, multiplier=1.0, ignores_def=Fal
 
 
 class ShotDamage:
-    """How hard one cannon shot hits: damage to each cover block in the blast, and
-    how its damage to characters is worked out (see calculate_damage).
+    """How hard each shell of one cannon shot hits blocks and characters (see calculate_damage).
 
-    M6.3 adds how many shells one shot is (every shell hits this hard):
-      blast_radius  the blast of each shell in px; None = the normal blast (battle.BLAST_RADIUS)
-      spread        one (angle change, power change) per shell fired at once, from the
-                    cannon's aim; a normal shot is the one shell ((0, 0),)
+      blast_radius  each shell's blast in px; None = battle.BLAST_RADIUS
+      spread        one (angle change, power change) from the aim per shell fired at once
       split         None, or the horizontal speed factors of the small shells each shell
                     splits into when it starts to come down (Airburst)
     """
@@ -72,11 +58,7 @@ class ShotDamage:
 
 
 class Character:
-    """A fighter with HP, ATK, DEF, EXP and a level.
-
-    Create a Knight, Archer or Engineer rather than a plain Character: the
-    subclasses supply the starting numbers and the special ability.
-    """
+    """A fighter with HP, ATK, DEF, EXP and a level; create a role from ARCHETYPES, not this."""
 
     # Set by each subclass.
     BASE_HP = None
@@ -85,16 +67,16 @@ class Character:
     BLOCK_DAMAGE = None         # damage to each cover block hit by this character's Attack
     SPECIAL_NAME = None
     SPECIAL_COOLDOWN = 0        # rounds to wait after using the special
-    SPECIAL_SHELLS = 0          # M6.3: shells the special fires (0 = it fires nothing: it happens at once)
+    SPECIAL_SHELLS = 0          # shells the special fires (0 = it fires nothing: it happens at once)
 
     def __init__(self, name, side, progression="classic"):
-        # M6.5: the name is only what people call it (a player may choose it); what the character
-        # can do comes from its class, which `role` names. Nothing decides by the name.
+        # The name is only what people call it (a player may choose it); what the character can
+        # do comes from its class, which `role` names. Nothing decides by the name.
         if progression not in PROGRESSIONS:
             raise ValueError(f"progression must be one of {PROGRESSIONS}, not {progression!r}")
         self.name = name
         self.side = side                       # "left" or "right"
-        self.progression = progression         # M6.5: how much EXP a promotion needs (exp_to_next_level)
+        self.progression = progression         # "classic" or "spec": how much EXP a promotion needs
         # Private values (leading underscore). Other code reads them through the
         # read-only properties below and changes them only through methods, so
         # they can't be set to impossible values such as negative HP.
@@ -106,8 +88,8 @@ class Character:
         self._exp = 0
         self._is_defending = False
         self._special_cooldown = 0             # 0 means the special is ready
-        # Guarded Strike (M4.2-B): None, "pending" (it defended this turn) or "ready" (its
-        # team's turn after the Defend: this turn's Attack is stronger).
+        # Guarded Strike: None, "pending" (it defended this turn) or "ready" (its team's
+        # turn after the Defend: this turn's Attack is stronger).
         self._guarded_strike = None
 
     # ----- read-only properties ------------------------------------------------
@@ -164,17 +146,13 @@ class Character:
         return lost
 
     def take_hit(self, attacker, multiplier=1.0, ignores_def=False):
-        """Be hit by `attacker`: work out the damage with calculate_damage(), then take it.
-
-        The attacker's current ATK is used, so a level-up makes later hits stronger.
-        """
+        """Take calculate_damage() of a hit by `attacker` at its current ATK; returns the HP lost."""
         damage = calculate_damage(attacker.atk, self._defense, self._is_defending,
                                   multiplier, ignores_def)
         return self.take_damage(damage)
 
     def heal(self, amount):
-        """Regain up to `amount` HP, never above max HP (M6.3, Field Dressing). Returns the HP
-        actually regained. A defeated character regains nothing: healing never revives."""
+        """Regain up to `amount` HP, never above max HP; returns HP regained. Healing never revives."""
         if amount < 0:
             raise ValueError("healing cannot be negative")
         if not self.is_alive():
@@ -184,13 +162,12 @@ class Character:
         return gained
 
     def attack_shot(self):
-        """The cannon shot this character fires with a normal Attack: ATK x 1.25 while its
-        Guarded Strike is ready (M4.2-B). Block damage never changes."""
+        """The ShotDamage of a normal Attack, stronger while its Guarded Strike is ready."""
         if self.guarded_strike_ready:
             return ShotDamage(self.BLOCK_DAMAGE, GUARDED_STRIKE_MULTIPLIER)
         return ShotDamage(self.BLOCK_DAMAGE)
 
-    # ----- Guarded Strike (M4.2-B) -----------------------------------------------------
+    # ----- Guarded Strike --------------------------------------------------------------
 
     @property
     def guarded_strike_pending(self):
@@ -216,8 +193,7 @@ class Character:
         self._guarded_strike = None
 
     def expire_guarded_strike(self):
-        """The end of a turn: a ready bonus that wasn't used is dropped (returns True then).
-        One granted this turn waits for the next."""
+        """End of a turn: drop an unused ready bonus (returns True then); a pending one waits."""
         if self._guarded_strike == "ready":
             self._guarded_strike = None
             return True
@@ -245,10 +221,7 @@ class Character:
         self._special_cooldown = max(0, self._special_cooldown - 1)
 
     def special_blocked_reason(self, team):
-        """None if the special may be used now, otherwise a short reason why not.
-
-        Here only the cooldown matters; a subclass can add its own conditions.
-        """
+        """None if the special may be used now, else why not (here the cooldown; subclasses add more)."""
         if self._special_cooldown > 0:
             rounds = self._special_cooldown
             plural = "s" if rounds != 1 else ""
@@ -260,10 +233,9 @@ class Character:
         return self.special_blocked_reason(team) is None
 
     def use_special(self, team):
-        """Use this character's special ability for `team`. Every subclass replaces this.
+        """Use the special for `team`; every subclass replaces this (polymorphism).
 
-        Returns (message, shot): a sentence for the combat log, and a ShotDamage if
-        the battle should fire the cannon for this special (None if nothing is fired).
+        Returns (log message, ShotDamage for the battle to fire, or None if nothing is fired).
         The battle checks can_use_special() first and starts the cooldown.
         """
         raise NotImplementedError(f"{type(self).__name__} has no special ability")
@@ -271,19 +243,16 @@ class Character:
     # ----- EXP and levels ----------------------------------------------------------
 
     def exp_to_next_level(self):
-        """EXP needed to go from the current level to the next: 30, 60, 90, 120 (classic), or
-        always PROMOTION_EXP (spec, M6.5)."""
+        """EXP needed for the next level: 30, 60, 90, 120 (classic), or always PROMOTION_EXP (spec)."""
         if self.progression == "spec":
             return PROMOTION_EXP
         return EXP_PER_LEVEL * self._level
 
     def gain_exp(self, amount):
-        """Add EXP and level up as many times as it allows. Returns the number of levels gained.
+        """Add EXP and level up as many times as it allows; returns the number of levels gained.
 
-        Each promotion spends the EXP it needed and the rest carries over, so with the spec system
-        230 EXP at level 1 give two promotions and leave 30.
-        A defeated character gains nothing (and so is never revived by a level-up),
-        and a character at MAX_LEVEL has nothing left to earn.
+        Each promotion spends its EXP and the rest carries over. A defeated character gains nothing
+        (so a level-up never revives it), and one at MAX_LEVEL has nothing left to earn.
         """
         if amount < 0:
             raise ValueError("EXP cannot be negative")
@@ -292,7 +261,6 @@ class Character:
         self._exp += amount
         levels_gained = 0
         # One big award can be enough for several levels, so keep checking.
-        # Leftover EXP carries over to the next level.
         while self._level < MAX_LEVEL and self._exp >= self.exp_to_next_level():
             self._exp -= self.exp_to_next_level()
             self._level_up()
@@ -367,17 +335,15 @@ class Engineer(Character):
         return reason
 
     def use_special(self, team):
-        """Repair: up to REPAIR_POOL HP back for the team's damaged blocks (destroyed blocks
-        stay destroyed). Nothing is fired."""
+        """Repair: up to REPAIR_POOL HP back for damaged blocks; destroyed blocks stay destroyed."""
         restored = team.castle.repair(self.REPAIR_POOL)
         return f"{self.name} uses Repair: the cover regains {restored} HP.", None
 
 
-# ----- M6.3: three more roles (docs/M6.3_six_role_design.md, first-round numbers) ---------------
+# ----- Gunner, Bombardier, Medic (docs/M6.3_six_role_design.md, first-round numbers) -------------
 
 class Gunner(Character):
-    """Offensive role: Triple Volley fires three lighter shells at once in a fixed fan, a wider
-    chance to hit for less damage per shell."""
+    """Offensive role: Triple Volley fires three lighter shells in a fan, easier to land but weaker."""
     BASE_HP = 115
     BASE_ATK = 35
     BASE_DEF = 7
@@ -399,8 +365,7 @@ class Gunner(Character):
 
 
 class Bombardier(Character):
-    """Offensive role: Airburst fires one marked shell that splits into five small ones at the top
-    of its arc, so it can pass over a wall and then spread over the enemy."""
+    """Offensive role: Airburst splits into five shells at the top of its arc, so it passes walls."""
     BASE_HP = 100
     BASE_ATK = 32
     BASE_DEF = 6
@@ -422,8 +387,7 @@ class Bombardier(Character):
 
 
 class Medic(Character):
-    """Support role: Field Dressing heals the living teammate who gains the most HP. The Engineer
-    saves the cover; the Medic saves the people."""
+    """Support role: Field Dressing heals the living teammate who gains the most HP."""
     BASE_HP = 105
     BASE_ATK = 28
     BASE_DEF = 6
@@ -442,9 +406,10 @@ class Medic(Character):
         return min(limit, character.max_hp - character.hp)
 
     def heal_target(self, team):
-        """(character, HP it would regain) for the living teammate who would regain the most,
-        or None if nobody would regain anything. On a tie another teammate goes before the Medic
-        itself, then the earlier slot. The preview (main.py) and the heal use this same choice."""
+        """(teammate who would regain the most HP, that HP), or None if nobody would regain any.
+
+        On a tie another teammate goes before the Medic itself, then the earlier slot. The
+        preview (main.py) uses this same choice."""
         best, best_amount = None, 0
         for character in team.characters:              # slot order: on a tie the first one stays ...
             amount = self.heal_amount(character)
@@ -460,8 +425,7 @@ class Medic(Character):
         return reason
 
     def use_special(self, team):
-        """Field Dressing: heal heal_target() by its amount. Nothing is fired. (The battle never
-        calls it with nobody to heal, but like Repair it then simply does nothing.)"""
+        """Field Dressing: heal heal_target() by its amount (with nobody to heal, never in play, nothing)."""
         choice = self.heal_target(team)
         if choice is None:
             return f"{self.name} uses Field Dressing: nobody needs it.", None

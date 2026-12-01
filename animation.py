@@ -1,22 +1,18 @@
-"""The run to the cannon (M3.4-C): an attacking character runs to its team's cannon, fires
-it and runs back. This is a visual effect only.
+"""The run to the cannon: an attacking character runs to its team's cannon, fires and runs back.
 
-Each team has one shared cannon. When a character attacks (ATTACK, or a special that fires:
-Power Shot, Triple Volley, Airburst), main.py does not fire straight away. A CannonRun goes through four states:
+A visual effect only. For an attack (ATTACK, or a special that fires) main.py doesn't fire at
+once; a CannonRun goes through four states:
 
     IDLE -> RUN_TO_CANNON -> FIRE -> RETURN_TO_SLOT -> IDLE
 
-step() advances the run one frame and returns True on exactly one frame: the one on which
-the character reaches the cannon. main.py fires the real shot then, with Battle.perform_action(),
-so the shot is fired once, at the moment it is drawn leaving the cannon.
+step() returns True on exactly one frame, when the character reaches the cannon; main.py fires
+the real shot then (Battle.perform_action()), so it is fired once, as it is drawn leaving the cannon.
 
-A CannonRun never touches the Battle. The Battle keeps every character in its slot, so hit
-boxes, collisions, damage and turns never depend on where the runner is drawn. The Battle
-also still decides when the turn ends: when the shot lands. While a run is going, main.py
-ignores combat input and the computer waits.
+A CannonRun never touches the Battle: every character stays in its slot there, so hit boxes,
+damage and turns never depend on where the runner is drawn, and the turn still ends when the shot
+lands. While a run is going, main.py ignores combat input and the computer waits.
 
-Like the rule modules, this file uses only the Python standard library (no Pygame), so it
-can be tested without opening a window.
+Standard library only (no Pygame), so it can be tested without a window.
 """
 from battle import CANNON_PIVOT, direction
 
@@ -40,16 +36,12 @@ def firing_x(side):
 
 
 def fires_the_cannon(character, action):
-    """True if `action` by `character` fires the team's cannon: every Attack, and a special that
-    fires shells (M6.3: the role's SPECIAL_SHELLS, so Power Shot, Triple Volley and Airburst).
-    Defend, Rally, Repair and Field Dressing fire nothing, so they happen at once."""
+    """True if `action` fires the cannon: every Attack, and a special with SPECIAL_SHELLS > 0."""
     return action == "attack" or (action == "special" and character.SPECIAL_SHELLS > 0)
 
 
 class PendingShot:
-    """An attack waiting for its character to reach the cannon. It is kept exactly as it was
-    asked for: the side and slot of the character, "attack" or "special", the aim at that
-    moment, and the computer's Plan if the computer chose it (None for a person)."""
+    """An attack waiting for its character to reach the cannon, with the aim chosen at that moment."""
 
     def __init__(self, side, actor_index, action, angle, power, plan=None):
         self.side = side
@@ -61,17 +53,13 @@ class PendingShot:
 
 
 class CannonRun:
-    """Where the attacking character is drawn while it runs to the cannon and back.
-
-    It only counts frames: the state, the frames spent in it, and the pending shot.
-    """
+    """Where the attacking character is drawn during its run; it only counts frames."""
 
     def __init__(self):
         self.cancel()
 
     def cancel(self):
-        """Stop at once and forget the shot (a rematch, new teams, the game closing).
-        Nothing is fired: a shot that was already fired belongs to the Battle."""
+        """Stop at once and drop the pending shot; a shot already fired stays with the Battle."""
         self.state = IDLE
         self.shot = None
         self.frame = 0           # frames spent in the current state
@@ -82,8 +70,7 @@ class CannonRun:
         return self.state != IDLE
 
     def start(self, shot, slot_x):
-        """Send the character of `shot` (a PendingShot) from its slot, centre x `slot_x`,
-        toward its cannon. main.py checks is_busy() first, so only one run goes at a time."""
+        """Start the run of `shot`'s character (a PendingShot) from its slot at centre x `slot_x`."""
         if self.is_busy():
             raise RuntimeError("a character is already running to the cannon")
         self.state = RUN_TO_CANNON
@@ -93,8 +80,7 @@ class CannonRun:
         self.cannon_x = firing_x(shot.side)
 
     def step(self):
-        """Advance one frame. Returns True only on the frame the character reaches the
-        cannon: main.py fires the shot on that frame, while the FIRE pose starts."""
+        """Advance one frame. Returns True only on the frame the character reaches the cannon."""
         if self.state == IDLE:
             return False
         self.frame += 1
@@ -108,13 +94,11 @@ class CannonRun:
         return False
 
     def moves(self, side, index):
-        """True if the character in slot `index` of `side` is the runner, so it is drawn at
-        actor_x() instead of in its slot."""
+        """True if the character in slot `index` of `side` is the runner (drawn at actor_x())."""
         return self.is_busy() and (self.shot.side, self.shot.actor_index) == (side, index)
 
     def actor_x(self):
-        """Centre x at which to draw the runner now: a straight line between its slot and
-        the firing spot, covered at an even speed."""
+        """The runner's centre x now: an even-speed line between its slot and the firing spot."""
         if self.state == RUN_TO_CANNON:
             return self.slot_x + (self.cannon_x - self.slot_x) * self.frame / RUN_FRAMES
         if self.state == FIRE:
@@ -124,7 +108,6 @@ class CannonRun:
         return self.slot_x
 
     def facing(self):
-        """+1 to look right, -1 to look left: toward the cannon while running there and
-        firing (which is also toward the enemy), toward its slot on the way back."""
+        """+1 to face right, -1 left: toward the cannon, and back toward the slot while returning."""
         toward_cannon = direction(self.shot.side)
         return -toward_cannon if self.state == RETURN_TO_SLOT else toward_cannon

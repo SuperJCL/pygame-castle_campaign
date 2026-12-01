@@ -1,16 +1,12 @@
 """Cover blocks for Castle Siege: Block, the cover slots and Castle.
 
-Each team builds its own cover (its "castle") before the battle: up to MAX_BLOCKS
-blocks on the SLOT_COUNT fixed slots in front of its characters. layout_problem() is
-the one place that decides whether a layout is legal; place_block() and remove_block()
-are the placement screen's clicks. Enemy shots hit
-the blocks, and a standing block between an explosion and a character shields
-that character (battle.py applies that rule). Blocks never decide who wins:
-only defeating every enemy character does.
+Before the battle each team places up to MAX_BLOCKS blocks on its SLOT_COUNT slots in front of
+its characters; layout_problem() alone decides whether a layout is legal. A standing block
+between an explosion and a character shields it (battle.py applies that rule), but blocks never
+decide who wins.
 
-This module uses only the Python standard library, so it can be tested without
-opening a Pygame window. Screen coordinates are used throughout: x grows to the
-right and y grows DOWN, so a smaller y means higher on the screen.
+Standard library only, so it can be tested without a window. Screen coordinates: y grows DOWN,
+so a smaller y is higher on the screen.
 """
 import math
 
@@ -39,10 +35,9 @@ def slot_position(side, slot):
 
 
 def layout_problem(layout):
-    """None if `layout` (the slot numbers that get a block) is legal, otherwise the reason.
+    """None if `layout` (the slots that get a block) is legal, otherwise the reason.
 
-    Legal: slots 0 to 7, each used once, at most MAX_BLOCKS blocks, and a raised
-    block only on top of a block (no block floats in the air when the battle starts).
+    Legal: slots 0-7, each used once, at most MAX_BLOCKS blocks, every raised block on a block.
     """
     slots = list(layout)
     if any(type(slot) is not int or not 0 <= slot < SLOT_COUNT for slot in slots):
@@ -62,12 +57,7 @@ def floating_blocks(slots):
 
 
 def place_block(layout, slot):
-    """A click on the empty slot `slot` of the placement screen (M3.4-B).
-
-    Returns (new layout, None) if the block may go there, or (the unchanged layout, the
-    reason) if layout_problem() refuses the result. Layouts are tuples in slot order, so
-    the caller's layout is never changed.
-    """
+    """Add a block on `slot`: (new layout, None), or (the old layout, reason) if that is illegal."""
     candidate = tuple(sorted(tuple(layout) + (slot,)))
     problem = layout_problem(candidate)
     if problem is not None:
@@ -76,12 +66,7 @@ def place_block(layout, slot):
 
 
 def remove_block(layout, slot):
-    """A click on the occupied slot `slot` of the placement screen (M3.4-B).
-
-    Removes that block, and then every block left floating (the raised block that was on
-    top of it), so a legal layout stays legal (layout_problem).
-    Returns (new layout, the slots removed). An empty slot changes nothing.
-    """
+    """Remove `slot`'s block and any block left floating on it: (new layout, removed slots)."""
     remaining = [s for s in layout if s != slot]
     if len(remaining) == len(tuple(layout)):
         return tuple(layout), ()
@@ -129,10 +114,7 @@ class Block:
         return dealt
 
     def restore(self, amount):
-        """Regain up to `amount` HP (never above max_hp). Returns the HP actually regained.
-
-        A destroyed block stays destroyed: repairs can't bring it back.
-        """
+        """Regain up to `amount` HP, at most max_hp, and return it. Destroyed blocks stay destroyed."""
         if self.is_destroyed():
             return 0
         gained = min(amount, self.max_hp - self._hp)
@@ -141,12 +123,7 @@ class Block:
 
 
 class Castle:
-    """One team's cover: a full block on each slot of its layout.
-
-    layout: the slot numbers (0-7) that get a block, e.g. (0, 1, 4); see layout_problem().
-    The blocks are kept in slot order. A rematch builds a new Castle from the same
-    layout, so every block starts at full HP again.
-    """
+    """One team's cover: a full-HP block on each slot of its layout, kept in slot order."""
 
     def __init__(self, side, layout=DEFAULT_LAYOUT):
         problem = layout_problem(layout)
@@ -166,20 +143,14 @@ class Castle:
         return [block for block in self._blocks if not block.is_destroyed()]
 
     def block_at(self, px, py):
-        """The surviving block that contains point (px, py), or None.
-
-        Destroyed blocks are ignored, so shots fly straight through the gaps they leave.
-        """
+        """The surviving block that contains point (px, py), or None."""
         for block in self.alive_blocks():
             if block.contains(px, py):
                 return block
         return None
 
     def apply_blast(self, px, py, radius, damage):
-        """Damage every surviving block whose centre is within `radius` of (px, py).
-
-        Returns (number of blocks hit, total damage dealt).
-        """
+        """Damage surviving blocks centred within `radius` of (px, py). Returns (hits, total damage)."""
         blocks_hit = 0
         total_damage = 0
         for block in self.alive_blocks():
@@ -194,11 +165,9 @@ class Castle:
         return any(block.hp < block.max_hp for block in self.alive_blocks())
 
     def repair(self, pool):
-        """Share out up to `pool` HP among damaged surviving blocks. Returns the HP restored.
+        """Share up to `pool` HP among surviving blocks, lowest HP first; returns the HP restored.
 
-        The most damaged block (lowest HP) is repaired first; for equal HP the lower
-        slot number goes first (sorted() keeps the slot order for ties), so the two
-        sides are repaired alike. HP that no block needs is lost.
+        Ties go to the lower slot (sorted() is stable), so both sides are repaired alike.
         """
         restored = 0
         for block in sorted(self.alive_blocks(), key=lambda b: b.hp):

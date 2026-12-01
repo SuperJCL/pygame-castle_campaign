@@ -1,13 +1,7 @@
-"""Sound effects for Castle Siege (M4.2-A), made in code: there are no sound files.
+"""Sound effects for Castle Siege, made in code: there are no sound files.
 
-Each effect is a list of numbers between -1 and 1 (the samples), built from sine waves
-(tones) and random noise (bangs), shaped by envelopes that fade them out. SoundBoard turns
-them into pygame.mixer.Sound objects once, when the game starts.
-
-The game never depends on sound: if the computer has no audio device, or the mixer can't
-be started, SoundBoard is simply silent (available is False) and play() does nothing.
-main.py plays a sound when it reads a Battle event (a shot fired, an explosion, a Defend or
-Rally, a level-up, the end of the game); nothing here changes a rule.
+Each effect is samples from -1 to 1, built from sine tones and noise with fading envelopes.
+With no audio device, or a mixer format we can't fill, SoundBoard is silent and the game goes on.
 """
 import array
 import functools
@@ -26,10 +20,7 @@ FADE_OUT = 0.01                # the last 10 ms fade to silence, so no effect en
 
 
 def _bang(rate, seconds, noise_decay, noise_smooth, tone_start, tone_end, tone_decay, tone_level, rng):
-    """Noise that dies away (the bang), on top of a falling low tone (the thump).
-
-    noise_smooth (0-1): the noise is smoothed by a one-pole low-pass filter; smaller is deeper.
-    """
+    """Shots and hits: fading noise (low-passed; smaller noise_smooth is deeper) over a falling thump."""
     samples, smoothed, phase = [], 0.0, 0.0
     count = int(rate * seconds)
     for i in range(count):
@@ -57,8 +48,7 @@ def _crumble(rate, rng):
 
 
 def _clang(rate, rng):
-    """Defend (M5.2-A): a shield is raised. A short scrape of noise, then a metallic ring: two
-    tones that are not whole multiples of each other, which is what makes it sound like metal."""
+    """Defend or Rally: a scrape, then a metallic ring of two tones that aren't whole multiples."""
     samples, smoothed = [], 0.0
     for i in range(int(rate * 0.4)):
         t = i / rate
@@ -84,9 +74,9 @@ def _melody(rate, notes, harmonics, decay):
 
 @functools.lru_cache(maxsize=None)
 def synthesize(name, rate):
-    """The samples of the effect `name` at `rate` samples per second, as a tuple of numbers
-    from -1 to 1. Always the same for the same name (the noise has a fixed seed). Made once
-    per run (cached), because it is pure Python arithmetic."""
+    """The samples (a tuple, from -1 to 1) of effect `name` at `rate` samples per second.
+
+    The same every time (the noise is seeded with the name); cached, as pure Python is slow."""
     rng = random.Random(name)
     if name == "fire":                    # the cannon: a sharp bang with a short low thump
         samples = _bang(rate, 0.32, 25, 0.35, 95, 45, 11, 0.9, rng)
@@ -117,9 +107,7 @@ def synthesize(name, rate):
 
 
 def to_bytes(samples, size, channels):
-    """Samples as the raw bytes pygame.mixer.Sound(buffer=...) expects for the mixer's format:
-    size -16 (signed 16-bit) or 32 (32-bit float), repeated for each channel. Other formats
-    raise ValueError (then the game is silent)."""
+    """Samples as raw mixer bytes; another sample size raises ValueError, so the game stays silent."""
     if size == -16:
         data = array.array("h", (round(s * 32767) for s in samples for _ in range(channels)))
     elif size == 32:
@@ -153,7 +141,7 @@ class SoundBoard:
             self.sounds[name].play()
 
     def stop(self):
-        """Stop every sound now (a rematch, new teams, quitting), so nothing old keeps playing."""
+        """Stop every sound now, so nothing old keeps playing."""
         if self.available:
             pygame.mixer.stop()
 

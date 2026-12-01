@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..", "..");      // the project folder (tools/docs_build/../..)
-const FROZEN_COMMIT = "bc75e51";                        // the gameplay code the documents describe
+const REPORT_COMMIT = "2e019dd";  // the source the report prints (M7.3: bc75e51's gameplay code, shorter comments)
 
 // Chrome (or Chromium) for puppeteer-core: CHROME_PATH if set, else the usual install places.
 function findChrome() {
@@ -29,4 +29,4 @@ function option(args, name, fallback) {
   return at >= 0 && at + 1 < args.length ? args[at + 1] : fallback;
 }
 
-module.exports = { ROOT, FROZEN_COMMIT, findChrome, option };
+module.exports = { ROOT, REPORT_COMMIT, findChrome, option };

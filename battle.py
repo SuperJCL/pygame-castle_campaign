@@ -1,31 +1,26 @@
 """Cannons, projectiles, teams and the rules of a Castle Siege match.
 
-Each side has a Team of 1-3 characters, the cover blocks it placed (its Castle) and
-one shared cannon standing in front of the cover. On its turn a team picks one
-living character and one action ("attack", "defend" or "special") with
-perform_action(). Attack (and the Archer's Power Shot, the Gunner's Triple Volley and the
-Bombardier's Airburst) fire the team's cannon with the acting character's stats.
+Each side has a Team of 1-3 characters, its cover blocks (its Castle) and one shared cannon in
+front of the cover. On its turn a team picks one living character and one action ("attack",
+"defend" or "special") with perform_action(), the only way to act. Attack and the firing specials
+(Power Shot, Triple Volley, Airburst) fire the team's cannon with the actor's stats.
 
-Shots fly under gravity and explode on the first enemy block or enemy character
-they touch, or on the ground. The explosion damages the enemy blocks and characters
-within the blast radius, except that a standing block between the explosion and a
-character shields that character (cover). The only way to win is to defeat every
-enemy character. The LEFT side moves first unless the Battle is told otherwise
-(first_side). A match that reaches the end of ROUND_LIMIT complete rounds without
-an elimination is a draw.
+Shots fly under gravity and explode on the first enemy block or character they touch, or on the
+ground, damaging enemy blocks and characters within the blast radius. A standing block between the
+explosion and a character shields that character (cover). The only way to win is to defeat every
+enemy character. LEFT moves first unless first_side says otherwise; a match that reaches the end of
+ROUND_LIMIT complete rounds without an elimination is a draw.
 
-M4.2-B adds two rules about Defend (each can be switched off): Guarded Strike (a basic Defend
-makes the defender's normal Attack in its team's next turn use ATK x 1.25) and the anti-stall
-rule (a team can't Defend two turns in a row). Defend itself still halves damage.
+Defend halves damage. Two switchable rules concern it: Guarded Strike (a basic Defend makes the
+defender's normal Attack in its team's next turn use ATK x 1.25) and anti-stall (a team can't
+Defend two turns in a row).
 
-M6.3: one attack may fire several shells (the Gunner's Triple Volley fires three at once; the
-Bombardier's Airburst shell splits into five at the top of its arc). They all belong to the one
-attack: each shell explodes on its own, but the turn ends, the EXP is given and the winner is
-checked only once, after the last shell has landed. A normal attack is a list of one shell.
+One attack may fire several shells (Triple Volley fires three; an Airburst shell splits into five
+at the top of its arc). Each shell explodes on its own, but the turn ends, EXP is given and the
+winner is checked only once, after the last shell has landed. A normal attack is a list of one shell.
 
-Like castle.py and characters.py, this module uses only the standard library,
-so the rules can be tested without opening a window. main.py draws the battle
-and reads its events.
+Standard library only, so the rules can be tested without a window. main.py draws the battle and
+reads its events.
 """
 import copy
 import math
@@ -62,7 +57,7 @@ SLOT_X = {"left": (140, 95, 50), "right": (1140, 1185, 1230)}
 # two progression systems (characters.PROGRESSIONS):
 #   "classic" (the game's): the attacker gets EXP_FOR_HIT if any shell damaged a block or a
 #             character, + EXP_FOR_DEFEAT for each enemy character it defeated. Defenders get nothing.
-#   "spec" (M6.5, the newer specification's; evaluated and not adopted, kept as an experiment):
+#   "spec" (the newer specification's; evaluated and not adopted, kept as an experiment):
 #     attacker: 1 EXP per HP of effective character damage (HP really lost, so no EXP for overkill),
 #               summed over every shell, + EXP_FOR_DEFEAT for each enemy character it defeated.
 #     defender: each enemy character the attack really hit (not shielded) and that is still standing
@@ -80,17 +75,14 @@ DEFENDER_NO_DAMAGE_PERCENT = 150
 
 
 def attacker_exp(damage, defeats, hit=None, progression=None):
-    """EXP for the character whose attack did `damage` effective HP of damage to enemy characters
-    (all shells together) and defeated `defeats` of them. Classic: EXP_FOR_HIT if `hit` (any block
-    or character damaged) instead of the damage. progression None: the game's (PROGRESSION)."""
+    """The attacker's EXP for one whole attack (see the EXP rules above); None uses PROGRESSION."""
     if (PROGRESSION if progression is None else progression) == "classic":
         return (EXP_FOR_HIT if hit else 0) + EXP_FOR_DEFEAT * defeats
     return damage + EXP_FOR_DEFEAT * defeats
 
 
 def defender_exp(defense, damage):
-    """Spec: EXP for a standing character with DEF `defense` that one attack really hit for `damage`
-    HP in all (DEF x 100%, 120% over DEFENDER_BONUS_DAMAGE, 150% at 0 or less), rounded down."""
+    """Spec only: a defender's EXP for the HP it lost to one whole attack (see the EXP rules above)."""
     if damage <= 0:
         percent = DEFENDER_NO_DAMAGE_PERCENT
     elif damage > DEFENDER_BONUS_DAMAGE:
@@ -98,7 +90,7 @@ def defender_exp(defense, damage):
     else:
         percent = 100
     return defense * percent // 100
-# Cover Guard (M3.2, called Castle Guard until M3.4): while one of a team's characters is
+# Cover Guard (once called Castle Guard, hence the name below): while one of a team's characters is
 # defending (Defend or Rally), enemy shots do this much less damage to each of that team's
 # blocks, rounded down (50 -> 25, 60 -> 30, 75 -> 37). It ends with the Defend, at the
 # team's next turn.
@@ -106,8 +98,8 @@ CASTLE_GUARD_PERCENT = 50
 # Round limit (our safety rule, not a course requirement): a match that reaches the end of
 # this many COMPLETE rounds (both teams have acted) without an elimination is a draw.
 ROUND_LIMIT = 30
-# M4.2-B (approved after the design review in docs/M4.2-B_defend_design_review.md). Both are on
-# in the game; a Battle can switch either off (the balance comparison does).
+# The two Defend rules (see docs/M4.2-B_defend_design_review.md). Both are on in the game;
+# a Battle can switch either off (the balance comparison does).
 GUARDED_STRIKE = True         # a basic Defend gives Guarded Strike (characters.GUARDED_STRIKE_MULTIPLIER)
 ANTI_STALL = True             # a team can't Defend two turns in a row (Rally doesn't count)
 
@@ -127,15 +119,11 @@ def direction(side):
 
 
 def segment_entry(x0, y0, x1, y1, rect):
-    """How far along the straight move from (x0, y0) to (x1, y1) it first touches `rect`
-    (left, top, width, height): a fraction from 0 (the start) to 1 (the end), or None if
-    the move never touches the rectangle.
+    """Fraction (0-1) of the move (x0, y0) -> (x1, y1) at which it first touches `rect`, or None.
 
-    For x, work out the part of the move during which x is inside the rectangle's
-    left..right range; do the same for y. The move touches the rectangle exactly when
-    those two parts overlap, and it enters where the later of the two parts begins.
-    Because the whole move is checked, not only where it ends, a fast shot can't jump
-    over a thin target between two steps.
+    Swept test: find the part of the move during which x is inside the rect's range, and the same
+    for y; the move touches the rect where the two parts overlap, entering where the later begins.
+    The whole move is checked, so a fast shot can't jump over a thin target between two steps.
     """
     left, top, width, height = rect
     enter, leave = 0.0, 1.0
@@ -164,19 +152,14 @@ class Projectile:
         self.vy = -speed * math.sin(radians)     # negative = upward on screen
         self.side = side                         # the side that fired it
         self.steps = 0
-        self.split = None    # M6.3 (Airburst): the speed factors of the shells it splits into, or None
-        # M6.4: True for the shell that flies with the cannon's own aim (a plain shot's only shell,
+        self.split = None    # Airburst: the speed factors of the shells it splits into, or None
+        # True for the shell that flies with the cannon's own aim (a plain shot's only shell,
         # a Triple Volley's middle shell, the Airburst shell that keeps its speed). Its landing
         # event says so, and the screen marks where that aim landed. The rules never read it.
         self.center = True
 
     def step(self):
-        """Move forward by one time step DT.
-
-        Gravity first changes the vertical speed, then the position moves with
-        the new speed (the "semi-implicit Euler" method). The horizontal speed
-        never changes, because there is no wind or air resistance.
-        """
+        """Move one step DT: semi-implicit Euler (velocity, then position), no wind or drag."""
         self.vy += GRAVITY * DT
         self.x += self.vx * DT
         self.y += self.vy * DT
@@ -207,18 +190,14 @@ class Cannon:
         self._power = clamp(self._power + change, MIN_POWER, MAX_POWER)
 
     def fire(self, angle_change=0, power_change=0):
-        """Return a new projectile launched from the pivot with the current aim. M6.3: a Triple
-        Volley's side shells change the aim a little; the result is kept inside the legal limits."""
+        """Return a projectile fired with the current aim plus the changes, kept inside the limits."""
         angle = clamp(self._angle + angle_change, MIN_ANGLE, MAX_ANGLE)
         power = clamp(self._power + power_change, MIN_POWER, MAX_POWER)
         return Projectile(self.x, self.y, angle, power, self.side)
 
 
 class Team:
-    """One side's characters (1 to 3, all different roles) and its cover (castle).
-
-    A character's position in `characters` is its slot number on the battlefield.
-    """
+    """One side's 1-3 characters (different roles) and its cover; a character's index is its slot."""
 
     def __init__(self, side, characters, castle):
         if not 1 <= len(characters) <= MAX_TEAM_SIZE:
@@ -229,7 +208,7 @@ class Team:
         if any(character.side != side for character in characters):
             raise ValueError("every character must belong to the team's side")
         names = [character.name.casefold() for character in characters]
-        if len(set(names)) != len(names):         # M6.5: the log and the screen tell them apart by name
+        if len(set(names)) != len(names):         # the log and the screen tell them apart by name
             raise ValueError("two characters of a team can't have the same name")
         self.side = side
         self.characters = tuple(characters)
@@ -239,7 +218,7 @@ class Team:
         return [character for character in self.characters if character.is_alive()]
 
     def has_lost(self):
-        """True once every character is defeated (the only way to lose)."""
+        """True once every character is defeated."""
         return not self.alive_characters()
 
     def slot_center(self, index):
@@ -262,39 +241,23 @@ class Team:
         return near
 
     def is_covered(self, index, px, py):
-        """True if one of this team's standing blocks is on the straight line from an
-        explosion at (px, py) to the centre of the character in slot `index`."""
+        """True if a standing block of this team is between (px, py) and the centre of slot `index`."""
         center_x, center_y = self.slot_center(index)
         return any(segment_entry(px, py, center_x, center_y, block.rect()) is not None
                    for block in self.castle.alive_blocks())
 
 
 class Battle:
-    """The state and rules of one match: teams, their cover and cannons, whose turn
-    it is, the shells in flight and the result.
-
-    Things that happen (an action, a shot fired, an explosion, EXP, a new turn,
-    the end of the game, a refused action) are recorded as small dictionaries in
-    an event list. main.py collects them once per frame with take_events().
-    """
+    """One match's state and rules; what happens is recorded as event dicts (see take_events())."""
 
     def __init__(self, roster, layouts=None, first_side="left", guarded_strike=None, anti_stall=None,
                  names=None, progression=None):
-        """roster: {"left": [...], "right": [...]} with 1-3 character classes per side,
-        e.g. {"left": [Knight, Archer], "right": [Engineer]}.
+        """Check the settings and start the first match.
 
-        names (M6.5): {"left": [...], "right": [...]}, one name per roster entry, in the same order;
-        None (or a missing side) names every character after its role. A rematch keeps them.
-
-        progression (M6.5): "classic" or "spec", how EXP is earned and spent; None uses PROGRESSION.
-
-        layouts: {"left": slots, "right": slots}, the cover slots (0-7) each team placed
-        blocks on (see castle.layout_problem). None gives both teams DEFAULT_LAYOUT.
-
-        first_side: "left" or "right", the side that moves first in every round.
-
-        guarded_strike, anti_stall: switch the M4.2-B rules on or off for this battle (None
-        uses GUARDED_STRIKE / ANTI_STALL).
+        roster: {"left": [...], "right": [...]} with 1-3 character classes per side; names has the
+        same shape, one name per character (None or a missing side: role names). layouts: each
+        side's cover slots (see castle.layout_problem). For layouts, progression, guarded_strike
+        and anti_stall, None means the module default.
         """
         self.guarded_strike = GUARDED_STRIKE if guarded_strike is None else guarded_strike
         self.anti_stall = ANTI_STALL if anti_stall is None else anti_stall
@@ -315,12 +278,7 @@ class Battle:
         self.reset()
 
     def reset(self, first_side=None):
-        """Start a fresh match (also used for a rematch). Characters and cover are created
-        anew from the same roster and layouts, so HP, EXP, levels, cooldowns and every
-        block's HP start over.
-
-        first_side: who moves first in the new match; None keeps the current first side.
-        """
+        """Start a fresh match (or rematch): characters and cover are rebuilt from scratch."""
         if first_side is not None:
             self.first_side = first_side
         if self.first_side not in ("left", "right"):
@@ -334,11 +292,11 @@ class Battle:
             self.teams[side] = Team(side, characters, self.castles[side])
         self.round_number = 1
         self.active_side = self.first_side
-        self.projectiles = []           # M6.3: the shells of the attack in flight, in the order fired
+        self.projectiles = []           # the shells of the attack in flight, in the order fired
         self._shooter = None            # the character who fired them
         self._shot_damage = None        # the ShotDamage of the attack (every shell hits this hard)
         self._attack_hit = False        # did a shell of this attack damage a block or a character?
-        self._attack_damage = {}        # M6.5: slot -> effective HP each enemy hit lost to this attack
+        self._attack_damage = {}        # slot -> effective HP each enemy hit lost to this attack
         self._attack_defeats = 0        # enemy characters this attack has defeated
         self.winner = None              # None while playing, then "left", "right" or "draw"
         # Why the match ended: "elimination", "both_lost" or "timeout" (the round limit);
@@ -352,8 +310,7 @@ class Battle:
 
     @property
     def projectile(self):
-        """The first shell still flying, or None. Read-only: kept from before M6.3, when an attack
-        had exactly one shell, so "battle.projectile is None" still means "nothing is flying"."""
+        """The first shell in flight, or None; kept for the older "projectile is None" check."""
         return self.projectiles[0] if self.projectiles else None
 
     def can_fire(self):
@@ -365,12 +322,7 @@ class Battle:
     def perform_action(self, actor_index, action):
         """The active team's character in slot `actor_index` does `action`.
 
-        action is "attack", "defend" or "special". Attack (and a special that fires:
-        Power Shot, Triple Volley, Airburst) fires the active cannon with its current aim; the
-        turn ends when its last shell has landed. Defend, Rally, Repair and Field Dressing end
-        the turn at once.
-        Returns True if the action was carried out. If it isn't allowed, returns
-        False, records an "invalid" event with the reason, and changes nothing else.
+        Returns True if done; else records an "invalid" event, changes nothing else and returns False.
         """
         reason = self.why_not_allowed(actor_index, action)
         if reason is not None:
@@ -389,7 +341,7 @@ class Battle:
             self._launch(actor, shot)
         elif action == "defend":
             actor.defend()
-            if self.guarded_strike:                    # M4.2-B: a stronger Attack next turn
+            if self.guarded_strike:                    # a stronger Attack next turn
                 actor.grant_guarded_strike()
                 self._events.append({**self._who(actor_index), "type": "guard_granted"})
             self._finish_turn(actor, 0)
@@ -404,10 +356,10 @@ class Battle:
             self._events.append({**self._who(actor_index), "type": "special",
                                  "special": actor.SPECIAL_NAME, "message": message})
             for slot, (character, hp) in enumerate(zip(team.characters, hp_before)):
-                if character.hp > hp:                  # M6.3: who was healed, for main.py
+                if character.hp > hp:                  # who was healed, for main.py
                     self._events.append({**self._who(slot), "type": "heal", "amount": character.hp - hp,
                                          "hp": character.hp, "max_hp": character.max_hp})
-            if team.castle.total_hp() > cover_before:  # M6.5: a repair, for the match log
+            if team.castle.total_hp() > cover_before:  # a repair, for the match log
                 self._events.append({**self._who(actor_index), "type": "repair",
                                      "amount": team.castle.total_hp() - cover_before})
             if shot is not None:
@@ -417,22 +369,17 @@ class Battle:
         return True
 
     def _who(self, slot, side=None):
-        """M6.5: the keys every event about one character has. "slot" and "role" say who it is
-        (main.py finds the character by its slot); "name" is only for people to read."""
+        """Event keys for one character: main.py finds it by "slot"; "name" is only for display."""
         side = self.active_side if side is None else side
         character = self.teams[side].characters[slot]
         return {"side": side, "slot": slot, "name": character.name, "role": character.role}
 
     def castle_guarded(self, side):
-        """Cover Guard: True while one of `side`'s living characters is defending (Defend
-        or Rally). Enemy shots then do CASTLE_GUARD_PERCENT less damage to its blocks."""
+        """Cover Guard: True while a living `side` character defends (see CASTLE_GUARD_PERCENT)."""
         return any(character.is_defending for character in self.teams[side].alive_characters())
 
     def why_not_allowed(self, actor_index, action):
-        """None if the action may be performed now, otherwise the reason it can't.
-
-        Only asks: nothing changes. The interface uses it to grey out buttons.
-        """
+        """None if the action is allowed now, otherwise the reason why not. Changes nothing."""
         if not self.can_fire():
             return "wait: a shot is in the air or the game is over"
         team = self.teams[self.active_side]
@@ -452,13 +399,11 @@ class Battle:
     # ----- flight and explosions ------------------------------------------------
 
     def update(self):
-        """Advance every shell in flight by one physics step. main.py calls this once per frame.
+        """Advance every shell in flight one physics step (once per frame).
 
-        M6.3: the shells move one after another, in the order they were fired. A shell that
-        touches something explodes at once, so a later shell can already fly through a block an
-        earlier shell destroyed in this frame. A shell that touched nothing and has just started
-        to come down splits, if it is an Airburst shell. When the last shell has landed, the
-        attack is over (_end_attack).
+        Shells move in firing order and one that touches something explodes at once, so a later
+        shell can pass a block an earlier one destroyed this frame. An Airburst shell splits when it
+        starts to come down. After the last shell lands, the attack ends (_end_attack).
         """
         if not self.projectiles:
             return
@@ -484,11 +429,7 @@ class Battle:
         return events
 
     def check_winner(self):
-        """Set and return the winner if a team has been eliminated.
-
-        Both teams are checked together: if both have lost, the result is a draw
-        (docs/M0_design.md §2.4, rule 1).
-        """
+        """Set and return the winner if a team has been eliminated; both teams lost is a draw."""
         left_lost = self.teams["left"].has_lost()
         right_lost = self.teams["right"].has_lost()
         if left_lost and right_lost:
@@ -498,18 +439,13 @@ class Battle:
         return self.winner
 
     def _launch(self, shooter, shot_damage):
-        """Fire the active cannon for `shooter`, the character whose stats the shot uses.
-
-        M6.3: one shell for each entry of shot_damage.spread, all leaving the muzzle together,
-        each with the cannon's aim changed by that entry and kept inside the legal limits (so near
-        a limit two shells can share a path). A splitting shot's shell is marked with its split.
-        """
+        """Start `shooter`'s attack: the active cannon fires one shell per shot_damage.spread entry."""
         cannon = self.cannons[self.active_side]
         self.projectiles = []
         for angle_change, power_change in shot_damage.spread:
             shell = cannon.fire(angle_change, power_change)
             shell.split = shot_damage.split
-            shell.center = (angle_change, power_change) == (0, 0)     # M6.4: fired with the aim itself
+            shell.center = (angle_change, power_change) == (0, 0)     # fired with the aim itself
             self.projectiles.append(shell)
         self._shooter = shooter
         self._shot_damage = shot_damage
@@ -517,18 +453,16 @@ class Battle:
         self._attack_damage = {}
         self._attack_defeats = 0
         self._events.append({"type": "fire", "side": self.active_side, "shells": len(self.projectiles),
-                             "angle": cannon.angle, "power": cannon.power})   # M6.5: the aim, for the log
+                             "angle": cannon.angle, "power": cannon.power})   # the aim, for the log
 
     def _split(self, shell):
-        """Airburst (M6.3): `shell` becomes one small shell per speed factor in shell.split, at its
-        place and in its place in the list. Each keeps its vertical speed and its flight time and
-        multiplies its horizontal speed by the factor. The marked shell itself is gone."""
+        """Airburst: replace `shell` in place by one copy per shell.split factor, vx scaled by it."""
         small_shells = []
         for factor in shell.split:
             small = copy.copy(shell)                # the same position, speeds, side and steps
             small.vx = shell.vx * factor
             small.split = None                      # small shells never split again
-            small.center = shell.center and factor == 1     # M6.4: it keeps the aim's own path
+            small.center = shell.center and factor == 1     # it keeps the aim's own path
             small_shells.append(small)
         index = self.projectiles.index(shell)
         self.projectiles[index:index + 1] = small_shells
@@ -536,13 +470,9 @@ class Battle:
                              "shells": len(small_shells)})
 
     def _find_impact(self, shot, x0, y0):
-        """What the shot touched first while moving from (x0, y0) to where it is now:
-        (kind, x, y, slot), with kind "block", "character", "ground" or "offscreen" and
-        slot the character's slot for a character hit, or None if it touched nothing.
+        """(kind, x, y, slot) of what the shot first touched since (x0, y0), or None.
 
-        Only the ENEMY blocks and characters are checked, so a shot flies straight
-        through its own side (no friendly fire). (x, y) is the exact point where the
-        shot first touched the thing it hit; ties go to the earlier kind in that list.
+        Only enemy objects are checked (no friendly fire); slot is set only for a character hit.
         """
         touches = self._touches(other_side(shot.side), x0, y0, shot.x, shot.y)
         if not touches:
@@ -552,10 +482,10 @@ class Battle:
         return (kind, x, y, number if kind == "character" else None)
 
     def _touches(self, enemy_side, x0, y0, x1, y1):
-        """Everything of `enemy_side` that the straight move from (x0, y0) to (x1, y1)
-        touches, nearest first: (fraction of the move, order, kind, number), where number
-        is the block's index in castle.blocks or the character's slot. The ground and the
-        edge of the field are included too; order breaks ties (blocks first)."""
+        """Enemy blocks and characters, the ground and the field edge the move touches, nearest first.
+
+        Tuples (fraction, order, kind, number); ties go in that order. number: block index or slot.
+        """
         enemy = self.teams[enemy_side]
         touches = []
         for index, block in enumerate(enemy.castle.blocks):
@@ -584,14 +514,10 @@ class Battle:
         return x, y
 
     def path_contacts(self, side, angle, power):
-        """A planning aid for the computer player (ai.py); it changes nothing.
+        """Read-only: what a shot with this aim would touch if it could pass through everything.
 
-        Flies a shot from `side`'s cannon with this aim as if it could pass through
-        everything, and returns what its path touches, in order: (kind, number, x, y) for
-        each enemy block ("block", its index in castle.blocks) and living enemy character
-        ("character", its slot), ending with ("ground" or "offscreen", None, x, y) where
-        the path ends. The first entry is exactly what a real shot with this aim would hit
-        now; the later ones are what it would hit if the things before them were gone.
+        (kind, number, x, y) per enemy block and character in path order, then the end point
+        ("ground", "offscreen" or "timeout"). Uses the same step and collision code as a real shot.
         """
         cannon = self.cannons[side]
         shot = Projectile(cannon.x, cannon.y, clamp(angle, MIN_ANGLE, MAX_ANGLE),
@@ -612,13 +538,10 @@ class Battle:
         return contacts
 
     def preview_path(self, side, steps, every):
-        """Read-only (M6.2, Classic Aim's path dots): where a shot from `side`'s cannon, with its
-        current aim, would be after every `every` physics steps during its first `steps` steps.
+        """Read-only: Classic Aim's path dots, one every `every` steps of the first `steps`.
 
-        It moves a new Projectile with the same step() a real shot uses and checks each move with
-        the same _touches() a real shot uses, and it stops before the first move that touches
-        anything, so no point lies past an impact. Nothing is fired: no event is recorded and
-        the cannons, teams, cover and turn are not changed.
+        Same step and collision code as a real shot; it stops before the first move that touches
+        anything, so no dot lies past an impact.
         """
         shot = self.cannons[side].fire()            # a new Projectile; the Battle never sees it
         points = []
@@ -632,13 +555,10 @@ class Battle:
         return points
 
     def _explode(self, shell, impact):
-        """Apply one landed shell's explosion (or miss). The attack goes on until its last shell
-        has landed (_end_attack); this only notes whether the shell hit and what it defeated.
+        """Apply one landed shell's explosion (or miss); _end_attack settles the attack later.
 
-        Everything the explosion depends on is read once, at the moment of impact and
-        before anything is damaged: Cover Guard, which characters the blast reaches,
-        and which of them a standing block shields. So a block that this explosion
-        destroys still shields the characters behind it from this explosion.
+        Cover Guard, blast reach and shielding are read once, before any damage, so a block this
+        explosion destroys still shields the characters behind it.
         """
         kind, x, y, target_slot = impact
         shooter, shot_damage = self._shooter, self._shot_damage
@@ -681,15 +601,15 @@ class Battle:
             "blocks_hit": blocks_hit, "damage": damage, "guarded": guarded,
             "characters_hit": characters_hit,
             "covered": [team.characters[i].name for i in sorted(covered)],
-            "covered_slots": sorted(covered), "covered_roles": [team.characters[i].role for i in sorted(covered)]})
+            "covered_slots": sorted(covered),
+            "covered_roles": [team.characters[i].role for i in sorted(covered)]})
         if blocks_hit > 0 or characters_hit:
             self._attack_hit = True
         # A defeated character can't be hit again, so each defeat is counted once.
         self._attack_defeats += sum(1 for hit in characters_hit if hit["defeated"])
 
     def _end_attack(self):
-        """The last shell of the attack has landed: settle its EXP once for all its shells (see
-        attacker_exp and defender_exp, and the progression systems above), then end the turn."""
+        """The last shell has landed: give the attack's EXP once, for all shells, and end the turn."""
         shooter = self._shooter
         enemy = self.teams[other_side(shooter.side)]
         exp = attacker_exp(sum(self._attack_damage.values()), self._attack_defeats,
@@ -706,8 +626,7 @@ class Battle:
         self._finish_turn(shooter, exp, "attack", defenders)
 
     def _give_exp(self, character, slot, amount, source, damage=None):
-        """Give `amount` EXP to `character` (in `slot` of its team) and record it: "source" is
-        "attack", "defense" or "support"; a defense award also says the HP it lost (`damage`)."""
+        """Give `amount` EXP and record it; `damage` (HP lost) is set only for a defense award."""
         levels = character.gain_exp(amount)
         event = {**self._who(slot, character.side), "type": "exp", "amount": amount, "levels": levels,
                  "source": source, "level": character.level, "exp": character.exp,
@@ -721,15 +640,14 @@ class Battle:
     # ----- turns and rounds ------------------------------------------------------
 
     def _finish_turn(self, actor, exp, source="attack", defenders=()):
-        """After an action has fully resolved: give EXP (the actor's first, as `source`; then each
-        defender's: (slot, EXP, HP lost) of the enemy team), then end the game or pass the turn."""
+        """Give the actor's and `defenders`' EXP, then end the game or pass the turn."""
         if exp > 0 and actor.is_alive():
             self._give_exp(actor, self.teams[actor.side].characters.index(actor), exp, source)
         enemy = self.teams[other_side(actor.side)]
         for slot, amount, damage in defenders:
             if amount > 0 and enemy.characters[slot].is_alive():
                 self._give_exp(enemy.characters[slot], slot, amount, "defense", damage)
-        # The turn is over: a Guarded Strike offered in it and not used is dropped (M4.2-B).
+        # The turn is over: a Guarded Strike offered in it and not used is dropped.
         for slot, character in enumerate(self.teams[self.active_side].characters):
             if character.expire_guarded_strike() and character.is_alive():
                 self._events.append({**self._who(slot), "type": "guard_expired"})
@@ -753,8 +671,7 @@ class Battle:
         self._events.append({"type": "turn", "side": self.active_side})
 
     def _start_round(self):
-        """A new round (the first side is to move again): count it and tick every
-        character's cooldown once. So cooldowns count rounds, never single turns."""
+        """Count a new round and tick every cooldown once, so cooldowns count rounds, not turns."""
         self.round_number += 1
         for team in self.teams.values():
             for character in team.characters:
@@ -762,11 +679,10 @@ class Battle:
         self._events.append({"type": "round", "number": self.round_number})
 
     def _start_turn(self, side):
-        """The start of a team's turn: its Defend (and Rally) from last turn ends now, and
-        a Guarded Strike from that Defend becomes ready for this turn.
+        """Start `side`'s turn: its last Defend (or Rally) ends and its Guarded Strike becomes ready.
 
-        So a Defend protects against exactly one enemy action: the turn in between.
+        So a Defend protects against exactly one enemy action.
         """
         for character in self.teams[side].characters:
             character.clear_defend()
-            character.arm_guarded_strike()     # a Guarded Strike from last turn's Defend: usable now
+            character.arm_guarded_strike()

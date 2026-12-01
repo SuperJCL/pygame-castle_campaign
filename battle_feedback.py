@@ -1,13 +1,9 @@
-"""Convert Battle events into battle-log text and the previous-shot display."""
+"""Convert Battle events into log text (screen and match log), shot summaries and the last-shot line."""
 from battle import other_side
 
 
-# M6.2: the result of a shot, by where it landed (the "kind" of Battle's explosion event).
-IMPACT_TITLES = {
-    "character": "DIRECT HIT",
-    "block": "COVER HIT",
-    "ground": "GROUND IMPACT",
-}
+# The result of a shot, by where it landed (the "kind" of Battle's explosion event).
+IMPACT_TITLES = {"character": "DIRECT HIT", "block": "COVER HIT", "ground": "GROUND IMPACT"}
 
 LANDING_WORDS = (
     ("character", "direct"),
@@ -18,13 +14,12 @@ LANDING_WORDS = (
 
 
 def person(name, role=None):
-    """M6.5-R1: a character in the screen's log: "AI87 (Knight)", or just "Knight" for an unnamed one."""
+    """A character in the screen's log: "AI87 (Knight)", or just the name if unnamed or role is None."""
     return name if role is None or name == role else f"{name} ({role})"
 
 
 def describe_event(event):
-    """Turn one battle event into combat-log lines (an empty list if it isn't worth logging).
-    M6.5-R1: a named character is shown with its role, e.g. "RIGHT AI87 (Knight) attacks."."""
+    """The screen's combat-log lines for one battle event (an empty list if it isn't worth logging)."""
     kind = event["type"]
     who_ = person(event["name"], event.get("role")) if "name" in event else None
     if kind == "action" and event["action"] != "special":
@@ -32,7 +27,8 @@ def describe_event(event):
         return [f"{event['side'].upper()} {who_} {verb}."]
     if kind == "special":
         message = event["message"]
-        if "role" in event and message.startswith(event["name"]):   # "AI19 uses ..." -> "AI19 (Archer) uses ..."
+        # "AI19 uses ..." -> "AI19 (Archer) uses ..."
+        if "role" in event and message.startswith(event["name"]):
             message = person(event["name"], event["role"]) + message[len(event["name"]):]
         return [f"{event['side'].upper()} {message}"]
     if kind == "explosion":
@@ -68,17 +64,11 @@ def describe_event(event):
     if kind == "invalid":
         return [f"Not allowed: {event['reason']}."]
     if kind == "guard_granted":
-        return [
-            f"{event['side'].upper()} {who_}: Guarded Strike next turn (+25% ATK)."
-        ]
+        return [f"{event['side'].upper()} {who_}: Guarded Strike next turn (+25% ATK)."]
     if kind == "guard_used":
-        return [
-            f"{event['side'].upper()} {who_} uses Guarded Strike: ATK x1.25."
-        ]
+        return [f"{event['side'].upper()} {who_} uses Guarded Strike: ATK x1.25."]
     if kind == "guard_expired":
-        return [
-            f"{event['side'].upper()} {who_}'s Guarded Strike expired unused."
-        ]
+        return [f"{event['side'].upper()} {who_}'s Guarded Strike expired unused."]
     if kind == "game_over":
         lines = []
         if event["reason"] == "timeout":
@@ -86,11 +76,11 @@ def describe_event(event):
         if event["winner"] == "draw":
             return lines + ["It's a draw!"]
         return lines + [f"{event['winner'].upper()} wins!"]
-    return []  # "fire" and "turn" are shown by the HUD instead
+    return []  # the HUD shows "fire" and "turn"; the "special" line covers "heal" and "repair"
 
 
 def display_name(name, role):
-    """M6.5: a character as people see it: "Sir Bob (Knight)", or just "Knight" for an unnamed one."""
+    """A character as people see it: "Sir Bob (Knight)", or just "Knight" for an unnamed one."""
     return name if name == role else f"{name} ({role})"
 
 
@@ -108,9 +98,7 @@ def character_line(slot, character):
 
 
 def match_header_lines(battle, mode, players, aim_mode, rematch=False):
-    """M6.5: the first lines of a match log: the mode and difficulty (`mode`, e.g. "Player vs AI,
-    computer Normal"), who plays each side (`players`: side -> "player", "computer"...), the aim
-    style, each team's characters with their names, roles and starting numbers, and its cover."""
+    """The match log's first lines: mode, players, aim style, and each team's characters and cover."""
     size = len(battle.teams["left"].characters)
     lines = ["Castle Siege match log",
              f"Match: {'rematch with the same teams and cover' if rematch else 'new teams'}",
@@ -128,9 +116,7 @@ def match_header_lines(battle, mode, players, aim_mode, rematch=False):
 
 
 def log_lines(event):
-    """M6.5: the match-log lines for one battle event (more detail than describe_event, which the
-    screen's short log uses): the aim of each shot, who was hit and the HP left, every EXP award
-    and promotion, healing, repairs, turns and the result."""
+    """The match-log lines for one battle event, with more detail than the screen's describe_event."""
     kind = event["type"]
     if kind == "action":
         if event["action"] == "special":
@@ -195,10 +181,9 @@ def log_lines(event):
 
 
 def impact_summary(event, destroyed=0):
-    """One short line on what a shot did (M6.2), from its "explosion" or "miss" event: where it
-    landed (DIRECT HIT, COVER HIT, GROUND IMPACT or OUT OF FIELD), then what that did. Several hurt
-    characters are only counted here; the log names them. `destroyed`: blocks the shot destroyed
-    (the event only counts the blocks it reached), so "block destroyed, Archer shielded" can be said."""
+    """One short line on what a shot did, from its "explosion" or "miss" event.
+
+    `destroyed` is given separately, because the event counts only the blocks the shot reached."""
     if event["type"] == "miss":
         return "OUT OF FIELD · no damage"
     parts = []
@@ -207,10 +192,7 @@ def impact_summary(event, destroyed=0):
     hits = event["characters_hit"]
     if len(hits) == 1:
         hit = hits[0]
-        parts.append(
-            f"{hit['name']} -{hit['damage']} HP"
-            + (", defeated" if hit["defeated"] else "")
-        )
+        parts.append(f"{hit['name']} -{hit['damage']} HP" + (", defeated" if hit["defeated"] else ""))
     elif hits:
         defeated = sum(1 for hit in hits if hit["defeated"])
         parts.append(
@@ -219,25 +201,19 @@ def impact_summary(event, destroyed=0):
         )
     covered = event["covered"]
     if covered:
-        parts.append(
-            f"{covered[0]} shielded"
-            if len(covered) == 1
-            else f"{len(covered)} shielded"
-        )
+        parts.append(f"{covered[0]} shielded" if len(covered) == 1 else f"{len(covered)} shielded")
     if not parts and event["blocks_hit"]:  # only cover was hit: how much in all
         blocks = event["blocks_hit"]
-        parts.append(
-            f"{blocks} block{'s' if blocks > 1 else ''}, -{event['damage']} HP"
-        )
+        parts.append(f"{blocks} block{'s' if blocks > 1 else ''}, -{event['damage']} HP")
     return f"{IMPACT_TITLES[event['kind']]} · {', '.join(parts) or 'no damage'}"
 
 
 def attack_summary(events, destroyed=0, name=None):
-    """The short result of a whole attack (M6.3), from the "explosion" and "miss" events of its shells.
-    A one-shell attack (name None) reads as before (impact_summary). For a Triple Volley or Airburst
-    (name: "TRIPLE VOLLEY" or "AIRBURST"): where its shells landed, then what they did together: each
-    hurt character's total, who was shielded and never hit, and the blocks destroyed (or else the
-    damage to the cover). `destroyed`: the blocks the whole attack destroyed."""
+    """The short result of a whole attack, from its shells' "explosion" and "miss" events.
+
+    One shell (name None) reads like impact_summary. A multi-shell special gives where the shells
+    landed, each hurt character's total, who was shielded and never hit, and the blocks destroyed;
+    if none of that applies, the total damage to the cover."""
     if name is None:
         return impact_summary(events[-1], destroyed)
     places = landing_places(events)
@@ -247,13 +223,8 @@ def attack_summary(events, destroyed=0, name=None):
             damage[hit["name"]] = damage.get(hit["name"], 0) + hit["damage"]
             if hit["defeated"]:
                 defeated.add(hit["name"])
-    parts = [
-        f"{who} -{hp} HP" + (", defeated" if who in defeated else "")
-        for who, hp in damage.items()
-    ]
-    shielded = [
-        who for event in events for who in event.get("covered", ()) if who not in damage
-    ]
+    parts = [f"{who} -{hp} HP" + (", defeated" if who in defeated else "") for who, hp in damage.items()]
+    shielded = [who for event in events for who in event.get("covered", ()) if who not in damage]
     if shielded:
         parts.append(f"{', '.join(dict.fromkeys(shielded))} shielded")
     if destroyed:
@@ -265,20 +236,15 @@ def attack_summary(events, destroyed=0, name=None):
 
 
 def landing_places(events):
-    """Where the shells of one attack landed, counted (M6.3), from their "explosion" and "miss"
-    events: "2 direct, 1 out". (M6.4: the last-shot line uses it too.)"""
+    """Where an attack's shells landed, counted, e.g. "2 direct, 1 out"."""
     landed = ["out" if event["type"] == "miss" else event["kind"] for event in events]
-    return ", ".join(
-        f"{landed.count(kind)} {word}" for kind, word in LANDING_WORDS if kind in landed
-    )
+    return ", ".join(f"{landed.count(kind)} {word}" for kind, word in LANDING_WORDS if kind in landed)
 
 
 class ShotRecord:
-    """M6.4: one team's last shot that has landed, so that team can see it on its next turn.
+    """One team's last landed shot, shown to that team on its next turn.
 
-    It keeps the aim the shot was fired with (the cannon's own aim: for a Triple Volley or an
-    Airburst, the aim of the center shell) and the "explosion" and "miss" events of its shells.
-    It is only read: nothing is aimed or fired from it.
+    It keeps the cannon's aim (for a multi-shell special, the center shell's) and where each shell landed.
     """
 
     def __init__(self, side, angle, power):
@@ -288,8 +254,7 @@ class ShotRecord:
         self.landings = []  # the "explosion" and "miss" events of its shells, in landing order
 
     def text(self):
-        """The panel line, e.g. "Last shot · 45° / 83 · COVER HIT". With several shells: where
-        they landed, counted ("2 direct, 1 ground")."""
+        """The panel line, e.g. "Last shot · 45° / 83 · COVER HIT"."""
         if len(self.landings) == 1:
             landing = self.landings[0]
             if landing["type"] == "miss":
@@ -301,8 +266,7 @@ class ShotRecord:
         return f"Last shot · {self.angle}° / {self.power} · {result}"
 
     def mark(self):
-        """Where the center shell landed (Battle marks that shell's event), or None: that shell
-        left the field (words only), or no landing is known to be the center shell's."""
+        """(x, y) where the center shell landed, or None if it left the field or isn't known."""
         for landing in self.landings:
             if landing.get("center") and landing["type"] == "explosion":
                 return landing["x"], landing["y"]

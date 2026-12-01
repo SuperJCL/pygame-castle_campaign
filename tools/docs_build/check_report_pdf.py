@@ -21,7 +21,7 @@ from pathlib import Path
 import pymupdf
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-FROZEN_COMMIT = "bc75e51"
+REPORT_COMMIT = "2e019dd"  # the source the report prints (M7.3: bc75e51's gameplay code, shorter comments)
 HEADINGS = ["2. Explanation of how the code works", "3. Game description and design",
             "4. Program algorithm and flowchart", "5. Object-oriented design", "6. Testing methods and results",
             "7. Screenshots", "8. Final results and conclusion", "9. AI assistance disclosure", "10. References",
@@ -64,7 +64,7 @@ def private_strings():
     return secrets
 
 
-def check(pdf, commit=FROZEN_COMMIT, quiet=False):
+def check(pdf, commit=REPORT_COMMIT, quiet=False):
     """Return a list of problems (empty = OK) and print a table unless quiet."""
     say = (lambda *a: None) if quiet else print
     doc = pymupdf.open(pdf)
@@ -165,7 +165,7 @@ def main(argv):
         print(json.dumps(heading_pages(pymupdf.open(argv[2])), ensure_ascii=False, indent=1))
         return 0
     if command == "check":
-        commit = argv[argv.index("--commit") + 1] if "--commit" in argv else FROZEN_COMMIT
+        commit = argv[argv.index("--commit") + 1] if "--commit" in argv else REPORT_COMMIT
         return 1 if check(argv[2], commit) else 0
     if command == "sheets":
         sheets(argv[2], argv[3], int(argv[4]) if len(argv) > 4 else 40)

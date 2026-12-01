@@ -1,7 +1,10 @@
-"""Documentation tooling (M5.5): copy the frozen source code into the final report, then check it.
+"""Documentation tooling (M5.5): copy the submitted source code into the final report, then check it.
 
-    python tools/report_appendix.py generate --commit bc75e51
-    python tools/report_appendix.py verify --commit bc75e51
+    python tools/report_appendix.py generate --commit 2e019dd
+    python tools/report_appendix.py verify --commit 2e019dd
+
+2e019dd is the submitted source (M7.3): the gameplay code frozen at bc75e51 with shorter comments and
+docstrings and a 110-column layout; the code that runs is the same (tools/verify_format.py --executable).
 
 generate  Replaces everything between the markers <!-- source-appendix:start --> and
           <!-- source-appendix:end --> in docs/M5_final_report.md with Appendix B (the 12
@@ -78,8 +81,8 @@ def generate(commit):
     short = long[:7]
     runtime_total = sum(lines_of(git_show(commit, path)) for path, _ in RUNTIME)
     intro_b = (f"The {len(RUNTIME)} runtime modules of the game, {runtime_total} lines in total, copied by "
-               f"`tools/report_appendix.py` from the frozen code (commit `{short}`, `{long}`), not by "
-               "hand. Every comment and every space of indentation is kept. The same tool checked each "
+               f"`tools/report_appendix.py` from commit `{short}` (`{long}`), not by hand. "
+               "Every comment and every space of indentation is kept. The same tool checked each "
                "block below against the commit: same bytes, same line count, same SHA-256. The tests "
                "(`tests/`, 14 files) and the tools are submitted with the code; the balance experiment "
                "is printed in Appendix C. In the PDF, line numbers are printed beside the code, and a "

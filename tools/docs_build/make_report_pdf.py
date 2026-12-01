@@ -1,6 +1,6 @@
 """Build docs/Castle_Siege_Final_Report.pdf from docs/M5_final_report.md, then check it.
 
-    python tools/docs_build/make_report_pdf.py [--commit bc75e51] [--out docs/Castle_Siege_Final_Report.pdf]
+    python tools/docs_build/make_report_pdf.py [--commit 2e019dd] [--out docs/Castle_Siege_Final_Report.pdf]
 
 Prints the report with headless Chrome (build_report_pdf.js) until the page numbers in the contents
 stop changing (normally two passes: the first finds where each section starts, the second prints the
@@ -38,7 +38,7 @@ def print_pass(out, toc_file, commit):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--commit", default=check_report_pdf.FROZEN_COMMIT)
+    parser.add_argument("--commit", default=check_report_pdf.REPORT_COMMIT)
     parser.add_argument("--out", default=str(ROOT / "docs" / "Castle_Siege_Final_Report.pdf"))
     options = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="castle-report-") as work:

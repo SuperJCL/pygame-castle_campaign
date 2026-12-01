@@ -1,7 +1,7 @@
 // One printing pass of the final report: docs/M5_final_report.md -> PDF, with headless Chrome.
 // Normally run by make_report_pdf.py (two passes, so the contents get their page numbers).
 //
-//   node tools/docs_build/build_report_pdf.js <out.pdf> [--toc <toc.json>] [--commit bc75e51]
+//   node tools/docs_build/build_report_pdf.js <out.pdf> [--toc <toc.json>] [--commit 2e019dd]
 //
 // Prints a JSON summary (images loaded, figures, captions, code lines, headings) on stdout.
 const fs = require("fs");
@@ -10,13 +10,13 @@ const path = require("path");
 const { pathToFileURL } = require("url");
 const puppeteer = require("puppeteer-core");
 const { marked } = require("marked");
-const { ROOT, FROZEN_COMMIT, findChrome, option } = require("./common");
+const { ROOT, REPORT_COMMIT, findChrome, option } = require("./common");
 
 const args = process.argv.slice(2);
 const outPdf = path.resolve(args[0] || "");
 if (!args[0]) { console.error("usage: node build_report_pdf.js <out.pdf> [--toc <toc.json>] [--commit <sha>]"); process.exit(2); }
 const tocPath = option(args, "--toc");
-const commit = option(args, "--commit", FROZEN_COMMIT);
+const commit = option(args, "--commit", REPORT_COMMIT);
 const toc = tocPath && fs.existsSync(tocPath) ? JSON.parse(fs.readFileSync(tocPath, "utf8")) : {};
 const docsDir = path.join(ROOT, "docs");
 const mdPath = path.join(docsDir, "M5_final_report.md");

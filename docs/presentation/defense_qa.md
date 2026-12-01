@@ -160,7 +160,7 @@ GUI, projectile physics with swept collision, the simulation-based AI and automa
 **19. What are the known limitations?**
 Native macOS not verified by a person; names after a rematch or a new match checked only by automated
 tests; balance measured with AI-vs-AI simulations, not human players; the `Game` class is large
-(`main.py` has 3,728 lines) and was not refactored after the feature freeze; the specification's EXP
+(`main.py` has 3,061 lines) and was not refactored after the feature freeze; the specification's EXP
 rules are not enabled.
 
 **20. Was the victory screenshot a real game?**

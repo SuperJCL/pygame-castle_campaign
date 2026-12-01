@@ -1,21 +1,17 @@
-"""Reflex Aim (M6.1, an experimental prototype): the cannon's angle swings by itself.
+"""Reflex Aim (an experimental prototype): the cannon's angle swings by itself.
 
-In Classic Aim a person sets the angle with the arrow keys. In Reflex Aim the barrel swings
-up and down between two limits, and the person times the shot: ATTACK or SPACE locks the
-angle shown at that moment. Power is still set with the arrow keys. The computer opponent
-never uses this: it keeps its own aim search (ai.py).
+Instead of setting the angle with the arrow keys, the person times the shot: the barrel swings
+between two limits and ATTACK or SPACE locks the angle shown. Power still uses the arrow keys.
+The computer never uses this; it keeps its own aim search (ai.py).
 
-An AimSwing only counts frames. The angle on each frame follows a cosine, so the barrel
-slows down into each limit, turns round and speeds up again, like a pendulum: there is no
-jump and no sudden change of speed at either end. The motion is the same every time (no
-randomness), one frame per step at 60 FPS, like the shot's flight in battle.py.
+The angle follows a cosine, so the barrel slows into each limit and turns like a pendulum, with
+no jump or sudden change of speed. It is deterministic, one frame per step at 60 FPS.
 
-main.py steps the active team's swing once per frame while that team may act, and turns
-the real cannon to angle() with the cannon's own methods. While the controls are locked
-(a run to the cannon, a shot in the air, the computer's turn, the game over), main.py does
-not step it, so the barrel stays at the locked angle until that team's next turn.
+main.py steps the active team's swing once per frame while that team may act. While the controls
+are locked (a run to the cannon, a shot in the air, the computer's turn, game over) it is not
+stepped, so the barrel stays at the locked angle until that team's next turn.
 
-Like the rule modules, this file uses only the Python standard library (no Pygame).
+Standard library only (no Pygame).
 """
 import math
 
@@ -27,11 +23,9 @@ SWING_PERIOD_FRAMES = 180    # one full swing, up and back down: 3 s at 60 FPS
 
 
 class AimSwing:
-    """The swinging angle of one team's cannon.
+    """The swinging angle of one team's cannon (limits in degrees, period in frames).
 
-    low, high: the limits in degrees (inside the cannon's own MIN_ANGLE..MAX_ANGLE).
-    period: frames for one full swing, low -> high -> low. It must be even, so the swing
-    is exactly at `high` on one frame (half way).
+    The period must be even, so the swing is exactly at `high` on one frame (half way).
     """
 
     def __init__(self, low=SWING_LOW, high=SWING_HIGH, period=SWING_PERIOD_FRAMES):
@@ -45,7 +39,7 @@ class AimSwing:
         self.reset()
 
     def reset(self):
-        """Back to the start of a swing: at `low`, about to rise (a new match or a rematch)."""
+        """Back to the start of a swing: at `low`, about to rise."""
         self.frame = 0
 
     def step(self):

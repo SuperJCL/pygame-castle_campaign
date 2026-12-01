@@ -7,11 +7,12 @@ stands behind its own cover blocks and shares one cannon standing in front of th
 teams take turns: pick a character, aim the cannon, and Attack, Defend or use a Special ability.
 **You win by defeating every enemy character.**
 
-**Current status: final release v1.0.0 (M5.7), then a source cleanup (M7). The gameplay code is
-frozen at commit `bc75e51` (M6.5, feature freeze); later commits change documentation only, except
-M7, which shortened the comments and docstrings of the source and set its layout to 110 columns
-without changing the code that runs (submitted source: commit `2e019dd`, checked with
-`tools/verify_doc_only.py` and `tools/verify_format.py`). The report is
+**Current status: maintenance release v1.0.1 (M7), after the final release v1.0.0 (M5.7). v1.0.1
+changes the readability of the source and the documentation only: the gameplay code frozen at
+commit `bc75e51` (M6.5, feature freeze) runs unchanged, with concise comments and docstrings and a
+110-column layout (submitted source: commit `4200534`, 12 runtime modules, 6,429 lines; checked with
+`tools/verify_doc_only.py` and `tools/verify_format.py`). Release notes:
+[docs/v1.0.1_release_notes.md](docs/v1.0.1_release_notes.md). The report is
 `docs/M5_final_report.md`, printed as `docs/Castle_Siege_Final_Report.pdf`; its screenshots are in
 `docs/final_screenshots/`. The presentation, its PDF, the speaker script and the defense Q&A are in
 `docs/presentation/`. `Castle_Siege_Presentation.pptx` is the presenter's final version: the six
@@ -19,7 +20,7 @@ animated slides, the presenter's own speaker notes and three backup slides (7–
 overview picture and `speaker_script.md` come from the last generated build: they match the six main
 slides exactly, but not the backup slides or the presenter's rewritten notes. The report is rebuilt by
 `tools/docs_build/` (see its README); the final `.pptx` must not be rebuilt over. The full test suite
-at `bc75e51` and at `2e019dd`: 707 tests, 707 passed, 0 failed, 0 skipped (Windows 11, Python 3.11.9,
+at `bc75e51` and at `4200534`: 707 tests, 707 passed, 0 failed, 0 skipped (Windows 11, Python 3.11.9,
 Pygame 2.6.1).
 The student's name, reflection, own contributions and the course's AI policy are still to be
 completed by the student. See *Known limitations* below.**
@@ -86,10 +87,10 @@ Key rules, then what each milestone added (oldest first):
   defense Q&A. **No gameplay code changed.**
 - M5.7 (v1.0.0): final release on `main`. The presenter's hand-edited presentation (own speaker notes,
   three backup slides) is committed unchanged. **No gameplay code changed.**
-- M7 (after v1.0.0): a cleanup of the source text. M7.1 shortened comments and docstrings; M7.2 and
+- M7 (v1.0.1, maintenance release): a cleanup of the source text. M7.1 shortened comments and docstrings; M7.2 and
   M7.3 set the layout to 110 columns (each import statement kept as it was). The 12 runtime modules
   went from 7,470 to 6,429 lines. `tools/verify_doc_only.py` and `tools/verify_format.py` check every
-  step, and the report's Appendix B prints the new source (commit `2e019dd`). **The code that runs is
+  step, and the report's Appendix B prints the new source (commit `4200534`). **The code that runs is
   unchanged** (the same syntax tree without docstrings as `bc75e51`).
 
 You play the LEFT team against a computer opponent (Easy, Normal or Hard), or two people play
@@ -560,7 +561,7 @@ combat log says so once). `logs/` is not in version control. A sample is in
 - **Names after a rematch and in a new match** are covered by automated tests, not checked by
   hand.
 - **Balance** was measured with computer-versus-computer simulations, not with human players.
-- **The `Game` class is large** (`main.py`, 3,728 lines); it was not refactored after the feature
+- **The `Game` class is large** (`main.py`, 3,061 lines); it was not refactored after the feature
   freeze.
 - **The newer specification's EXP rules are not enabled.** They are built and tested
   (`Battle(progression="spec")`), but the game uses the classic rules (`battle.PROGRESSION =
@@ -590,7 +591,7 @@ For a walkthrough of the code and presentation diagrams, see [the code map](docs
 | `battle_feedback.py` | Battle event text (the screen's log and the match log file) and each team's previous-shot record |
 | `match_log.py` | `MatchLog` (M6.5): one match's log file in `logs/`, with a time on every line; file errors never stop the game |
 | `tools/exp_balance.py` | M6.5: seeded AI-vs-AI matches comparing the two EXP systems, and the report tables (printed in the report's Appendix C) |
-| `tools/report_appendix.py` | M5.5 documentation tool: `generate --commit 2e019dd` copies the 12 runtime modules and `tools/exp_balance.py` into the report's Appendices B and C; `verify --commit 2e019dd` checks every block against the commit (bytes, line count, SHA-256). Not used by the game or the tests |
+| `tools/report_appendix.py` | M5.5 documentation tool: `generate --commit 4200534` copies the 12 runtime modules and `tools/exp_balance.py` into the report's Appendices B and C; `verify --commit 4200534` checks every block against the commit (bytes, line count, SHA-256). Not used by the game or the tests |
 | `tools/verify_doc_only.py` | M7.1 check that a change touched only documentation: against `--base REF`, the syntax tree without docstrings is equal and every line of code has the same text. Not used by the game or the tests |
 | `tools/verify_format.py` | M7.3 check that a change touched only the layout: against `--base REF`, the whole syntax tree (docstrings and import statements included, nothing normalised), every comment and docstring and the blank lines are the same, no statements were put on one line and no line is over 110 columns; `--executable` compares only the syntax tree without docstrings (what runs), for example `--base bc75e51`. Not used by the game or the tests |
 | `docs/M6.5_spec_alignment.md` | M6.5: the alignment with the newer specification (changes, EXP formulas, balance runs, tests, remaining differences) |
@@ -603,8 +604,9 @@ For a walkthrough of the code and presentation diagrams, see [the code map](docs
 | `docs/M4.3_stabilization_report.md` | M4.3: the final stabilization report (test matrix, seeded matches, course-compliance gaps, remaining human checks) |
 | `docs/final_screenshots/` | M5.5: the report's screenshots of the code at `bc75e51`: 01–10 and 13 from scripted runs, 11–12 from complete unmodified matches, 14 a match log and 15 the full test run in real console windows |
 | `docs/screenshots/` | Historical (M4.3 / M5.2, the code before M6): 01–08 from scripted runs, 09–14 from complete unmodified matches, 15 a test run in a terminal |
-| `docs/Castle_Siege_Final_Report.pdf` | The final report as a PDF (M5.5, rebuilt in M7.3 for the source of `2e019dd`; 125 pages: the report on pages 1–18, then Appendices A–C), made from `docs/M5_final_report.md` |
-| `docs/M5_final_report.md` | The final report (M5.5, gameplay code at `bc75e51`; Appendix B prints the submitted source, `2e019dd`): the 300–500-word explanation of the code, the game's design and rules, algorithms and flowchart, object-oriented design, testing, screenshots, results and limitations, the AI-assistance draft (with places the student must complete), the complete class diagram (Appendix A), the complete source code (Appendix B) and the EXP experiment (Appendix C) |
+| `docs/v1.0.1_release_notes.md` | Release notes of v1.0.1, the maintenance release (source readability and documentation; no gameplay change) |
+| `docs/Castle_Siege_Final_Report.pdf` | The final report as a PDF (M5.5, rebuilt for v1.0.1 from the source of `4200534`; 125 pages: the report on pages 1–18, then Appendices A–C), made from `docs/M5_final_report.md` |
+| `docs/M5_final_report.md` | The final report (M5.5, gameplay code at `bc75e51`; Appendix B prints the submitted source, `4200534`): the 300–500-word explanation of the code, the game's design and rules, algorithms and flowchart, object-oriented design, testing, screenshots, results and limitations, the AI-assistance draft (with places the student must complete), the complete class diagram (Appendix A), the complete source code (Appendix B) and the EXP experiment (Appendix C) |
 | `docs/M5_architecture.mmd`, `docs/M5_turn_flowchart.mmd` | M5.5: the report's architecture diagram and program flowchart (editable Mermaid sources) |
 | `docs/M5_class_diagram_main.mmd`, `docs/M5_class_diagram.mmd` | Class diagrams: simplified and complete (26 classes; editable Mermaid sources) |
 | `docs/M5_class_diagram_part_2.mmd` … `_part_6.mmd` | The complete diagram cut into five readable parts (made by script from `docs/M5_class_diagram.mmd`) |

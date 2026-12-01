@@ -1,6 +1,6 @@
 """Build docs/Castle_Siege_Final_Report.pdf from docs/M5_final_report.md, then check it.
 
-    python tools/docs_build/make_report_pdf.py [--commit 2e019dd] [--out docs/Castle_Siege_Final_Report.pdf]
+    python tools/docs_build/make_report_pdf.py [--commit 4200534] [--out docs/Castle_Siege_Final_Report.pdf]
 
 Prints the report with headless Chrome (build_report_pdf.js) until the page numbers in the contents
 stop changing (normally two passes: the first finds where each section starts, the second prints the

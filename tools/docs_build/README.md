@@ -3,14 +3,14 @@
 These scripts rebuild the final report PDF, its diagrams and the presentation (with its click-by-click
 animation and two short gameplay recordings) from the files in the repository. They are documentation tooling only: the game and its tests never import them, and they
 never change gameplay code. The documents describe the gameplay code frozen at commit `bc75e51`;
-the report's Appendices B and C print the submitted source, commit `2e019dd` (the same code with
+the report's Appendices B and C print the submitted source, commit `4200534` (the same code with
 shorter comments and docstrings and a 110-column layout, M7).
 
 ## Requirements (versions they were tested with)
 
 | Tool | Needed for | Tested with |
 |---|---|---|
-| Git | the source appendix and the PDF check (`git show 2e019dd:<file>`) | 2.55.0 (Windows) |
+| Git | the source appendix and the PDF check (`git show 4200534:<file>`) | 2.55.0 (Windows) |
 | Node.js and npm | every `.js` script | Node 24.20.0 (Node 18 or later should work) |
 | Google Chrome or Chromium | the report PDF and all diagrams (found automatically; or set `CHROME_PATH`) | Chrome 158.0.8127.88 |
 | Python 3 with PyMuPDF | the report PDF, its checks, the presentation overview | Python 3.11.9, PyMuPDF 2.2 |
@@ -45,15 +45,15 @@ All commands below are run from the project folder.
 
 | Step | Command | Writes |
 |---|---|---|
-| 1. Source appendix (only if Appendices B and C must be refreshed) | `python tools\report_appendix.py generate --commit 2e019dd` | Appendices B and C in `docs/M5_final_report.md` |
-| 2. Check the source appendix | `python tools\report_appendix.py verify --commit 2e019dd` | nothing (exit 1 if a block differs from the commit) |
+| 1. Source appendix (only if Appendices B and C must be refreshed) | `python tools\report_appendix.py generate --commit 4200534` | Appendices B and C in `docs/M5_final_report.md` |
+| 2. Check the source appendix | `python tools\report_appendix.py verify --commit 4200534` | nothing (exit 1 if a block differs from the commit) |
 | 3. Class diagram parts | `tools\docs_build\.venv\Scripts\python.exe tools\docs_build\cut_class_diagram.py` | `docs/M5_class_diagram_part_2.mmd` … `_part_6.mmd` |
 | 4. Report figures | `node tools\docs_build\render_mermaid.js` | `docs/figures/*.png` (9 images) |
 | 5. PDF | `tools\docs_build\.venv\Scripts\python.exe tools\docs_build\make_report_pdf.py` | `docs/Castle_Siege_Final_Report.pdf` |
 
 Step 5 prints the report with headless Chrome until the page numbers in the contents settle (two
 passes), then checks the result: all 12 headings found, all 13 files of Appendices B and C present,
-numbered 1..N and identical to `git show 2e019dd:<file>`, no missing characters and no private paths.
+numbered 1..N and identical to `git show 4200534:<file>`, no missing characters and no private paths.
 The PDF is written only if every check passes. `report_appendix.py` needs only Python and Git (any
 Python 3, for example the game's virtual environment).
 
@@ -143,14 +143,14 @@ Every output was regenerated into a temporary folder and compared with the commi
 - The `.pptx` is saved by PowerPoint, so it is not byte-for-byte reproducible (PowerPoint writes its
   own ids and time stamps); the animation plan it was made from is checked on every build.
 
-## M7.3 rebuild (2026-12-01): the report for the submitted source
+## v1.0.1 rebuild (2026-12-01): the report for the submitted source
 
-- Appendices B and C regenerated from commit `2e019dd` (`report_appendix.py generate`, then `verify`: all 13
+- Appendices B and C regenerated from commit `4200534` (`report_appendix.py generate`, then `verify`: all 13
   blocks byte-for-byte the commit's files, with their line counts and SHA-256).
 - `make_report_pdf.py` rebuilt `docs/Castle_Siege_Final_Report.pdf`: 125 pages (140 before; the report itself
   is still pages 1–18), all checks passed (12 headings, 13 files numbered 1..N and identical to
-  `git show 2e019dd:<file>`, no missing characters, no private text).
+  `git show 4200534:<file>`, no missing characters, no private text).
 - The figures, the Mermaid sources and the class diagram parts were not rebuilt: the classes, methods and
-  modules they show are the same in `2e019dd` (the code that runs did not change).
+  modules they show are the same in `4200534` (the code that runs did not change).
 - The presentation was not rebuilt: `Castle_Siege_Presentation.pptx` is still the presenter's version, byte for
-  byte. Its recordings and notes describe `bc75e51`, whose code runs the same as `2e019dd`.
+  byte. Its recordings and notes describe `bc75e51`, whose code runs the same as `4200534`.

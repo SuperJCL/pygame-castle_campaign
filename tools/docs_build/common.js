@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..", "..");      // the project folder (tools/docs_build/../..)
-const REPORT_COMMIT = "2e019dd";  // the source the report prints (M7.3: bc75e51's gameplay code, shorter comments)
+const REPORT_COMMIT = "4200534";  // the source the report prints (v1.0.1: bc75e51's gameplay code, shorter comments)
 
 // Chrome (or Chromium) for puppeteer-core: CHROME_PATH if set, else the usual install places.
 function findChrome() {

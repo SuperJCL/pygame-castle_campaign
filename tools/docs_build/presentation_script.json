@@ -79,7 +79,7 @@
     "title": "Results & Reflection",
     "time": "0:25",
     "script": "[CLICK — Final result] Castle Siege is a complete, playable game, and all 707 tests pass. [CLICK — Learning areas and limits] The main learning areas were applying object-oriented programming, separating game logic from the user interface, and testing and improving a complex application. Two limits remain: native macOS testing is still pending, and the Game class could be modularized further. [CLICK — Thank you] Thank you. I am happy to take your questions.",
-    "extra": "[STUDENT TO CONFIRM] The three learning areas on this slide are statements for the student to approve; confirm that they match what you personally learned, and change them if not, then remove the 'Student to confirm' tag. The Game class is large (main.py has 3,728 lines). Other limitations (in the report and defense_qa.md): names after a rematch are checked only by automated tests; balance comes from AI-vs-AI simulations; the specification's EXP rules are built but not enabled.",
+    "extra": "[STUDENT TO CONFIRM] The three learning areas on this slide are statements for the student to approve; confirm that they match what you personally learned, and change them if not, then remove the 'Student to confirm' tag. The Game class is large (main.py has 3,061 lines). Other limitations (in the report and defense_qa.md): names after a rematch are checked only by automated tests; balance comes from AI-vs-AI simulations; the specification's EXP rules are built but not enabled.",
     "clicks": [
       { "cue": "Final result", "show": ["Click 1 – Final result"] },
       { "cue": "Learning areas and limits", "show": ["Click 2 – Learning areas, limitations"] },

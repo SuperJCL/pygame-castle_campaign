@@ -21,7 +21,7 @@ from pathlib import Path
 import pymupdf
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-REPORT_COMMIT = "2e019dd"  # the source the report prints (M7.3: bc75e51's gameplay code, shorter comments)
+REPORT_COMMIT = "4200534"  # the source the report prints (v1.0.1: bc75e51's gameplay code, shorter comments)
 HEADINGS = ["2. Explanation of how the code works", "3. Game description and design",
             "4. Program algorithm and flowchart", "5. Object-oriented design", "6. Testing methods and results",
             "7. Screenshots", "8. Final results and conclusion", "9. AI assistance disclosure", "10. References",

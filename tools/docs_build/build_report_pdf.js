@@ -1,7 +1,7 @@
 // One printing pass of the final report: docs/M5_final_report.md -> PDF, with headless Chrome.
 // Normally run by make_report_pdf.py (two passes, so the contents get their page numbers).
 //
-//   node tools/docs_build/build_report_pdf.js <out.pdf> [--toc <toc.json>] [--commit 2e019dd]
+//   node tools/docs_build/build_report_pdf.js <out.pdf> [--toc <toc.json>] [--commit 4200534]
 //
 // Prints a JSON summary (images loaded, figures, captions, code lines, headings) on stdout.
 const fs = require("fs");

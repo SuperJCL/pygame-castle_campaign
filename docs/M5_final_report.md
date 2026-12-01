@@ -5,7 +5,7 @@
 | **Project** | Castle Siege: a turn-based artillery battle game in Python and Pygame |
 | **Course** | CS5001 Final Project (games-based project) |
 | **Student** | **[STUDENT TO COMPLETE: name and student ID]** |
-| **Code version** | Gameplay frozen at commit `bc75e51` (`bc75e516913ca3f328df41d167ab1945baf184b8`). Submitted source, printed in Appendix B: commit `2e019dd` (`2e019dd735e9ce730d32923b28f101c1d427d9c0`), the same code with shorter comments and docstrings and a 110-column layout; what runs is unchanged (the syntax tree without docstrings is equal to `bc75e51`'s, checked by `tools/verify_format.py --executable`) |
+| **Code version** | Gameplay frozen at commit `bc75e51` (`bc75e516913ca3f328df41d167ab1945baf184b8`). Submitted source, printed in Appendix B: commit `4200534` (`4200534bbd5972047ef44e1b66d766e7becda111`), the same code with shorter comments and docstrings and a 110-column layout; what runs is unchanged (the syntax tree without docstrings is equal to `bc75e51`'s, checked by `tools/verify_format.py --executable`) |
 | **Environment** | Python 3.11.9 and Pygame 2.6.1 (`requirements.txt`; nothing else). Developed and tested on Windows 11. Native macOS has not been verified by a person. |
 | **Run** | `pip install -r requirements.txt`, then `python main.py` from the project folder |
 | **Tests** | `python -m unittest discover tests`: 707 tests, 707 passed, 0 failed, 0 skipped (section 6) |
@@ -390,7 +390,7 @@ classes is Appendix A. Sources: `docs/M5_class_diagram_main.mmd` and `docs/M5_cl
 from 21:06:20 to 21:10:43 on 2026-11-28 (UTC−8) on commit `bc75e51` with Python 3.11.9 and Pygame 2.6.1:
 "Ran 707 tests in 262.296s", "OK". **707 passed, 0 failed, 0 errors, 0 skipped.** The prompt was
 shortened to ">" so that no local folder name appears. The suite was run again on the submitted source
-(commit `2e019dd`) on 2026-12-01: "Ran 707 tests in 358.153s", "OK"; again 707 passed, 0 failed, 0 errors,
+(commit `4200534`) on 2026-12-01: "Ran 707 tests in 314.678s", "OK"; again 707 passed, 0 failed, 0 errors,
 0 skipped.
 
 ### 6.3 Boundary and integration cases
@@ -455,7 +455,7 @@ hidden display; no picture was edited. **Scripted** pictures were taken with mov
 screen. **Natural** pictures come from complete, unmodified Player vs AI matches: the script only
 entered the LEFT side's moves through the game's own controls, choosing them with a built-in AI; no HP,
 cooldown or other value was changed. Figure 18 is a capture of a real console window. The submitted source
-(commit `2e019dd`) runs the same code: scripted matches drew pixel-identical screens on both commits.
+(commit `4200534`) runs the same code: scripted matches drew pixel-identical screens on both commits.
 
 <div class="shots">
 
@@ -622,7 +622,7 @@ or special returns a `ShotDamage`.
 <!-- source-appendix:start -->
 ## Appendix B — Complete Python source code
 
-The 12 runtime modules of the game, 6429 lines in total, copied by `tools/report_appendix.py` from commit `2e019dd` (`2e019dd735e9ce730d32923b28f101c1d427d9c0`), not by hand. Every comment and every space of indentation is kept. The same tool checked each block below against the commit: same bytes, same line count, same SHA-256. The tests (`tests/`, 14 files) and the tools are submitted with the code; the balance experiment is printed in Appendix C. In the PDF, line numbers are printed beside the code, and a line too long for the page continues on the next printed row, indented.
+The 12 runtime modules of the game, 6429 lines in total, copied by `tools/report_appendix.py` from commit `4200534` (`4200534bbd5972047ef44e1b66d766e7becda111`), not by hand. Every comment and every space of indentation is kept. The same tool checked each block below against the commit: same bytes, same line count, same SHA-256. The tests (`tests/`, 14 files) and the tools are submitted with the code; the balance experiment is printed in Appendix C. In the PDF, line numbers are printed beside the code, and a line too long for the page continues on the next printed row, indented.
 
 | | File | Lines | SHA-256 of the file | Contents |
 |---|---|---|---|---|
@@ -7130,7 +7130,7 @@ class SoundBoard:
 
 ## Appendix C — Supporting experiment code
 
-Supporting experiment code, 225 lines, copied and checked the same way from commit `2e019dd`. It is not part of the game: it plays seeded computer-versus-computer matches with the real rules to compare the two EXP progressions (section 6.4).
+Supporting experiment code, 225 lines, copied and checked the same way from commit `4200534`. It is not part of the game: it plays seeded computer-versus-computer matches with the real rules to compare the two EXP progressions (section 6.4).
 
 | | File | Lines | SHA-256 of the file | Contents |
 |---|---|---|---|---|

@@ -1,9 +1,9 @@
 """Documentation tooling (M5.5): copy the submitted source code into the final report, then check it.
 
-    python tools/report_appendix.py generate --commit 2e019dd
-    python tools/report_appendix.py verify --commit 2e019dd
+    python tools/report_appendix.py generate --commit 4200534
+    python tools/report_appendix.py verify --commit 4200534
 
-2e019dd is the submitted source (M7.3): the gameplay code frozen at bc75e51 with shorter comments and
+4200534 is the submitted source (v1.0.1): the gameplay code frozen at bc75e51 with shorter comments and
 docstrings and a 110-column layout; the code that runs is the same (tools/verify_format.py --executable).
 
 generate  Replaces everything between the markers <!-- source-appendix:start --> and

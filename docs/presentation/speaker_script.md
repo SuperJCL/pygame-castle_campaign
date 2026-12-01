@@ -104,7 +104,7 @@ the same screens.
 >
 > **[CLICK — Thank you]** Thank you. I am happy to take your questions.
 
-*Notes and backup:* [STUDENT TO CONFIRM] The three learning areas on this slide are statements for the student to approve; confirm that they match what you personally learned, and change them if not, then remove the 'Student to confirm' tag. The Game class is large (main.py has 3,728 lines). Other limitations (in the report and defense_qa.md): names after a rematch are checked only by automated tests; balance comes from AI-vs-AI simulations; the specification's EXP rules are built but not enabled.
+*Notes and backup:* [STUDENT TO CONFIRM] The three learning areas on this slide are statements for the student to approve; confirm that they match what you personally learned, and change them if not, then remove the 'Student to confirm' tag. The Game class is large (main.py has 3,061 lines). Other limitations (in the report and defense_qa.md): names after a rematch are checked only by automated tests; balance comes from AI-vs-AI simulations; the specification's EXP rules are built but not enabled.
 
 ## Student-owned items to confirm before presenting
 
